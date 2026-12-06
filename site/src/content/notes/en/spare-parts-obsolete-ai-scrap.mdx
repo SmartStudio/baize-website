@@ -1,0 +1,66 @@
+---
+title: 'AI Flags Obsolete Spare Parts. Who Signs Off on Scrapping Them?'
+description: 'AI can periodically screen spare parts inventories by age, usage history, and equipment status to draft an obsolete list and flag internal transfer options. Technical appraisal remains with maintenance engineering, scrap approval follows equipment, materials, and finance sign-off rules, and write-off records are archived for tax audit.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/spare-parts-obsolete-ai-scrap-cover.webp
+coverAlt: 'On a dark forest-green base, two rows of grey warehouse shelves hold gears, valves, and parts bins; a grey dot-eyed small robot illuminates several bins on one shelf with jade-green light while a figure on the right inspects a part on a workbench with a copper wrench beside an empty grey scrap bin'
+sourceHash: 'cf3c335b638e'
+---
+
+AI can run scheduled rules against spare parts inventory to generate a candidate list of slow-moving and obsolete items, while humans retain every scrap decision. Maintenance engineering appraises physical and technical condition, and equipment, materials, and finance departments sign off on scrap approvals according to internal authority thresholds. AI checks inventory age, issue history, and linked asset status while surfacing cross-plant transfer candidates. Signed appraisal and approval files also serve as the evidentiary record required for corporate tax loss deductions.
+
+import noteFig from '../media/spare-parts-obsolete-ai-scrap-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations from left to right connected by deep green arrows: a shelf with one jade green flagged bin, an inventory list beside an hourglass, a wrench beside a stamped approval form, and an archive box beside valuation discs, each with an English callout plate" caption="Figure: Obsolete spare parts | Scrap approval" width="wide" border />
+
+## Define slow-moving versus scrap criteria first
+
+Before enabling automated screening, internal policy must separate slow-moving (excess) parts from scrap-eligible parts, with inventory age and non-movement thresholds set by the company. For setting routine min-max stocking levels, see <NoteLink slug="spare-parts-ai-safety-stock">AI Sets Spare Parts Safety Stock. Who Owns a Line Stop From a Stockout?</NoteLink>. One published enterprise policy on excess and scrap spare parts distinguishes the two categories as follows:
+
+- **Excess (slow-moving) parts**: Items sitting in storage for extended periods without issue—excluding critical insurance spares kept for emergency breakdowns—and parts that still have external market value even though the facility no longer uses them.
+- **Scrap-eligible parts**: Items failing technical specifications, severely corroded or past shelf life beyond repair, parts tied to retired equipment that remain unused after internal transfer outreach, and items with no viable repurposing or rework value.
+
+Before AI runs its first scan, register the critical insurance-spare whitelist, retired equipment list, and shelf-life limits in the asset ledger. Without those exclusions, emergency spares kept intentionally on hand for rare breakdowns get swept into scrap candidates.
+
+## What belongs in each periodic AI screening pack
+
+Once rules are defined, the tool scans the inventory ledger each cycle using stock age, time since last issue, linked machine retirement status, shelf life, and inspection notes to produce a draft candidate list for materials management to verify. Each line item lists receipt date, last issue record, linked machine or production line status, and current book value.
+
+Beyond flagging idle stock inside one storeroom, AI cross-checks issue logs and active equipment registries across sister plants and lines. If a candidate item is still running or recently issued at another site, the pack marks the transfer destination directly so materials and maintenance teams pursue internal redeployment instead of defaulting to scrap. For other routine plant tasks suited to automated agents, see <NoteLink slug="factory-resident-agent-what-to-handle">A Resident Agent Watches the Line: What Can It Do on Its Own?</NoteLink>.
+
+## Who runs technical appraisal and approves scrap
+
+An AI-generated list is only a screening draft; it cannot replace physical technical inspection or formal scrap authorization. Using the same published enterprise policy as a reference, the internal workflow divides into four stages:
+
+- **Materials management drafts the list**: Materials staff reconcile physical stock against AI-flagged items and document why each line is proposed as excess or scrap.
+- **Equipment engineering leads technical appraisal**: The equipment department convenes specialists, using departments, and materials staff to inspect the physical parts and split the list into excess items versus confirmed scrap items based on technical condition and usability.
+- **Finance reviews and submits for executive approval**: Finance prepares the accounting impact and disposal recommendation and submits the package to executive management for formal sign-off.
+- **Disposal and oversight**: After approval, excess parts are offered for internal transfer across sites first, with remainders sold by public auction and proceeds booked promptly. Confirmed scrap items are written off and disposed of under policy, with internal compliance and audit oversight monitoring execution.
+
+Configure approval workflows around this separation of duties: no item advances to finance write-off or executive scrap approval without a signed technical appraisal from equipment engineering and the operating department.
+
+## Documentation to retain for tax audit
+
+Once internal approval and physical disposal finish, the paperwork must satisfy tax-deduction documentation standards. For companies operating in China, Article 14 of the *Administrative Measures for Pre-Tax Deduction of Enterprise Asset Losses* (State Taxation Administration Announcement No. 25 of 2011) requires enterprises to maintain internal asset-loss write-off controls and collect, organize, verify, report, and preserve supporting evidence. Article 27 specifies that inventory scrap, damage, or spoilage losses equal the tax cost basis minus salvage value and any responsible-party compensation, substantiated by cost-basis records, internal scrap and salvage explanations, write-off approvals, and compensation documentation where applicable.
+
+Under China's State Taxation Administration Announcement No. 15 of 2018, enterprises claiming asset-loss deductions submit only the *Schedule of Pre-Tax Deduction and Tax Adjustment for Asset Losses* with their annual corporate income tax return rather than attaching supporting files upfront, while retaining the complete evidence packet on file for tax inspection. After each scrap cycle closes, archive the receipt and cost-basis vouchers, signed technical appraisal forms, internal write-off approvals, salvage disposal receipts, and any compensation records as one indexed dossier. Multinational operations outside China should align the same evidence pack with local statutory write-off and audit retention rules.
+
+## Obsolete spare parts: FAQ
+
+### How long without movement makes a spare part obsolete?
+
+Each company sets its own thresholds—there is no universal day or year cutoff. Set separate non-movement periods by asset lifespan, procurement lead time, and part category: shorter windows for common wear parts, longer windows for custom-built spares, and a dedicated ledger exempting critical insurance spares held for sudden line-stopping failures.
+
+### Must every slow-moving spare part be scrapped?
+
+No. After screening identifies slow-moving stock, equipment, materials, and operating teams first evaluate internal transfers to other plants or machines, repurposing or modification, and public auction for salvage recovery. Only items confirmed by technical appraisal as out-of-spec, severely corroded or expired beyond repair, tied to retired machines with no transfer uptake, and lacking rework value move to scrap.
+
+### What records must be kept after spare-parts scrap approval?
+
+Under China's State Taxation Administration Announcement No. 25 of 2011 (Article 27) and internal write-off policy, retain tax cost-basis vouchers, signed technical appraisal and scrap explanations from equipment and user departments, management write-off approvals, salvage disposal records and accounting vouchers, and any responsible-party compensation statements. For larger losses, China's State Taxation Administration Announcement No. 65 of 2018 removed the prior mandate for an external specialist appraisal report and replaced it with a written loss confirmation statement signed and sealed by the legal representative, principal officer, and finance lead. Keep the full packet on file for inspection.

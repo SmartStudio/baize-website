@@ -1,0 +1,62 @@
+---
+title: 'AI-Synced Do-Not-Call Lists: Who Owns a Missed Block?'
+description: 'Telesales and outbound operations teams keep one master do-not-call list in the CRM and connect every dialing channel to it. AI flags opt-out phrases in call transcripts and runs daily cross-system DNC synchronization audits, while pre-dial lookups block listed numbers in real time and isolate any missed block by pipeline stage.'
+lang: en
+pubDate: 2026-12-06
+category: 安全可信
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/outbound-do-not-call-ai-sync-cover.webp
+coverAlt: 'Deep forest green base with a gray filing cabinet edged in glowing jade green at the center, green lines linking it to three desk phones, a telephony console with a handset, and a figure at a computer beneath a speech bubble showing gray waveform bars; on the right a lowered barrier blocks a speech bubble in front of a desk phone, with a copper shield standing before the cabinet'
+sourceHash: '35985149592d'
+---
+
+Maintain one master do-not-call (DNC) list inside the CRM so every outbound campaign, dialer, AI voice system, and human telesales rep checks the same table before dialing. Any "stop calling" request from any channel enters this master list and syncs across all dialing systems. AI scans call transcripts to flag opt-out phrases for human confirmation before writing to the master list and compares each dialer's active task list against the master list every day. When a missed block happens, teams trace which stage failed—missed transcript detection, failed sync, or unrefreshed dialer list—with outbound operations and CRM administrators fixing their respective gaps, while the telesales head leads external explanation and remediation alongside compliance.
+
+import noteFig from '../media/outbound-do-not-call-ai-sync-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations connected by deep green arrows: multi-channel opt-outs feeding an intake tray, a locked master DNC cabinet, a waveform tile audited under a magnifying glass, and three linked trace blocks with the middle block in jade green, each with an English callout plate" caption="Figure: Do-not-call list | DNC synchronization" width="wide" border />
+
+## Regulatory scope and opt-out intake channels
+
+Managing outbound suppression starts with separating which rule governs which channel. Under China's Implementing Regulations for the Consumer Rights and Interests Protection Law, Article 24 prohibits businesses from sending commercial messages or placing commercial calls to consumers without consent; when a consumer consents, the business must provide a clear, convenient way to opt out, and once the consumer opts out, the business must stop immediately. Article 29 of China's Consumer Rights and Interests Protection Law prohibits sending commercial messages without consumer consent or request, or after explicit refusal—covering commercial messages only, not phone calls. China's Ministry of Industry and Information Technology (MIIT) Provisions on the Administration of Short Message Services regulate telecom SMS providers transmitting commercial texts, requiring convenient opt-out methods and barring retransmission after explicit refusal; this rule covers SMS only, not voice calls. In scope, Article 24 addresses business-to-consumer outreach. Business-to-business calls fall outside its literal wording and follow contract terms and internal company policies, with legal counsel consulted on edge cases.
+
+Opt-out requests arrive through multiple touchpoints: stated live on a phone call, sent via SMS reply, logged in a support ticket, or requested in store. For dividing lead-outreach stages between AI voice bots and human reps, see <NoteLink slug="ai-voice-outbound-vs-human-telesales">AI Outbound Calling vs. Human Telesales: Which Steps of a Lead List Go to Each?</NoteLink>. Requests from every channel feed into the same DNC list.
+
+## Where the master list lives and how pre-dial checks work
+
+To prevent separate campaign spreadsheets from leaking suppressed numbers, keep a single master do-not-call list inside the CRM, maintained by the CRM administrator. Every opt-out from phone calls, SMS replies, support tickets, or stores enters this master list with timestamp, channel, and customer quote or recording reference.
+
+Once the master list is live, every outbound campaign, dialer, AI voice platform, and human telesales desk queries it before dialing to enforce cross-system DNC synchronization. Any listed number is blocked and skipped before a call command fires. Even when a campaign batch was imported days earlier, a morning opt-out logged through a support ticket blocks afternoon calls automatically at pre-dial lookup.
+
+## How AI flags opt-outs and runs daily reconciliation
+
+AI handles two tasks in this workflow. First, it scans call transcripts for opt-out phrases such as "stop calling" or "do not call again," building a review queue for outbound operations to confirm before writing to the CRM master list. For when a live voice sales agent should transfer a call to a human rep, see <NoteLink slug="voice-sales-agent-human-handoff">When Should a Voice Sales AI Agent Hand a Call to a Human?</NoteLink>.
+
+Second, AI compares pending task lists across all outbound dialers against the CRM master list every day. In organizations running multiple dialing systems or parallel campaign batches, the daily check pulls pending numbers, blocks any DNC matches immediately, and alerts outbound operations and the CRM administrator to purge those entries.
+
+## Tracing and fixing a missed block by stage
+
+If a customer who opted out receives another commercial call, an apology from a frontline agent does not close the issue. Trace the data pipeline across three stages and assign remediation to the responsible owner:
+
+- **Missed detection**: review the call transcript and confirmation queue. If detection rules missed the phrase or reviews backed up, outbound operations logs the opt-out and updates detection terms.
+- **Failed synchronization**: if outbound operations confirmed the opt-out but the number never wrote to the CRM master list or the lookup API failed, the CRM administrator checks API logs and repairs the sync link.
+- **Unrefreshed dialer task**: if the master list holds the record but a campaign dialed from an offline exported file bypassing pre-dial checks, outbound operations and the CRM administrator shut down the offline list and refresh the task pool.
+
+After internal gaps are closed, the telesales head leads customer communication and remediation with compliance participating, archiving both root causes and fixes.
+
+## Do-not-call list: FAQ
+
+### If a customer says "I'm busy right now," does that count as an opt-out?
+
+No. That statement is neither a refusal nor an opt-out, so log it in follow-up notes and reschedule under company rules. If the customer's wording is ambiguous and it is unclear whether they mean call later or stop calling, flag the record for outbound operations to review the recording.
+
+### Do B2B outbound calls also go onto the do-not-call list?
+
+Check the applicable scope. Article 24 of China's Implementing Regulations for the Consumer Rights and Interests Protection Law covers business outreach to consumers; calls between businesses fall outside its literal wording. Handle B2B outbound calls under contract terms and internal company rules, and ask legal counsel when uncertain.
+
+### How fast must DNC synchronization take effect?
+
+Under Article 24 of China's Implementing Regulations for the Consumer Rights and Interests Protection Law, once a consumer opts out, the business must immediately stop sending commercial messages or placing commercial calls. DNC synchronization must therefore run real-time pre-dial lookups against the CRM master list across every outbound channel, without waiting for daily batch syncs.

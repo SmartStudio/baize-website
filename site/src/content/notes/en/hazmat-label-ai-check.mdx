@@ -1,0 +1,64 @@
+---
+title: 'Mislabeled Hazmat Shipments: Who Holds the Dispatch?'
+description: 'Chemical and hazardous-materials operators use camera-based verification before dispatch to cross-check hazmat labels, dangerous goods markings, shipping orders, and Safety Data Sheets. Any missing or mismatched label triggers an automatic shipment hold until warehouse, quality, and safety staff relabel, revise templates, and sign off on release.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/hazmat-label-ai-check-cover.webp
+coverAlt: 'Deep forest green base with two gray drums and a square canister bearing blank placards on a pallet on the left, a gray dot-eyed machine in the center comparing blank reference cards with one glowing jade green, and a figure holding a clipboard beside a lowered dispatch barrier and a copper-bound manual on the right'
+sourceHash: 'c82c9eefcd4f'
+---
+
+When pre-shipment verification detects a missing, wrong, or mismatched hazmat label, the comparison tool places an immediate hold on the shipment without waiting for human approval. Release after relabeling or template revision requires human sign-off. The warehouse supervisor arranges physical relabeling or repackaging, the quality department updates label templates, and the safety officer verifies compliance and signs off to release the load. Every hold and corrective step is logged.
+
+import noteFig from '../media/hazmat-label-ai-check-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations from left to right connected by deep green arrows: a drum with a jade green diamond label beside a scanner, a held pallet with a lock tag and stamp, a manifest clipboard matched to a container card, and an archive box beside a calendar, each with an English callout plate" caption="Figure: Hazmat labels | Dangerous goods marking" width="wide" border />
+
+## Four items AI compares before dispatch
+
+Under China's Hazardous Chemicals Safety Law (effective May 1, 2026), Article 31 requires manufacturers and importers to provide a Chinese-language Safety Data Sheet (SDS) matching the product and to affix, print, or attach a matching Chinese-language chemical safety label on packaging (including outer packaging), compliant with national standards. When new hazard properties are discovered, manufacturers and importers must issue an immediate notice and revise both the SDS and the label promptly.
+
+To enforce this check before goods leave the dock, companies configure pre-dispatch camera verification tools to compare four items simultaneously: inner package labels, outer package labels and dangerous goods markings, product names and quantities on the shipping order, and the current SDS version. Verification checks consistency across product name, hazard properties, pictograms, and emergency information against the physical contents and the SDS:
+
+- **Inner and outer packaging check**: verify that required Chinese-language safety labels are affixed, printed, or attached on inner and outer packages, and that dangerous goods markings on outer packaging are legible.
+- **Shipping order and physical goods check**: extract product names and quantities from the shipping order and compare them against captured package label photos to catch wrong-batch picks or mislabeled items.
+- **SDS version check**: pull the current SDS and verify that hazard properties, pictograms, and emergency instructions on the label match that version.
+
+## Automatic hold on mismatch, human sign-off on release
+
+Under Article 101 of China's Hazardous Chemicals Safety Law, a manufacturer or importer that fails to affix, print, or attach a Chinese-language chemical safety label on packaging, or whose label fails to match the contents or national standards, faces a regulatory correction order and a fine of up to CNY 100,000. Failure to correct within the deadline carries fines of CNY 100,000 to CNY 200,000 for the company and CNY 20,000 to CNY 50,000 for directly responsible managers and staff; serious violations bring orders to suspend production or business for rectification.
+
+When the verification tool finds any discrepancy across the four items, it immediately places the shipment on hold and blocks loading instructions without waiting for human review. Remediation and release belong to specific roles. For wrong-item labels, missing outer labels, or damaged labels, the warehouse supervisor directs relabeling or repackaging. For template content errors—such as an updated SDS whose label template was never revised—the quality department updates the template before reprinting and applying labels.
+
+Once corrective work finishes, the safety officer reviews fresh photos against the shipping documents and signs off to release the shipment. Hazmat label mismatches never qualify for concession release; for concession sign-off rules in incoming material inspection, see <NoteLink slug="incoming-inspection-ai-concession">AI Grades Incoming Material Batches. Who Signs a Concession?</NoteLink>.
+
+## Checking the consignment manifest and dangerous goods markings together
+
+Article 82 of China's Hazardous Chemicals Safety Law requires consignors of hazardous chemicals to submit a dangerous goods consignment manifest to the carrier stating type, quantity, hazard properties, and emergency response measures, provide the SDS, package the goods properly, affix, print, or attach matching safety labels, and keep these records accessible at all times. Loaders must fulfill verification duties before filling or loading.
+
+Because loaders must inspect shipments before loading, catching errors inside the warehouse avoids rejections at the loading bay. Before dispatching trucks, logistics staff cross-check the dangerous goods consignment manifest, accompanying SDS, package safety labels, and outer dangerous goods markings together.
+
+The tool compares the type, quantity, hazard properties, and emergency measures on the consignment manifest against the accompanying SDS and physical package labels. For multi-document verification and amendment ownership in export operations, see <NoteLink slug="export-docs-ai-invoice-packing">AI Prepares Export Documents: Who Fixes Invoice and Packing List Mismatches?</NoteLink>. Carriers are cleared to load only after the manifest, SDS, and physical labels match completely.
+
+## Using hold logs to fix recurring label errors
+
+Every triggered hold records the shipment ID, the mismatched field, who relabeled or repacked the goods, and who signed off on release. Warehouse, quality, and safety teams review hold logs on a regular schedule. If the same product repeatedly fails on the same field, teams trace the logs back to label templates and print configuration to check whether outdated templates remain active or print-mapping rules are misconfigured.
+
+## Hazmat labels: FAQ
+
+### If a distributor buys hazmat labeled by an upstream supplier, do we still need to check it?
+
+Yes. Under Article 57 of China's Hazardous Chemicals Safety Law, manufacturers and distributors must provide an SDS to buyers at sale, must not trade hazardous chemicals lacking an SDS or safety label, and must not alter an SDS or safety label without authorization. Distributors should inspect incoming goods at receiving and again before dispatch to confirm matching SDS and safety labels; hold any missing or mismatched shipment and contact the upstream supplier to supply or replace labels instead of altering them directly.
+
+### What happens to inventory carrying old labels after an SDS revision?
+
+Under Article 31 of China's Hazardous Chemicals Safety Law, newly identified hazard properties require immediate notice and prompt revision of both the SDS and labels. After an SDS revision, the quality department updates the safety label template and locks existing stock carrying old labels. Before dispatch, warehouse staff reprint and replace labels using the new template, and the safety officer verifies compliance and signs off for release.
+
+### Are dangerous goods markings and chemical safety labels the same thing?
+
+They are separate requirements covering different stages. The statutory clause governs Chinese-language chemical safety labels affixed, printed, or attached to inner and outer packaging to match the chemical inside. Transport regulations impose separate dangerous goods markings on outer packaging based on the mode of transport. Before dispatch, teams must verify both chemical safety labels and required outer dangerous goods markings.

@@ -1,0 +1,63 @@
+---
+title: 'An Interview Moves to a New Time. Who Tells the Candidate?'
+description: 'When an interviewer hits a schedule conflict, a scheduling agent can find open slots and draft a reschedule notice. HR still reviews candidate-facing messages, updates calendars, rooms, and video links together, and logs every change in the candidate profile.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/recruiting-interview-scheduling-agent-cover.webp
+coverAlt: 'On a dark forest-green base, a grey calendar grid stands at the back with one cell glowing jade green and a green arrow shifting it to another slot; a grey dot-eyed small robot stands on the left, a small meeting room with table and chairs sits at the back right, and a figure sits at a front desk holding a copper telephone handset'
+sourceHash: 'c3e63e51b858'
+---
+
+When an interviewer has a last-minute conflict, an agent can find open time slots and draft a reschedule message, while HR reviews and sends the notice to the candidate. Automated calendar notifications typically state only that the time changed; HR adds the reason, an apology, and alternative time slots. If the same candidate is rescheduled multiple times for internal reasons, HR calls the candidate directly. Interviewer calendars, conference rooms, video links, and candidate confirmations must update together, and every change—reason, operator, send time, and candidate response—belongs in the candidate's ATS record.
+
+import noteFig from '../media/recruiting-interview-scheduling-agent-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations from left to right connected by deep green arrows: a calendar grid with a jade green slot and lock tag, an outbound notification envelope, a telephone beside an hourglass for follow-up, and an archive folder for schedule logs, each with an English callout plate" caption="Figure: Interview scheduling | Schedule changes" width="wide" border />
+
+## Who can change an interview schedule
+
+For initial scheduling, workplace collaboration platforms offer one-on-one calendar booking features, and ATS-calendar integrations lock open interviewer slots, prompt candidates for availability, create calendar invites, push interviewer notifications, and email or text confirmations automatically. Running initial booking through automation saves recruiters from manually checking every confirmation. For human review boundaries earlier in the hiring funnel, see <NoteLink slug="ai-resume-screening-human-review">AI Resume Screening: Should a Human Review the Candidates the Agent Rejects?</NoteLink>.
+
+Rescheduling requires tighter control than initial booking. When an interviewer is called into an urgent meeting, changes travel plans, or faces a personal conflict and requests a change in the calendar or ATS, the agent checks that interviewer's upcoming availability along with any panel co-interviewers or observers. It compiles candidate-friendly options where all internal participants are free and routes the proposed slots to the assigned recruiter. The agent handles slot lookup and drafting; it does not send reschedule notices directly to candidates.
+
+## Who gets notified first and what the notice includes
+
+Some calendar tools let organizers click reschedule to move an appointment, triggering an automatic update email to the attendee and syncing the organizer's calendar, or send a cancellation email containing a short organizer note. Default tool templates usually state only that an event moved or was canceled, without explaining why or offering clear alternatives. Sending raw system notices directly leaves candidates guessing why their slot changed and whether other times are open.
+
+HR must therefore review reschedule messages before they go out. The agent drafts the reschedule email or SMS in the background; the recruiter opens the draft, adds the specific reason for the change, a brief apology, and several new time options, checks the tone, and sends it. Once the candidate selects a slot, four items update simultaneously: interviewer calendars, physical meeting room bookings, video conference links, and the formal candidate confirmation. Missing any single update causes candidates or interviewers to enter the wrong room or join an expired link on interview day. For setting boundaries on human overrides in automated scheduling, see <NoteLink slug="store-scheduling-agent-manager-edits">A Scheduling Agent Drafts the Rota: How Much Can Managers Change?</NoteLink>.
+
+## What to do when the candidate does not reply
+
+After a reschedule notice goes out, the agent tracks candidate responses on a company-defined timer. If the candidate selects a new time via the booking link or confirms by email, the agent updates the ATS and interviewer calendars, releases the old conference room, and books a room for the new slot.
+
+If no reply arrives within the waiting window, the agent alerts the recruiter to follow up by phone or text to verify whether the email went unseen or none of the offered times work. Repeated reschedules also need a dedicated rule: once the same candidate is moved multiple times within a single interview round for internal reasons, stop relying on email alone. The recruiter calls the candidate directly to apologize, lock in a mutually workable slot, and then updates the schedule in the ATS.
+
+## Logging every schedule change
+
+Every interview change—whether triggered by an interviewer conflict, a manual HR adjustment, or a candidate request—must be logged in the candidate's ATS profile with four fields:
+
+- **Requester and operator**: Who initiated the change (interviewer, hiring manager, or candidate) and which recruiter reviewed and issued the notice.
+- **Reason for change**: The actual cause, such as a business meeting conflict, travel change, interviewer illness, or candidate conflict, recorded without blank entries.
+- **Original and revised details**: The original date and time, timestamp of the reschedule notice, newly confirmed slot, and confirmation that meeting rooms and video links synced.
+- **Candidate confirmation status**: Whether the candidate confirmed via self-service link, email reply, or phone call with HR, with supporting screenshots or call notes attached.
+
+Recruiting leads should review change logs periodically to spot hiring teams or interviewers who frequently reschedule at the last minute and address the pattern with department heads before candidates drop out.
+
+## Interview scheduling: FAQ
+
+### What if a candidate does not respond to a reschedule notice?
+
+If the candidate does not reply by email or pick a slot via the booking link within the configured wait window, the agent alerts the assigned recruiter. The recruiter follows up by phone or SMS; if none of the proposed slots fit, the recruiter collects the candidate's open windows on the call and has the agent re-match interviewer availability.
+
+### What path applies when the candidate asks to reschedule?
+
+Candidates can submit a change request through the reschedule link in their booking email or contact the recruiter directly. The agent queries interviewer calendars for alternative open slots and sends proposed options to the recruiter. Once confirmed, HR updates the calendar invite, meeting room, and video link, pushes a change alert to interviewers, and releases the old slot.
+
+### When a schedule conflict occurs, can the agent pick a new time on its own?
+
+The agent can check interviewer calendars and room availability to propose conflict-free options, but it cannot choose a final slot and notify the candidate unilaterally. A recruiter must approve the proposed slots, explanation, and apology before anything goes to the candidate, ensuring the offer aligns with hiring team priorities.

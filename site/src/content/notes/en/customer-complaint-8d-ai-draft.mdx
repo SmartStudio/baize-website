@@ -1,0 +1,61 @@
+---
+title: 'AI Drafts the 8D Customer Complaint Report: Who Confirms the Root Cause?'
+description: 'Manufacturers can use AI to compile complaint tickets, batch logs, and inspection data into an initial 8D report draft and a list of candidate causes. Root cause conclusions must be verified on the shop floor by a quality engineer and cross-functional team, then approved by the quality manager before release.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/customer-complaint-8d-ai-draft-cover.webp
+coverAlt: 'On a deep forest green base, a conveyor carries parts between two grey machines while two small figures stand beside the line, one inspecting a part through a bronze magnifying glass; in front, an open return carton holds one part glowing jade green, and on the right a small dot-eyed grey robot outputs blank report sheets'
+sourceHash: '2c4dd9d63ba6'
+---
+
+AI can draft sections of an 8D customer complaint report, while a cross-functional team led by a quality engineer verifies each root cause on the shop floor and signs off on the conclusion. Before the report goes to the customer, the quality manager reviews and approves it. AI compiles the complaint ticket, batch records, inspection data, and past similar complaints to draft the problem description, list lots for containment, propose candidate causes to verify, and format the final report after engineers enter their test results.
+
+import noteFig from '../media/customer-complaint-8d-ai-draft-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations from left to right connected by deep green arrows: eight blocks with the first three in jade green, a magnifying glass over a marked component, a wrench on a checklist card, and a stamp beside an archive box, each with an English callout plate" caption="Figure: Customer 8D report | Root cause analysis" width="wide" border />
+
+## Which 8D steps AI can draft
+
+A group standard managed by the Anhui Quality and Brand Promotion Association lists the sequence as preparation, team formation, problem description, interim containment actions and verification, root cause identification and verification, selection and verification of permanent corrective actions, implementation of permanent corrective actions, preventive actions against recurrence, and closure and standardization. One preparation step precedes the eight disciplines; this note refers to the full sequence as the 8D method. After receiving a customer complaint, manufacturers feed the complaint ticket, shift batch logs, inspection records, and cleaned historical complaint files to AI to draft four areas:
+
+- **Team formation and problem description**: AI extracts the customer name, part number, lot number, defect quantity, and defect symptoms from the complaint ticket. A publicly available 8D handbook from an automotive parts supplier states that problem descriptions must be quantified and specify which product characteristic fell outside specification. AI drafts the problem statement to that standard and suggests process, production, equipment, and procurement contacts by defect category for the quality engineer to confirm.
+- **Interim containment target list**: AI locates in-transit goods, warehouse inventory, and work-in-process lots from the same batch or adjacent production windows, compiling a stock list with storage locations for floor staff to verify.
+- **Candidate causes to verify**: AI searches historical files for similar complaints and builds a step-4 checklist of candidate causes seen in past incidents. For structuring scattered process documents and historical records so AI can retrieve them reliably, see <NoteLink slug="enterprise-context-engineering">Enterprise Context Engineering: Making Company Knowledge Usable by AI Agents</NoteLink>.
+- **Report formatting**: After engineers finish shop-floor verification and enter concrete countermeasures, AI formats test logs and document revisions into the customer's required template.
+
+## Why root cause analysis requires shop-floor verification
+
+The causes AI lists in step 4 are candidate items to test. They cannot stand as final root cause analysis conclusions. The same surface scratch or dimensional error can result from fixture wear, equipment parameter drift, incoming material variation, or missed inspection. AI cannot inspect tooling and machines on the shop floor, nor can it run physical experiments.
+
+The automotive parts supplier's 8D handbook states that every candidate cause must be verified with data and facts—for example, reproducing the defect, or removing and reintroducing the suspected cause to observe whether the defect disappears and returns. Teams must also determine both why the defect occurred and why inspection failed to catch it before shipment (the escape point). Companies can configure the workflow so every AI-listed cause defaults to pending verification. The quality engineer leads process, production, and equipment staff to inspect machines, measure retained samples, and run reproduction tests against the problem description and test data. Root cause analysis closes only after the team identifies both the occurrence cause and the escape point, uploads test measurements, and signs off.
+
+## Turning corrective and preventive actions into concrete changes
+
+Per the same 8D handbook, interim containment actions can be removed once corrective actions are verified effective, followed by ongoing monitoring; standards must be updated or created to prevent recurrence.
+
+When moving into selecting and verifying permanent corrective actions, implementing them, and setting preventive actions, process, equipment, and quality staff define concrete actions rather than vague lines such as "strengthen training." The floor team specifies which fixture to rework, which machine parameter limits to change, which mistake-proofing step or inspection check to add, and which work instruction, policy, or procedure to revise, then proves effectiveness on a trial batch. For handling rollback and ownership when an AI-assisted workflow triggers an error during execution, see <NoteLink slug="agent-rollback-and-accountability">AI Agent Rollback: How to Undo a Bad Action and Who Is Accountable</NoteLink>. Once permanent corrective actions pass verification, engineers enter revised document IDs and test records into the form, and AI formats the narrative. Lifting interim containment follows verification results and customer requirements.
+
+## Pre-release approval and archiving
+
+Once the cross-functional team fills in verification data, signatures, and document revision logs across all steps, the complete 8D report goes to the quality manager for review. The quality manager checks three items: whether complaint lot counts and quarantined stock match physical inventory, whether occurrence causes and escape points are supported by test data, and whether permanent corrective actions and updated procedures are active on the production floor.
+
+The report goes to the customer only after the quality manager signs off. If the customer asks follow-up questions about a test or countermeasure, additional trial logs and responses are archived under the same complaint ticket. Before indexing past 8D reports into the company knowledge base, quality staff clean the archive by removing old reports filled with vague statements and keeping only files backed by test data and documented process or procedure changes.
+
+## Customer 8D report: FAQ
+
+### If a customer pushes for an urgent containment report, can we send an AI draft directly?
+
+No. AI compiles the book-inventory list of same-lot in-transit goods, finished stock, and work-in-process items first. Warehouse, production, and quality floor leads must then count physical stock, confirm quarantined quantities, check screening progress, and verify that interim containment works. The report goes out only after numbers are verified and signed off.
+
+### Historical 8D reports vary in quality. What should we do before adding them to the knowledge base?
+
+Clean the archive before indexing. Quality staff filter out older reports that only cite "operator carelessness" or "strengthen training" without test records or document revisions. Keep only qualified reports that document occurrence-cause and escape-point verification alongside specific tooling, process, or procedure changes, so AI does not copy empty phrasing into new drafts.
+
+### Can we use AI-generated root cause analysis directly?
+
+No. In root cause analysis, AI retrieves historical defect records and builds a list of candidate causes for investigation. The cross-functional team led by the quality engineer must verify each candidate cause against the current problem statement and shop-floor test data, then sign off on both the occurrence cause and escape point before entering them into the formal report.

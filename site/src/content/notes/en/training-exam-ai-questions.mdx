@@ -1,0 +1,61 @@
+---
+title: 'AI Writes the Training Exam Questions. Who Owns a Wrong Answer?'
+description: 'When enterprises use AI to draft training exam questions, the training lead sets assessment goals first and subject-matter experts work through every draft item to verify answers and policy citations. Only signed-off items move to active question banks, with defined workflows for post-exam corrections and score reviews.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/training-exam-ai-questions-cover.webp
+coverAlt: 'On a dark forest-green base, figures sit at three classroom desks on the left; in the center, a grey dot-eyed robot agent outputs blank question cards onto a jade-green glowing conveyor belt into a glowing grey box; on the right, a figure sits at a desk examining a card with a copper fountain pen'
+sourceHash: '1c7d2596fc33'
+---
+
+When AI drafts training exam questions, accountability for wrong answers divides by stage. Before drafting starts, the training lead defines what the exam measures—job objectives and passing criteria. After AI outputs drafts, an internal instructor or subject-matter expert works through every item independently, verifies the answer key against current policy clauses or standard operating procedures, and signs off before the item enters the question bank. The training lead manages bank lifecycle states. If trainees flag an error after launch, the original reviewer revises or retires the item, and the training lead decides whether completed scores are recalculated. For certification or performance-linked exams, no unreviewed AI question goes straight into a live test.
+
+import noteFig from '../media/training-exam-ai-questions-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations in a clockwise cycle connected by deep green arrows: a flagged scope card at top, a magnifying glass and pencil on a test card on the right, three status trays at bottom, and a test card beside an eraser on the left, each with an English callout plate" caption="Figure: Training exam questions | Question bank" width="wide" border />
+
+## Set exam scope first and treat AI output as drafts
+
+Before generating training exam questions, the training lead aligns with business managers on what the exam tests: specific job competencies, actual tasks trainees must perform on the floor, and clear passing thresholds. For connecting employee training to day-to-day workflow changes, see <NoteLink slug="all-hands-ai-training-workflow-unchanged">Company-Wide AI Training Is Done. Why Haven't Workflows Changed?</NoteLink>.
+
+Guidance from an educational AI knowledge base on reviewing AI-generated quizzes states that generated items are candidates, never finished assessments. Reviewers should ask what a trainee actually has to do to answer correctly; a question labeled "analysis" that only requires memorization is a recall item. The same guidance notes that AI-assigned difficulty labels are prompt artifacts—citing research showing virtually no correlation between model-assigned difficulty tags and actual learner scores. Do not rely on model difficulty ratings when reviewing drafts.
+
+## Dry-run every item and verify answer keys independently
+
+Once drafts are ready, route items by topic to the matching business instructor or subject-matter expert. For how human mentors and AI split responsibilities during shop-floor onboarding, see <NoteLink slug="line-operator-training-ai-tutor">AI Trains New Line Operators: Do They Still Need a Mentor?</NoteLink>. The educational AI knowledge base recommends a concrete audit method: solve every question yourself before trusting the answer key, and treat the rationale as an unverified claim. Because the answer key and explanation often come from the same flawed generation step, checking one does not validate the other.
+
+Some teams use a second model to check items produced by the first. The knowledge base notes that a second model can surface issues, but agreement between two models does not constitute independent verification. During item-by-item review, instructors and experts cross-check stems, distractors, answer keys, and explanations against current company policies, SOPs, or work instructions, then sign off before moving items into the bank. Every item used in job-qualification, grading, or performance-linked exams must carry human sign-off.
+
+## Manage question bank states and run small pilots
+
+Approved items are managed inside the exam platform with auditable lifecycle states. Product documentation for enterprise assessment systems outlines four standard states—draft, pending review, active, and retired—with full state-transition logs. AI-generated items enter in draft status, advance to active only after review sign-off, and accumulate per-topic metrics covering usage count, pass rate, and discrimination index.
+
+Following the educational AI knowledge base workflow, pilot new items with a small group before broad rollout, show trainees how to flag ambiguous or incorrect items, and read every report. After the pilot, check correct-answer rates and distractor selection. Items that strong performers miss while weak performers answer correctly are flawed and return for revision. Keep full provenance in the question bank: approved version, mapped objective, answer key, rationale, reviewer notes, and usage history.
+
+## Handling error reports after a live exam
+
+Even after dry runs and small pilots, trainees may report flawed items during live testing, or a policy update may invalidate an older answer key. To stop bad items from affecting active examinees, the training lead and original reviewer follow four steps:
+
+- **Freeze the flagged item**: Upon receiving a trainee report, the training lead switches the item from active back to pending review or retired so future test draws exclude it.
+- **Route to the original reviewer**: Forward the item and trainee feedback to the instructor or subject-matter expert who signed off on it to re-verify against current policy clauses and revise the stem or answer key.
+- **Decide score recalculation**: Once an item is confirmed wrong and retired or updated, the training lead applies standard exam rules to decide whether prior test scores are regraded.
+- **Retain revision history**: Revised items go through review sign-off again, while prior versions, review notes, and usage records remain archived in the question bank.
+
+## Training exam questions: FAQ
+
+### Can you trust AI-assigned difficulty labels?
+
+Treat them as rough placeholders at best. Research cited by the educational AI knowledge base shows model difficulty tags are prompt artifacts with almost no correlation to actual learner performance. Calibrate difficulty using pass rates and discrimination metrics from small-group pilot runs.
+
+### What happens if a trainee reports a wrong answer after taking an exam?
+
+The training lead immediately retires or moves the flagged item to pending review, then sends it to the original subject-matter expert to check against current policies and SOPs. The training lead decides under exam governance rules whether completed scores are recalculated.
+
+### Can AI-generated questions go directly into an active question bank?
+
+No. AI drafts enter in draft or pending-review status. A subject-matter expert must solve each question independently, verify the answer key and policy source, and sign off before activation, preserving review notes and version history in the bank.
