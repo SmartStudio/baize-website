@@ -1,0 +1,63 @@
+---
+title: 'Competitor Site Monitoring With a Bot: How Should Price Change Alerts Work?'
+description: 'When marketing and pricing teams assign competitor website monitoring to Grok Bot, they must define target pages, pricing regions, and noise filters first. When listed prices or plan terms change, the bot sends a before-and-after diff with screenshots for human verification; pricing leads decide whether to respond, and the bot never edits internal prices.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/competitor-site-watch-bot-alert-cover.webp
+coverAlt: 'On a deep dark green base: two webpage panels with grey horizontal bars on the left, one section on the right panel glowing jade green under a light cast by a dot-eyed grey robot; a blank alert card flies along a green arc toward a small figure at a computer desk on the right, with a copper magnifying glass resting on the surface'
+sourceHash: 'e4264649cd94'
+---
+
+Delegating competitor site monitoring to Grok Bot means scheduling checks on designated public pages and sending structured alerts with screenshots and before-and-after comparisons whenever competitor prices or plans change. Before launch, marketing's competitive intelligence lead documents which competitors, URLs, and page sections to watch, along with which edits qualify for an alert. If a page fails to load, the bot reports the failure instead of recycling the previous check. Once an alert arrives, the competitive intelligence lead verifies the change first, and the pricing lead decides whether to match it. The bot never changes internal pricing and never publishes external messages.
+
+import noteFig from '../media/competitor-site-watch-bot-alert-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations from left to right connected by deep green arrows: a blank page card framed in jade green, a funnel filtering out one jade green cube, a camera beside two comparison cards, and a balance scale beside a magnifying glass, each with an English callout plate" caption="Figure: Competitor monitoring | Competitor pricing" width="wide" border />
+
+## Specify exact target pages and page regions
+
+Before turning on competitor monitoring, the competitive intelligence lead and pricing lead compile a register listing every target competitor's public pricing and plan URLs. The list covers public pages only; the bot does not log into competitor accounts or bypass access controls. For tracking public user discussion on social platforms alongside websites, see <NoteLink slug="grok-bot-x-brand-monitoring-digest">Brand Monitoring on X with Grok Bot: What the Daily Digest Should Say and When to Escalate</NoteLink>.
+
+The monitoring register specifies exact page regions alongside each URL. A public blog post from a web change-monitoring service notes that full-page diffs constantly fire on self-updating elements: image carousels, ad slots, relative timestamps such as "updated minutes ago," view counters, A/B test variants, personalized recommendations, and stock badges. Excessive alert noise leads teams to ignore alerts and miss real price moves. Effective filtering narrows the comparison scope to pricing tables or price elements and adds explicit ignore rules and change thresholds, because simply lowering global sensitivity misses genuine price edits. Instructions for Grok Bot follow the same setup: watch pricing tables and plan cards only, and mark carousels and timestamps as ignored regions.
+
+## Define alert triggers and schedule routines
+
+Alert conditions belong in the bot's instructions up front so the bot does not improvise daily. Changes to commercial terms—list prices, plan tiers, promotional terms, and billing units—trigger an alert. Rotating banners and refreshed timestamps stay silent.
+
+Once rules are written, teams schedule recurring checks with a Grok Bot Routine. For how Grok Bot operates and how to assign work to it, see <NoteLink slug="grok-bot-persistent-ai-teammates">What Is Grok Bot? An AI Agent Guide to Persistent Teammates</NoteLink>. According to official Grok Bot Skills and Routines documentation, a Routine runs a bot task on a recurring schedule or event trigger. Teams can write schedules in plain language—such as "every weekday at 8:00 AM"—then inspect the saved Routine to confirm the parsed time under configured timezone settings. Every Routine setup confirms six items: assigned bot, schedule and timezone, input sources, expected output, approval boundaries, and fallback behavior when a source is missing. Newly created Routines wait until their next scheduled slot for the first live run; teams use a test run to verify immediately. Because test runs execute real actions—opening websites, editing files, and calling connected tools—teams must test with safe inputs and place any write actions behind approval gates.
+
+## Standardize alert contents and handle unreachable pages
+
+When Grok Bot detects a qualifying change, alerts sent to the competitive intelligence lead, pricing lead, and sales lead follow a fixed template so readers see what changed without digging through chat history. Every alert includes four items:
+
+- **Target page and timestamp**: Competitor name, page name, direct URL, and detection timestamp.
+- **Changed fields side by side**: What changed, placing the previously recorded price or plan term directly next to the newly captured price or term.
+- **Screenshot evidence**: A current screenshot of the modified section for quick verification.
+- **Source failure notice**: An explicit error note whenever a page fails to load or the expected pricing region cannot be located.
+
+An example in official Grok Bot Skills and Routines documentation instructs the bot to report a failure when source data is unavailable instead of substituting stale data. Competitor pricing checks enforce that exact rule: if a target URL is unreachable, the bot reports the load failure and never reuses the last check's numbers.
+
+## Assign verification and pricing response authority
+
+After an alert lands, marketing's competitive intelligence lead opens the screenshot and live page to confirm the change is real, distinguishing permanent list-price revisions on core plans from short-term regional promotions, and shares that verification with the sales lead and pricing lead.
+
+Once confirmed, the pricing lead decides whether to adjust internal pricing, with the sales lead weighing impact on active quotes and open pipeline deals. Any change to company pricing runs through the existing internal pricing workflow. Grok Bot never edits company prices and never sends external communications.
+
+## Competitor monitoring: FAQ
+
+### How often should competitor site monitoring run?
+
+Match polling frequency to how often competitors change prices and how fast the team needs to react. Stable industries can run weekday scheduled checks; during peak promotional seasons or active price wars, tighten the Routine schedule and double-check the saved run time and timezone afterward.
+
+### What if a competitor redesigns its site and the bot cannot locate prices?
+
+Instruct the bot to report a missing pricing region directly with a screenshot attached instead of substituting cached data. Once notified, the competitive intelligence lead opens the redesigned page, locates the new pricing block, updates the target selector or section description in the monitoring list, and runs a test check.
+
+### If a competitor changes prices, can the bot automatically adjust our pricing?
+
+No. In competitor site monitoring, Grok Bot reports verified page changes and screenshot evidence only. The pricing lead decides whether to respond, and all internal price updates follow the standard pricing approval workflow.

@@ -1,0 +1,63 @@
+---
+title: 'Building an AI Audit Trail: What Internal Auditors Check in Sampled Records'
+description: 'When agents handle expense pre-checks, payment requests, and master-data edits, an AI audit trail must link every document number to the data read, tools invoked, decision basis, human handoffs, and rule versions so internal auditors can reconstruct each case.'
+lang: en
+pubDate: 2026-12-06
+category: 安全可信
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/internal-audit-agent-evidence-cover.webp
+coverAlt: 'Deep forest green base with a gray conveyor belt carrying blank vouchers through a gray dot-eyed machine, trailing jade green blocks into a glowing transparent column stacked with gray bars behind it, while a figure with a copper magnifying glass pulls out one voucher beside a closed gray cabinet on the right'
+sourceHash: 'b1af1bffcbb6'
+---
+
+When companies assign expense pre-checks, payment requests, or master-data changes to agents, the AI audit trail must let internal auditors sample any record and reconstruct the full sequence of events: which data the agent read, which tools it called, what decision it reached, which rule it relied on, where it handed off to a person, and what that person approved. Agent action logs must be searchable by document number and immutable to the agent itself. Version history for business rules, prompts, and models must also be archived so reviewers can verify the criteria used at the time.
+
+import noteFig from '../media/internal-audit-agent-evidence-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations from left to right connected by deep green arrows: clipped voucher sheets, a continuous log roll from a compact printer, a vault box with a jade green padlock, and a sampled folder lifted under a magnifying glass, each with an English callout plate" caption="Figure: AI audit trail | Agent action logs" width="wide" border />
+
+## What evidence belongs on each business record
+
+When internal auditors pull an expense claim, payment request, or master-data change from finance or ERP systems, a final "approved" or "rejected" status is insufficient. Every agent-handled step between submission and closure must attach to the document's audit trail so reviewers can replay the workflow chronologically.
+
+At the document level, capture two linked chains. The first covers automated execution: which tables and fields the agent read, which invoices or contract attachments it compared, and which company policy clause backed its pass or block verdict. The second covers human handoff: which stop or escalation rule triggered, which approver received the record, what warning or context was displayed, and whether the approver signed off or returned it. For stop conditions and decision-log design, see <NoteLink slug="agent-stop-conditions-decision-log">Agent Safety Guardrails: When to Stop an Unattended Run</NoteLink>.
+
+## What agent action logs must capture
+
+Supporting document-level replay requires underlying agent action logs that break each run into structured fields. A single timestamped completion line is insufficient:
+
+- **Timestamps and identifiers**: exact action timestamp, globally unique task ID, and linked business document number so auditors can retrieve the entire action chain by document number.
+- **Account and permission scope**: the service account used for execution plus the data-read scopes and API permissions active during the run.
+- **Inputs and outputs**: raw source document fields, context parameters fed to the agent, and the agent's final verdict, structured fields, or proposed edits.
+- **Tool calls and handoffs**: external tools or internal APIs invoked, parameters sent, responses returned, and the exact step and employee receiving handoff. For rules separating auto-approved tool calls from blocked ones, see <NoteLink slug="agent-tool-call-auto-approval-rules">Agent Tool Call Auto-Approval: Which Calls to Allow or Block</NoteLink>.
+
+Alongside runtime action logs, assign a version number and archive every update to business rules, system prompts, and models upon release. Without archived rule and prompt versions, auditors reviewing a record months later cannot verify which criteria the agent applied that day.
+
+## Access controls, immutability, and retention
+
+Logging alone has no audit weight if permissions are loose. If an agent holds rights to modify or delete its own logs, internal audit cannot rely on the record. Configure log ingestion as write-only into a separate audit repository where the agent's service account has no edit or delete privileges and routine application administrators cannot alter stored entries.
+
+Grant query access to internal audit, compliance, and security teams. The audit repository must support retrieval and export by document number, task ID, time range, or service account, bundling action logs, rule versions, and human approval records together. Set log retention according to internal audit policies and applicable statutes, never shorter than legal minimums. For example, under China's Cybersecurity Law (amended in 2025), Article 23 requires network operators to fulfill multi-level security protection duties, including Item 3: adopting technical measures to monitor and record network operating status and cybersecurity incidents, and retaining relevant network logs for no less than six months as required.
+
+## How internal auditors inspect sampled records
+
+Once internal auditors pull sampled documents and their log bundles, inspection focuses on three checks. First, outcome accuracy: compare original expense invoices, payment contracts, or master-data change requests against the rule version active at the time to verify that the agent's verdict or field updates comply with policy without calculation errors or missed attachments.
+
+Second, privilege compliance: inspect service-account scopes and tool-call logs to verify that the agent stayed out of restricted tables and did not bypass validation APIs to write directly into core databases. Third, human approval enforcement: cross-check the approval matrix to verify that records exceeding thresholds or hitting special rules stopped for human sign-off, with authentic, complete approval records and no unapproved releases.
+
+## AI audit trail: FAQ
+
+### How does an AI audit trail differ from standard system logs?
+
+Standard system logs record API availability, errors, and basic click events. An AI audit trail records those operational events plus two additional layers of evidence: the exact rule, prompt version, and input data behind each agent verdict, and the handoff record showing where control passed to a human, what context the reviewer saw, and what they approved.
+
+### Can auditors still verify old records after agent rules change?
+
+Yes, if business rules, prompts, and model versions are version-controlled. Each rule change receives a new version ID, and every document log records the version ID invoked at runtime. When internal audit samples an older record, retrieving the bound historical rule version reproduces the exact criteria applied that day.
+
+### How long must agent action logs be retained?
+
+Retention depends on internal audit policy and applicable laws, and must never fall below statutory minimums. Under China's Cybersecurity Law (amended in 2025), Article 23 mandates retaining relevant network logs for at least six months; companies can set longer retention windows for agent action logs tied to financial vouchers, contracts, or other regulated archives.

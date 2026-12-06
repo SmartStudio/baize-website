@@ -1,0 +1,61 @@
+---
+title: 'A Procurement Follow-Up Agent Chases Suppliers. Who Hears About a Delay First?'
+description: 'Manufacturers and trading companies use procurement follow-up agents to flag unconfirmed and overdue purchase orders, draft follow-up emails, and compare supplier replies against ERP fields. Once a buyer confirms a delivery delay, material and production planners are notified first to assess schedule impact.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/procurement-follow-up-agent-delay-cover.webp
+coverAlt: 'On a dark forest-green base, a warehouse dock and a cargo truck loaded with boxes sit on the left; a grey dot-eyed robot agent sends blank cards toward the truck along a jade-green conveyor while a second belt returns cards beside an hourglass and a stack of blank purchase orders; on the right, a figure sits at a desk holding a copper clipboard'
+sourceHash: 'e81b308fdd14'
+---
+
+After a purchase order is issued, a procurement follow-up agent identifies unconfirmed or overdue orders, drafts follow-up emails, and compares supplier replies against ERP fields. Once a delivery delay is confirmed, the buyer notifies material planners and production schedulers first. If the delay affects a customer shipment date, planning or sales informs the customer through the existing delivery-promise process. The buyer verifies any revised date before updating the ERP. The agent never alters customer commitments directly.
+
+import noteFig from '../media/procurement-follow-up-agent-delay-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations from left to right connected by deep green arrows: overdue order trays beside an hourglass, an envelope on a follow-up track, two reply sheets under a magnifying glass, and an alert bell branching to downstream warehouse blocks, each with an English callout plate" caption="Figure: Procurement follow-up agent | Delivery delay" width="wide" border />
+
+## Which two order queues to monitor daily
+
+Once a purchase order goes to a supplier, follow-up focuses on order confirmation and on-time delivery. Documentation for a major ERP supplier communications agent (released as a production-ready preview) defines two default monitoring tasks: one flags purchase orders the supplier has not confirmed (confirmed receipt date is blank, with open quantity remaining), and the other flags overdue orders (confirmed receipt date is earlier than today, with open quantity remaining).
+
+Each user can customize these task filters. In practice, buyers configure criteria around their assigned suppliers or commodity groups to track which orders lack confirmation and which have passed their confirmed delivery date with open balances. Daily follow-up covers only approved, released purchase orders. Supplier onboarding and requisition approval remain outside its scope.
+
+## How to send follow-ups and chase non-responders
+
+According to the same ERP agent documentation, the agent generates a follow-up email draft for each matched order. Teams configure which order fields appear in the message, along with the signature and tone (formal or casual, urgent or routine). Teams can save messages as drafts for human review or enable automatic sending. When automatic sending is turned on, an email footer—such as a disclosure that the message was drafted with AI assistance—is mandatory. For approval rules on outbound agent emails, see <NoteLink slug="agent-read-mail-vs-calendar-send">AI Agent Permissions: Reading Email Is OK. Does Sending Need Approval?</NoteLink>.
+
+By default, the agent generates only one follow-up email per purchase order unless the order changes. When a supplier does not reply and needs a second reminder, the documented setup uses two tasks with identical criteria and non-overlapping date ranges. Overlapping date ranges cause both tasks to evaluate the same order simultaneously. Procurement teams should write the cadence—how many reminders to send, how tone escalates at each stage, and when to escalate to a procurement manager—into their follow-up rules before configuring the tasks.
+
+## How to reconcile supplier replies and confirm updates
+
+After a follow-up goes out, the agent reads incoming supplier emails, classifies each reply as a confirmation, change request, rejection, or other, and highlights differences against ERP fields for the buyer to review before updating the system. Based on the documentation, replies fall into four handling paths:
+
+- **Routine date confirmation or push-out**: When a supplier provides a confirmed date or revised delivery date, the agent displays the variance against the ERP record. The buyer verifies the date and writes it back to the system.
+- **Unit price changes**: Replies proposing a price increase or decrease are flagged as commercial changes requiring buyer decision or approval. The agent does not modify purchase prices directly.
+- **Short-shipped or canceled remaining quantities**: When a supplier states it will not deliver the remaining balance, the reply is flagged as an exception requiring buyer intervention to source alternative supply or renegotiate.
+- **Unsupported requests**: The documentation lists three unsupported scenarios—splitting a single line into multiple deliveries, changing the delivery location on a line, or switching shipment to a different legal entity. These replies route directly to the buyer for manual order edits.
+
+## Who hears about a confirmed delay first
+
+Once a buyer verifies a supplier reply and confirms a material delay, internal consumers of that material are notified first. Material planners check on-hand inventory gaps and approved substitutes; production planners evaluate whether the shop schedule must shift. Internal teams need to calculate stockout exposure and schedule impact before determining whether finished-goods shipments are at risk.
+
+If the assessment shows a customer delivery date will slip, planning or sales contacts the customer under the existing delivery-promise procedure. For how customer delivery commitments are managed and who owns late orders, see <NoteLink slug="delivery-promise-agent-late-order">A Delivery Promise Agent Gave the Date. Who Answers When the Order Is Late?</NoteLink>. Throughout the workflow, the procurement follow-up agent handles supplier reminders, reply comparison, and internal alerts. It never modifies customer delivery dates.
+
+## Procurement follow-up agent: FAQ
+
+### Can the agent send supplier follow-up emails automatically?
+
+Yes, automatic sending can be enabled, though the ERP agent documentation requires an email footer disclosing AI assistance whenever auto-send is active. Teams rolling out the tool typically start in draft mode so buyers verify filter rules and recipient addresses before turning on automatic dispatch.
+
+### What happens when a supplier asks to split a line into multiple deliveries?
+
+Route the request to the buyer for manual handling. Under the ERP agent documentation, splitting one line into multiple deliveries, changing a line's delivery location, or switching the shipping entity are unsupported scenarios that buyers must process manually.
+
+### Can the agent update the ERP delivery date automatically when a delay occurs?
+
+No. When a supplier reports a delay, the agent compares the reply against existing ERP fields and flags the variance. The buyer verifies the new date and updates the ERP record, while planning or sales manages any downstream customer date changes through standard procedures.

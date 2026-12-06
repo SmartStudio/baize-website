@@ -1,0 +1,66 @@
+---
+title: 'Electricity Peak Demand Clauses: Who Gets Alerted Before a Penalty Hits?'
+description: 'Manufacturers executing power supply contracts can break peak demand clauses, declared load curves, and deviation penalties into monitored metrics. AI alerts facilities staff before peak windows or curve breaches, copies finance on deviation exposure, leaves load-shedding calls to operations, and audits monthly bills against contract terms.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/energy-contract-ai-peak-clause-cover.webp
+coverAlt: 'On a deep forest green base, a grey factory block and an unmarked meter column stand on the left; in the center a dot-eyed grey robot holds blank clause cards beside a green-glowing bell and a raised peak marker; on the right a small figure stands beside a load switch next to a bronze book'
+sourceHash: '979b93b5def6'
+---
+
+When factory meter load approaches a contractual threshold or an upcoming peak pricing window, AI alerts the on-duty facilities engineer first. When consumption is projected to trigger deviation charges under the signed electricity contract, AI copies finance on the alert. Production leadership and facilities decide jointly whether to shed load; AI never shuts down equipment directly. At month-end, AI checks utility bills line by line against contract clauses and routes questionable charges to finance and legal for dispute resolution.
+
+import noteFig from '../media/energy-contract-ai-peak-clause-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations in a clockwise cycle connected by deep green arrows: a parsed contract binder at top, an alert bell on the right, a load-shedding breaker switch at bottom, and a meter beside an invoice on the left, each with an English callout plate" caption="Figure: Peak demand clause | Electricity contract" width="wide" border />
+
+## Break the electricity contract into monitorable terms
+
+Under Article 649 of China's Civil Code, a power supply contract generally covers supply mode, quality, timing, contracted capacity, location, usage nature, metering method, tariff and settlement terms, and facility maintenance responsibilities. Under Article 654, the electricity user must pay bills on time per state rules and contractual terms, or pay liquidated damages as agreed. After signing an electricity contract, extract the enforceable clauses into parameters AI can track:
+
+- **Critical peak windows and surcharges**: Under China's National Development and Reform Commission (NDRC) Notice on Further Improving the Time-of-Use Electricity Pricing Mechanism, local authorities introduce critical peak pricing on top of standard peak-valley tariffs. Critical peak windows are set around hours where local grid demand reached 95% or more of annual maximum load over the previous two years, adjusted flexibly for current supply-demand and weather conditions, with critical peak rates in principle at least 20% above standard peak rates. Because windows vary by region and shift over time, record the current local start/end hours and surcharge ratio.
+- **Declared load curves and time-of-use prices**: Under the same NDRC notice, where spot power markets are not yet operating, market participants signing medium- and long-term contracts are guided to declare load curves reflecting period-by-period pricing; contracts without declared curves or time-differentiated prices settle at catalog time-of-use windows and ratios. Extract the exact declared curve and period tariffs from the contract.
+- **Deviation penalties and late-payment terms**: Extract deviation assessment formulas, settlement cycles, and liquidated damages clauses.
+
+Legal and finance verify the extracted parameters for accuracy before loading them into the monitoring tool.
+
+## Tiered alerts and who receives them first
+
+Once contract parameters connect to real-time smart meters, AI tracks live load against daily peak windows and contracted curves, routing alerts by the clause at risk:
+
+- **Approaching critical peak window at high load**: AI alerts the on-duty facilities operator first, stating time remaining until the peak window, current load, and projected surcharge so staff can check which high-draw machines are running.
+- **Projected breach of declared load curve**: When actual usage drifts off the contracted load curve and may trigger deviation charges, AI alerts the on-duty facilities operator and copies finance so operations and finance can weigh delivery schedules against load cuts.
+- **Billing and payment deadlines**: Before meter-reading cutoffs and invoice due dates, push pending bill checks and payment deadlines to finance and procurement to prevent late-payment penalties.
+
+Log every alert in a register with trigger time, meter reading, matching contract clause, and acknowledgment timestamp for month-end reconciliation.
+
+## Who decides on load shedding and how to execute it
+
+After an alert fires, production leadership and facilities decide together whether to shed load; AI never shuts down plant machinery. Production lines carry shipment deadlines, so sudden load cuts require floor leaders to weigh active shift orders.
+
+The on-duty facilities operator separates continuous lines that cannot pause from auxiliary loads that can adjust briefly. Air compressors, chilled water units, and ventilation systems often offer short-term flexibility; for evaluating pressure trade-offs when tuning compressors, see <NoteLink slug="air-compressor-ai-energy-saving">AI Tunes Air Compressor Pressure to Save Energy. Who Owns a Pressure Shortfall?</NoteLink>. Production checks delivery commitments; if non-urgent lines or auxiliaries can step down during peak hours, production and facilities agree on the reduction plan and restart window, operators execute it, and staff record the timing and approver. If rush orders require running through the peak window, log that decision and reason in the same register.
+
+## Month-end bill audits and parameter refreshes
+
+When the grid utility or retail power supplier issues the monthly invoice, AI reconciles time-of-use meter logs line by line against contract clauses: critical peak kWh and unit prices, whether undeclared curves settled under catalog time-of-use tariffs, deviation charges, and any fees outside contract scope.
+
+The reconciliation outputs a variance sheet. Peak or deviation charges caused by approved rush production link back to shift decision logs for finance cost allocation; for handling monthly budget overruns, see <NoteLink slug="budget-variance-ai-explanation">AI Drafts Budget Variance Explanations: Who Signs Off on the Cause?</NoteLink>. Charges that violate the contract or miscalculate peak windows and ratios go to finance and legal with meter logs and contract clauses to dispute with the supplier. Whenever local authorities revise peak windows, facilities works with legal and finance to re-verify and update the parameter table.
+
+## Peak demand clause: FAQ
+
+### Peak windows change every year. How does AI stay current?
+
+Facilities updates the AI parameter table whenever local rules change. After local authorities publish revised critical peak hours and surcharge ratios, facilities gathers the notice, reviews the extracted contract clauses jointly with legal and finance, and updates the parameters manually.
+
+### If a factory buys power on standard catalog tariffs without a retail contract, does this still apply?
+
+Yes. The NDRC time-of-use pricing notice directs local authorities to expand time-of-use tariffs across commercial and industrial users, so factories paying catalog rates still face local critical peak windows and surcharges. Those plants can load local peak hours, surcharge ratios, and standard supply-contract capacity and billing terms into AI to alert facilities and production ahead of peak periods.
+
+### Which clauses in an electricity contract should AI monitor first?
+
+Start with four sets of clauses in an electricity contract: critical peak window definitions, critical peak rate surcharges, declared load curves with deviation penalty formulas, and billing settlement and late-payment penalty terms. Validate alerts and month-end reconciliation on those four items before adding secondary clauses.

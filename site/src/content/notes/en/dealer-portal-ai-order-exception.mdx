@@ -1,0 +1,66 @@
+---
+title: 'AI Flags Exception Orders on the Dealer Portal: Who Releases the Hold?'
+description: 'Before dealer portal orders reach the warehouse, AI can detect volume spikes, address mismatches, misapplied promotions, or credit shortages and place an order hold. Release authority splits by hold reason across channel sales, sales operations, and credit control.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/dealer-portal-ai-order-exception-cover.webp
+coverAlt: 'On a deep forest green base, a stack of blank order cards sits behind a lowered barrier gate on the left; in the center a dot-eyed grey robot holds a blank card glowing green; on the right two small figures stand around a desk holding a bronze book beside a vertical post'
+sourceHash: '51e1589cea01'
+---
+
+AI can intercept dealer exception orders and place them on hold before they reach warehouse picking and shipping. AI stops the order and writes out the exact exception reason; it never releases a hold or edits an order on the dealer's behalf. Release authority follows the hold reason: channel sales handles shipping address mismatches, abnormal order quantities, and suspected cross-territory diversion; sales operations handles pricing or promotion errors; credit control handles insufficient credit limits. When a single order carries multiple holds, every responsible owner must clear their hold before the order flows to the warehouse.
+
+import noteFig from '../media/dealer-portal-ai-order-exception-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations connected by deep green arrows: a flagged order card, a splitter chute routing cards to two trays, a phone beside a verification card, and an hourglass beside an archive box, each with an English callout plate" caption="Figure: Dealer exception order | Portal order hold" width="wide" border />
+
+## Write out the exact hold reason when AI stops an order
+
+When dealers submit orders through a self-service portal, AI can scan order lines against customer master records before warehouse release. Screening focuses on five common exceptions: an order quantity far above the dealer's normal purchase level, a shipping address that differs from master records, a misapplied price list or promotion, a cross-region delivery address indicating potential territory diversion, and an available credit balance too low to cover the order.
+
+Enterprise ERP documentation notes that sales orders can be placed on hold while waiting to verify a customer address or payment method, or while waiting for a manager to review credit limits; while an order stays on hold, the warehouse cannot pick or ship it. Once AI flags an exception order, it invokes that hold mechanism before warehouse release and logs the specific comparison in the hold note. For a volume spike, the note displays the normal ordering range beside the submitted quantity; for an address mismatch, it lists the master address beside the entered destination so the reviewer sees the exact trigger immediately.
+
+## Route hold releases to separate roles by reason
+
+Enterprise ERP documentation also explains how to map separate hold codes to distinct exception reasons and bind each hold code to a specific security role. Only users assigned that role can clear the corresponding hold. All held orders appear in one central workbench, and once one user checks out a hold record to review it, no one else can clear that record concurrently.
+
+Organizations can align those security roles with internal job ownership so AI routes holds to the right people:
+
+- **Channel sales**: Orders flagged for an address mismatch, abnormal order volume, or suspected cross-territory diversion use hold codes tied to channel sales, who verify the underlying trade context for their region.
+- **Sales operations**: Orders flagged for incorrect unit pricing, wrong promotion windows, or misapplied discount rules use hold codes tied to sales operations, who check active price lists and campaign terms.
+- **Credit control**: Orders flagged for insufficient available credit use hold codes tied to credit control. For approval workflows when shipments exceed credit limits, see <NoteLink slug="credit-limit-agent-over-limit">A Credit Limit Agent Adjusts Limits: Who Approves Over-Limit Shipments?</NoteLink>.
+
+If one order triggers two exceptions—for example, a wrong promotion plus an out-of-region shipping address—AI attaches two hold codes. Channel sales and sales operations each check out and clear their respective holds in the workbench. The order moves to warehouse picking only after both holds are cleared.
+
+## Verify with the dealer before clearing the hold
+
+After checking out a held order in the workbench, reviewers must contact the dealer before clicking release rather than judging from screen data alone. For abnormal quantities, channel sales confirms whether the dealer won a large project or bulk procurement order. For an address change, channel sales requests a stamped or authorized written address confirmation to guard against compromised portal accounts or unauthorized cross-region diversion. For verifying external portal submissions more broadly, see <NoteLink slug="inquiry-form-agent-buyer-submit">Agent-Filled Inquiry Forms: Who Decides If a Lead Is Real?</NoteLink>.
+
+Enterprise ERP documentation notes that staff clearing an order hold can either release the hold directly or open the order immediately for editing. If verification shows the dealer selected the wrong promotion or entered the wrong quantity, sales operations or channel sales clears the hold, updates the order lines, and pushes the revised order back to the portal for dealer confirmation. AI only drafts a before-and-after summary for the dealer; it never modifies order lines or clicks release.
+
+## Set handling SLAs, inventory rules, and quarterly reviews
+
+Held orders left sitting in the workbench delay normal fulfillment. Set an explicit handling SLA so any hold left unchecked past the company's threshold escalates automatically to the sales manager.
+
+Enterprise ERP documentation also notes that placing an order on hold can optionally release reserved inventory. Sales operations decides whether to release stock during a hold based on supply tightness: for constrained SKUs where the dealer is unlikely to supply written proof quickly, release inventory for other valid orders; for abundant standard items, keep the reservation intact so the order ships right after verification.
+
+Record every release in the workbench with the reviewer's name, exception reason, written dealer confirmation attachment, and whether the order shipped as-is or after revision. During quarterly reviews, operations and sales pull the dealers with the highest hold counts to determine whether AI thresholds are too tight, master addresses are stale, or ordering habits need correction, then adjust rules or coach dealers accordingly.
+
+## Dealer exception order: FAQ
+
+### What if exception rules are too strict and a dealer gets blocked every day?
+
+Operations and channel teams pull release logs during quarterly reviews. If a dealer's flagged orders consistently turn out to be legitimate project restocks or deliveries to a fixed new warehouse and are released without edits every time, master-data baselines or approved address lists are out of date. Sales operations updates that dealer's allowlist and purchase baseline so routine orders stop triggering holds.
+
+### Can dealers see why their order was placed on hold?
+
+The portal can show dealers that an order is pending review alongside a plain reason prompt—such as "shipping address pending verification" or "promotion terms under review"—and advise them to watch for a message from channel sales or sales operations. Internal risk flags and diversion-suspicion notes remain visible only to authorized internal security roles.
+
+### After a portal order hold is triggered, can the dealer edit and resubmit it directly?
+
+The portal can lock held orders against direct dealer edits so internal staff and dealers do not modify the same order simultaneously. If a dealer spots a quantity or promotion mistake, they contact sales operations or channel sales, who either open and edit the order upon clearing the hold and send it back for confirmation, or cancel the held order so the dealer can place a clean one.

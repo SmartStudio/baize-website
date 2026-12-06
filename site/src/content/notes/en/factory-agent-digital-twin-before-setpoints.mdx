@@ -1,0 +1,62 @@
+---
+title: 'Digital Twin Validation: Must AI Equipment Setpoints Pass Simulation First?'
+description: 'Digital twin validation checks agent-computed speed and temperature setpoints in a virtual machine image before writing them to live factory lines. Process engineers verify simulation results, equipment managers approve setpoint deployment, and initial rollouts run on a single machine or shift with saved rollback values.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/factory-agent-digital-twin-before-setpoints-cover.webp
+coverAlt: 'On a deep forest green base, a grey machine with a lever sits on the left and an identical transparent machine glowing jade green sits on the right; in the center a dot-eyed grey robot holds a slider panel casting a green beam onto the transparent machine, while a hard-hatted figure behind holds a bronze clipboard'
+sourceHash: '95dcb474824a'
+---
+
+Digital twin validation serves as a pre-deployment gate before factories write agent-computed speed, temperature, or other setpoints to live production lines. Even after simulation completes with no faults, a process engineer reviews the results and the equipment manager approves deployment. Initial rollouts run on a single machine or a single shift with saved rollback values ready.
+
+import noteFig from '../media/factory-agent-digital-twin-before-setpoints-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations from left to right connected by deep green arrows: a control dial panel, a framed digital twin block with a jade green gauge, an approval toggle switch with a stamp, and a logbook beside a wrench, each with an English callout plate" caption="Figure: Digital twin validation | Equipment setpoints" width="wide" border />
+
+## Which parameters must pass digital twin validation first
+
+When a factory agent computes new speed, temperature, or other setpoints from line telemetry, it does not write directly into shop-floor controllers. Plants prepare a tiered parameter list upfront: which minor adjustments an agent may apply within preset bounds on its own, and which changes affecting process windows, multi-machine coordination, or safety interlocks require simulation and approval. For scoping what a resident factory agent may handle autonomously on the line, see <NoteLink slug="factory-resident-agent-what-to-handle">A Resident Agent Watches the Line: What Can It Do on Its Own?</NoteLink>.
+
+China's National Public Service Platform for Standards Information lists the published and active national standard *Information Technology — Digital Twin — General Requirements*. As noted in a public introductory guide from an industrial automation vendor, virtual commissioning relies on a virtual image of the real machine—the machine's digital twin—allowing engineers to simulate and optimize how machine components interact without a physical prototype, lowering error risk and reducing on-site commissioning work. Every setpoint on the controlled list runs through the digital twin before moving to human sign-off.
+
+## What digital twin validation checks—and what it misses
+
+Once an agent generates a candidate parameter set, the workflow routes it into the corresponding digital twin under target operating conditions and checks three indicators:
+
+- **Cycle time and motion coordination**: Whether speed or stroke changes introduce timing conflicts or abnormal waiting between upstream and downstream stations and machine parts.
+- **Temperature and process curves**: Whether heating or cooling adjustments push simulated thermal curves outside set thresholds.
+- **Interlocks and alarms**: Whether the proposed setpoints trigger safety interlocks, emergency stops, or fault alarms.
+
+Passing digital twin validation only confirms the parameters run cleanly inside the virtual model. Models differ from physical machines: tool wear, raw material batch variation, ambient temperature and humidity shifts, and mechanical aging may not appear in the current virtual image. Passing simulation never replaces human review. For the broader practice of validating agent behavior in simulated environments before touching production systems, see <NoteLink slug="agent-sandbox-test-vs-prod-data">Agent Test Environment: Use Synthetic Data Before Connecting a CRM?</NoteLink>.
+
+## Who approves deployment, pilot runs, and rollback
+
+After the virtual run completes and produces a validation report, the ticket routes to the process engineer. The process engineer verifies that the adjustment direction and simulated curves fit the current shift's product specifications. Once confirmed, the equipment manager issues final approval before the setpoints are written to equipment.
+
+First rollouts do not deploy across an entire workshop at once. Start on one machine or one shift as a controlled pilot. Before writing new values, record the machine's current baseline values and preset rollback values on the operator console. If abnormal noise, quality drift, or alarms appear during the pilot, shift personnel switch immediately to the baseline or rollback values under the equipment manager's authorization without waiting for the agent to recompute.
+
+## Model maintenance and deployment logs
+
+Digital twins require continuous upkeep. After mechanical retrofits, key part replacements, sensor relocations, or control-logic edits, an outdated virtual image produces unreliable validation results. Equipment teams add model synchronization to the modification acceptance checklist and suspend virtual validation sign-offs for affected stations until the twin matches the physical machine.
+
+Log every parameter change completely: station ID, parameter name, prior baseline value, agent-proposed value, preset rollback value, digital twin validation result and report ID, process engineer review notes, equipment manager approver name, and deployment time. If a rollback occurs, record the trigger reason, operator, and rollback time in the same log entry.
+
+## Digital twin validation: FAQ
+
+### Without a digital twin, can we still use agent-calculated parameters?
+
+Yes, by changing how outputs are used. On lines without a digital twin, block the agent from writing directly to equipment controllers and deliver its computed setpoints strictly as recommendations to the process engineer. The engineer evaluates them manually, runs a small pilot on one machine after approval, and rolls them out only after confirming stability.
+
+### If a change passes digital twin validation, does a human still need to approve it?
+
+Yes. Digital twin validation only reflects behavior inside the virtual model, which diverges from physical machines on material variation, mechanical wear, and shop-floor conditions. Every controlled setpoint deployment still requires process engineer verification and equipment manager approval.
+
+### How do we roll back equipment setpoints if performance degrades after deployment?
+
+Before deploying new equipment setpoints, the log records both the original baseline values and safe rollback values. If quality drifts, cycle time destabilizes, or alarms trigger during the pilot, the equipment manager authorizes rollback and floor staff restore the saved baseline or rollback values directly, recording the reason, time, and approver in the deployment log.

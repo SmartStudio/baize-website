@@ -1,0 +1,62 @@
+---
+title: 'AI Runs Export Control Screening: Who Makes the Call on a Match?'
+description: 'Exporters can use AI to screen buyers, consignees, end users, and addresses against published control lists and classify results as exact matches, close matches, or no hits. Decisions to hold, release, or file license applications with authorities belong to the compliance lead and management.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/export-control-screening-ai-hit-cover.webp
+coverAlt: 'On a deep forest green base, a grey shipping container and stacked cartons sit behind a lowered grey barrier on the left; in the center a dot-eyed grey scanner casts jade green light across three blank order cards toward one glowing green bar on a grey strip board; on the right a small figure sits at a desk writing with a bronze pen'
+sourceHash: 'e8f09be72e29'
+---
+
+When AI runs export control screening, it compares the buyer, consignee, end user, and addresses on each order against published control lists, classifies results into exact matches, close matches, and no hits, and cites the exact announcement and entry matched. AI never makes a release decision. Exact matches stop immediately and route to the compliance lead; close matches go to compliance staff for manual identity verification; decisions on whether to apply for a license or consult export control authorities belong to the compliance lead and management.
+
+import noteFig from '../media/export-control-screening-ai-hit-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations from left to right connected by deep green arrows: a magnifying glass over screening lists, three triage trays, a stop-switch beside a release tag and stamp, and a locked archive binder, each with an English callout plate" caption="Figure: Export control screening | Restricted party list" width="wide" border />
+
+## Which parties to screen and which lists to check
+
+Documentation or compliance staff run restricted party screening whenever onboarding a new customer or reviewing a new order. Screening covers the buyer, consignee, and end user listed on the order and contract, along with their registered and shipping addresses. For checking buyer credibility more broadly, see <NoteLink slug="overseas-buyer-due-diligence-ai">AI Due Diligence on Overseas Buyers: How Far Can You Trust It?</NoteLink>.
+
+Official control lists published by export control authorities serve as the screening baseline. Under Article 18 of China's Export Control Law, state export control authorities maintain a control list for importers and end users that violate end-user or end-use management requirements, may endanger national security and interests, or use controlled items for terrorism. China's Ministry of Commerce publishes additions via formal announcements—for example, Announcement No. 23 of 2026, which prohibits exporters from exporting dual-use items to listed overseas entities, orders ongoing related export activities to halt immediately, and requires exporters seeking a special-case export to apply to the Ministry of Commerce. Store internal company watchlists separately from official government control lists, with explicit source labels and update timestamps for each.
+
+## How to handle the three screening match tiers
+
+After comparing order details line by line against published control lists, AI pushes three categories of results to compliance staff alongside the exact announcement and entry cited:
+
+- **Exact match**: The name and address of the buyer, consignee, or end user match a listed entity completely. Hold the order and escalate to the compliance lead.
+- **Close match pending review**: An entity's short name, transliteration, or address resembles a listed entry. Compliance staff manually verify corporate registration, address, and end-user certificates, recording the findings in the log.
+- **No hit**: No match appears on the current list, so the order proceeds normally. Whenever lists update, re-screen all open and in-transit orders.
+
+Beyond list screening, Article 15 of China's Export Control Law requires exporters to submit end-user and end-use certificates for controlled items to state export control authorities. Article 16 requires exporters and importers to report immediately if they discover the end user or end use may change. Documentation staff cross-check these certificates alongside screening records during order review. For division of duties during customs filing, see <NoteLink slug="customs-declaration-ai-hs-code">AI Pre-Fills the Customs Declaration. Who Is Liable for a Wrong HS Code?</NoteLink>.
+
+## Who decides to release, cancel, or file an application
+
+Under Article 18 of China's Export Control Law, authorities may prohibit or restrict transactions in controlled items with listed entities and order related exports halted; exporters may not transact with listed importers or end users in violation of those rules. In special circumstances where a transaction is genuinely necessary, exporters may apply to state export control authorities; listed entities may apply for removal. Under Article 12, even for unlisted goods, technologies, or services, if an exporter knows, should know, or is notified of risks to national security and interests, it must apply for a license; if uncertain whether an item is controlled, it may submit an inquiry to state export control authorities.
+
+Orders with exact matches stay on hold while the compliance lead reviews the announcement and item scope; prohibited or restricted orders are cancelled directly. When a special-case export application or item-classification inquiry is considered, the compliance lead and management make the call; AI only organizes the filing dossier.
+
+## List updates and audit trail retention
+
+Control lists change whenever authorities issue new announcements. Compliance logs the source and update timestamp of every list import. Once a new list is loaded, re-screen all open and in-transit orders to catch parties that were unlisted at contract signing but added before shipment.
+
+Store a permanent record for every screen: timestamp, list version used, match classification, manual verification notes for close matches, and the reviewer who signed off. Internal audits or regulatory inspections can then retrieve the exact list version and approval trail by order number.
+
+## Export control screening: FAQ
+
+### Can an order still ship after an export control screening hit?
+
+An order with an exact match against a control list stops immediately. Exporters may not transact with listed importers or end users in violation of control measures, and ongoing related export activities must halt immediately. If special circumstances apply, the exporter may file an application with state export control authorities under Article 18 of China's Export Control Law and the applicable announcement; the compliance lead and management decide whether to file.
+
+### Do previously screened orders need to be re-checked after a list update?
+
+Yes. When the Ministry of Commerce publishes a new announcement adding overseas entities to the control list, ongoing related export activities must stop immediately. After importing the updated list, re-screen every booked but unshipped or in-transit order; halt any newly matched order immediately and route it to the compliance lead.
+
+### Is checking company names alone enough for a restricted party list screen?
+
+No. Restricted party list screening must compare full names, abbreviations, multi-language transliterations, and addresses across the buyer, consignee, and end user. Close matches on name or address require manual verification of registration records and addresses by compliance staff. Staff must also verify end-user and end-use certificates and report immediately if either may change.

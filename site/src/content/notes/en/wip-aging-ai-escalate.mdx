@@ -1,0 +1,70 @@
+---
+title: 'WIP Is Piling Up on the Floor. Who Gets the Escalation Alert?'
+description: 'When work-in-process piles up in discrete manufacturing, track dwell time by operation, pair alerts with wait causes, and escalate in tiers to line leads, workshop supervisors, and production planners—copying quality or process engineering when holds involve inspection or technical disposition.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/wip-aging-ai-escalate-cover.webp
+coverAlt: 'On a dark forest-green base, a grey production line sits on the left with one WIP tote stopped beside a blank hourglass; in the center, a grey dot-eyed robot holds a blank board next to a green-lit bell; on the right, a figure sits at a desk with a copper binder ready to handle an escalation'
+sourceHash: 'c10c1e347581'
+---
+
+WIP aging alerts escalate in tiers based on configured dwell-time thresholds. Tier one goes to the operation's line lead. Once dwell time crosses the second threshold, the alert escalates to the workshop supervisor and production planner. If the hold involves awaiting inspection results or engineering disposition, the alert copies quality or process engineering at the same time. AI monitors dwell times across operations, aggregates wait causes, and sends alerts; it never changes work-order priorities on its own. Production planning authorizes resequencing, the workshop supervisor arranges overtime or labor moves, and quality owns release decisions.
+
+import noteFig from '../media/wip-aging-ai-escalate-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations from left to right connected by deep green arrows: a tote bin stopped beside an hourglass on rollers, sorting trays with a jade green wait-cause tag, a three-step escalation block topped with a jade green bell, and a weekly calendar beside review cards, each with an English callout plate" caption="Figure: WIP aging | WIP escalation" width="wide" border />
+
+## Track where WIP is sitting and for how long
+
+Once discrete manufacturing work orders release to the floor, semi-finished parts and kitted materials frequently queue ahead of bottleneck stations. Manufacturing execution systems include WIP aging reports that measure how long lots sit at each operation or in lineside storage. Monitoring starts by pulling overdue work orders and batches from these underlying records to see exactly which station is backing up.
+
+Aging reports break down current quantities in queue, in process, or at lineside storage by operation or location, allowing planners and supervisors to drill into specific lot numbers or serials. Instead of walking the floor to hunt down paper travelers, supervisors open the dashboard to locate stalled batches immediately.
+
+Dwell-time accuracy depends on operators scanning in and out as each step finishes and moves. If operators batch-enter tickets right before shift end, system queue times drift away from physical reality. For auditing and correcting shop-floor work reports, see <NoteLink slug="mes-work-report-ai-fill">AI Fills Gaps in MES Work Reports: Who Fixes Counts That Don't Match?</NoteLink>.
+
+## Send wait causes alongside dwell-time alerts
+
+A bare alert stating that batch X has exceeded its dwell limit at operation Y still forces supervisors to make rounds asking what happened. Shop-floor holds generally fall into five causes, and alerts should pair likely wait causes with dwell duration:
+
+- **Waiting on material**: Short kits or missing consumables and packaging not yet delivered to lineside storage.
+- **Waiting on equipment**: Machine breakdown, active changeover setup, or unavailable tooling and fixtures.
+- **Waiting on inspection**: First-article, roving, or lab sample submitted, with the line awaiting quality disposition.
+- **Waiting on engineering disposition**: Drawing tolerances, incoming material deviations, or process anomalies awaiting process engineering guidance.
+- **Downstream capacity bottleneck**: Slower takt time or full load at the next operation preventing upstream output from advancing.
+
+Alert rules should join MES work-order states with maintenance tickets, material call-offs, and open inspection lots. When AI fires an alert containing both dwell time and the matched wait cause, the recipient contacts the right support team directly instead of chasing status updates.
+
+## Tiered escalation levels and recipients
+
+Because management layers control different resources, WIP aging alerts step up by dwell-time threshold, with each plant setting cutoffs around its product mix and operation takt times:
+
+- **Tier one to the line lead**: When a lot crosses the first dwell threshold, the alert goes to the operation's line lead to check for missed barcode scans, cluttered staging, or brief staffing gaps that can be resolved within the team.
+- **Tier two to the workshop supervisor and production planner**: If the lot stays stalled past the second threshold, escalation routes to the workshop supervisor and production planner. The supervisor evaluates cross-team labor shifts, overtime, or urgent maintenance support; the planner assesses shipment exposure and decides whether to resequence downstream orders.
+- **Parallel copy to quality or process engineering**: Whenever the wait cause is pending inspection or engineering disposition, the alert simultaneously notifies quality or process engineering leads to expedite release, rework, or concession decisions.
+
+After an alert fires, humans own schedule changes, labor allocation, and quality release. AI does not re-prioritize work orders or edit production schedules automatically. For which actions a shop-floor agent can run autonomously versus hold for human approval, see <NoteLink slug="factory-resident-agent-what-to-handle">A Resident Agent Watches the Line: What Can It Do on Its Own?</NoteLink>.
+
+## Weekly reviews of repeat bottlenecks and re-inspection
+
+Single-lot escalations clear today's jam; sustained flow requires weekly review. Production planning, workshop supervision, engineering, quality, and materials teams meet weekly over an aging summary showing which operations repeatedly stalled, who owned each response, and total elapsed time from alert to movement.
+
+Recurring downstream capacity queues tell planning and supervision to rebalance line capacity; recurring material or inspection waits point materials and quality teams toward delivery frequency and lab turnaround speed. For lots that sit excessively long in lineside buffers or queues—especially shelf-life-sensitive materials or semi-finished assemblies—quality must evaluate whether re-inspection is required before releasing the lot to the next operation.
+
+## WIP aging: FAQ
+
+### Are AI-calculated dwell times reliable when shop-floor reporting lags?
+
+No. MES dwell times rely on timestamps between prior-operation completion handoff and current-operation start scans. When operators skip real-time scans or batch-enter completions later, calculated dwell times distort. Standardize station scanning before launching escalations, and flag missed or late scans separately for line-lead verification instead of triggering false aging escalations.
+
+### What if alert volume gets too high and line leads ignore messages?
+
+Calibrate tier-one thresholds to real operation takt times and exclude normal changeover windows, fixed cooling or curing holds, and planned downtime so routine waits do not trigger alarms. Fire only one tier-one alert per stalled lot at an operation; if unresolved, let it step up to tier two for the workshop supervisor and planner rather than repeating alerts at the same level.
+
+### How should WIP aging thresholds be set?
+
+Set thresholds by product routing and standard operation cycle time. Fast-moving standard-part operations take tighter tier-one and tier-two windows, while long-cycle heat treatment, coating cure, or complex assembly stages include buffer for normal process dwell. For shelf-life-limited materials, factor in maximum allowable floor exposure time so escalation fires well before re-inspection deadlines expire.

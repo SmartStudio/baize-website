@@ -1,0 +1,63 @@
+---
+title: 'Monorepo AGENTS.md: Who Owns Which Section?'
+description: 'Engineering teams running monorepos or multi-repo setups split AGENTS.md ownership by directory level between platform teams and service owners. Pull requests modifying repository rules route through CODEOWNERS, branch protection, and status checks to govern cross-layer changes, conflicts, and temporary overrides.'
+lang: en
+pubDate: 2026-12-06
+category: AI编程
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/agents-md-monorepo-ownership-cover.webp
+coverAlt: 'On a deep dark green base: on the left, a tall grey filing cabinet; in the center, a smaller filing cabinet, a stack of blank folders, and a dot-eyed grey robot holding a blank rule card; on the right, two small figures standing beside a copper-bound book with a grey barrier arm between them'
+sourceHash: 'e0573a8bb84a'
+---
+
+In a monorepo or multi-repo codebase, teams split `AGENTS.md` maintenance by directory hierarchy between the platform team and business module owners. GitHub `CODEOWNERS` routes review requests by file path, while branch protection, rulesets, and required status checks enforce merge approvals. The root file belongs to the platform team and holds only repository-wide build and test entrypoints, commit conventions, and security guardrails. Subdirectory files belong to their respective module owners and cover local startup commands, unit test commands, and directory conventions. Every change moves through a pull request and required approval flow. Subdirectory files override parent conventions by proximity, while reviewers block any subdirectory change that alters or weakens security guardrails.
+
+import noteFig from '../media/agents-md-monorepo-ownership-fig-en.webp';
+
+<Figure src={noteFig} alt="Four-layer vertical stack of white document slabs connected by deep green arrows: root rules slab at the top, nested subdirectory folders, a jade green override card held by a clip, and a review slab with a jade green approval stamp, each paired with an English callout plate" caption="Figure: Monorepo AGENTS.md | Repository rules" width="wide" border />
+
+## Understand how Codex concatenates multiple files
+
+According to official Codex documentation, before starting a run, Codex walks the directory tree from the project root (typically the Git root) down to the current working directory. At each directory level, it checks for `AGENTS.override.md` first and then `AGENTS.md`, reading at most one file per directory. Files are concatenated in root-to-leaf order, so files closer to the current working directory appear later and override matching instructions from parent layers. For writing a single file effectively, see <NoteLink slug="agents-md-codex-project-rules">How to Write AGENTS.md So Codex Follows It</NoteLink>.
+
+The official `AGENTS.md` specification notes that large monorepos can place `AGENTS.md` files inside individual subpackages. When instructions conflict across levels, the `AGENTS.md` nearest to the edited file takes precedence, while explicit user instructions in the prompt take priority over all files. Codex documentation also specifies a default combined size cap of 32 KiB; once the limit is reached, Codex stops appending additional files. Moving text from an upper directory into a lower subdirectory along the same ancestor path still includes it in the concatenation and does not shrink total size along that path. When approaching the cap, teams prune duplicate or stale rules, move long reference manuals into external docs read on demand, or raise `project_doc_max_bytes` in configuration.
+
+## Split root and subdirectory ownership
+
+The platform team maintains shared repository-wide sections in the root `AGENTS.md`. Module owners maintain local commands and directory conventions in each subdirectory `AGENTS.md`. Codex documentation describes the same split for GitHub code review: place a `Code Review Rules` section in the `AGENTS.md` closest to the managed code, keeping repository-wide checks at the root and service-specific checks in subdirectories.
+
+Splitting repository rules into subdirectories defines ownership and scope; it does not automatically shrink concatenated instruction length. To stay within the 32 KiB default cap, module owners periodically remove duplicated or outdated commands from their files, move detailed runbooks into separate documents loaded explicitly when needed, or increase `project_doc_max_bytes`. Complex tool workflows shared across modules can be extracted into standalone skills loaded on demand; see <NoteLink slug="codex-skills-install-and-use">Codex Skills: How to Install Them and How to Call Them</NoteLink>.
+
+## Route every rule change through code review
+
+According to GitHub documentation, a `CODEOWNERS` file automatically requests reviews from matching individuals or teams on pull requests touching specified paths. Configuring `CODEOWNERS` alone does not block merges; teams must pair it with branch protection or rulesets that require code owner approval. Even with code owner approval enabled, when a single pull request touches multiple path rules, GitHub does not guarantee that both the platform team and the module owner each submit a separate approval. GitHub documentation also recommends assigning an owner to the `CODEOWNERS` file itself.
+
+Teams map all `AGENTS.md` and `AGENTS.override.md` paths in `CODEOWNERS` and back them with branch protection and custom status checks:
+
+- **Root file ownership**: Assign root `AGENTS.md` and `AGENTS.override.md` to the platform team in `CODEOWNERS`, and require code owner approval via branch protection or rulesets before merge.
+- **Subdirectory file ownership**: Assign each package-level `AGENTS.md` to its module owner by path, enforced through branch protection or rulesets requiring owner approval.
+- **Cross-layer joint sign-off**: Because `CODEOWNERS` only requests reviews and code owner approval alone does not enforce separate votes from both groups, joint sign-off requires an explicit team control. Configure a required pre-merge status check that verifies valid approvals from both the platform team and the affected module owner, and mark that check required in branch protection or rulesets so one team cannot approve on behalf of the other. Without that check, the workflow cannot be treated as enforced joint approval.
+- **Protect the ownership file**: Assign `CODEOWNERS` itself to the platform team under branch protection so path ownership rules cannot be altered without review.
+
+## Handle rule conflicts and temporary overrides
+
+When a subdirectory rule conflicts with the root file, the tool follows proximity and applies the subdirectory rule. Subdirectories may override build and test commands directly. Security guardrails stay in the root file; reviewers reject any subdirectory pull request that skips security checks or loosens credential rules.
+
+Within the same directory, `AGENTS.override.md` supersedes `AGENTS.md`. Restrict its use to short-lived transitions such as live incident mitigation or build script migrations. Require every override file to list its author, reason, and target removal date at the top. Once the transition finishes, the owner opens a pull request to delete the override file and restore normal `AGENTS.md` loading.
+
+## Monorepo AGENTS.md: FAQ
+
+### Can a subdirectory AGENTS.md overturn every rule in the root file?
+
+During file loading, a subdirectory `AGENTS.md` is appended after the root file, so conflicting lines override parent instructions at runtime. Under team governance, subdirectories may override only local build commands, test commands, and directory conventions. Security guardrails remain in the root file, and code review rejects any pull request that weakens them.
+
+### How do teams share one rule set across multiple repositories?
+
+Place an `AGENTS.md` file at the root of each repository, with the platform team owning the shared baseline section. When shared rules change, the platform team opens pull requests across each repository and merges them after each repository's review approval.
+
+### Will Codex miss repository rules if the files grow too large?
+
+Yes. Per Codex documentation, root-to-leaf concatenation stops at a default limit of 32 KiB, truncating downstream subdirectory rules once the cap is hit. Moving lines from parent directories into subdirectories along the same working-directory chain does not reduce concatenated size. When nearing the limit, remove duplicated or outdated instructions, move long manuals to external files read on demand, or increase `project_doc_max_bytes` in configuration.

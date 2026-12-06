@@ -1,0 +1,74 @@
+---
+title: 'Three-Way Match Exception Payments: Who Approves Them?'
+description: 'When accounts payable teams match supplier invoices against purchase orders and product receipts, AI tools can flag price or quantity variances beyond tolerance. Missing receipts and billing errors return for correction first, while genuine exception payments require buyer documentation and tiered finance approval separated from the requester.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/ap-three-way-match-ai-exception-cover.webp
+coverAlt: 'On a deep dark green base: on the left, three slightly staggered stacks of blank cards with the middle stack glowing green along its edge; in the center, a dot-eyed grey robot holding a blank clipboard; on the right, a small figure standing beside a barrier arm facing a blank card with a copper-bound book on the desk'
+sourceHash: '6e6b02ad53b7'
+---
+
+When a three-way match detects a price or quantity variance beyond tolerance, AI classifies the discrepancy and attaches the corresponding document lines without altering amounts or releasing payment. Unrecorded receipts go back to the warehouse to log, and billing errors wait for supplier corrections; neither category qualifies as an exception payment. When an out-of-tolerance invoice must still be paid for valid business reasons, the buyer documents the rationale and attaches the contract or price-change record. Finance managers approve within company-defined amount tiers, higher tiers add an upper-level approver, and the approver is always separate from the requester.
+
+import noteFig from '../media/ap-three-way-match-ai-exception-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations from left to right connected by deep green arrows: three invoice stacks with one jade green offset stack, a return tray for missing documents, an approval stamp over an exception sheet, and an archive box beside a calendar for monthly review, each with an English callout plate" caption="Figure: Three-way match | Exception payment" width="wide" border />
+
+## Let AI classify variances first
+
+Enterprise accounting documentation describes accounts payable invoice matching as comparing a vendor invoice against the purchase order and product receipt. Differences between those documents are matching discrepancies; the system compares them against configured tolerances and flags variances on the invoice page whenever a percentage or amount threshold is exceeded. In three-way matching, invoice prices are checked against purchase order prices and invoice quantities against the selected product receipt quantities, whereas two-way matching checks prices only. Organizations can configure separate tolerances by legal entity, vendor, and item.
+
+Once an invoice enters the system and triggers a tolerance hold, AI classifies the variance by root cause and routes it to accounts payable clerks and business owners for verification:
+
+- **Price variance**: The unit price on the invoice disagrees with the purchase order unit price beyond the tolerance percentage or amount set for that legal entity, vendor, or item.
+- **Quantity variance**: The invoiced quantity disagrees with the received quantity on the selected product receipt beyond the allowed tolerance.
+- **Unrecorded receipt**: The warehouse physically received the goods, yet the product receipt has not been entered in the system, leaving the invoice with no matching receipt quantity.
+- **Split invoices or multiple receipts**: One purchase order arrived across multiple shipments with separate receipts, or the supplier split one order across multiple invoices, creating a line-level quantity mismatch during single-document checks.
+
+For each flagged item, AI attaches the exact lines from the vendor invoice, purchase order, and product receipt so accounts payable clerks see which line and field diverged. AI stops at classifying variances and linking lines; it does not edit document amounts or bypass human approval to release funds.
+
+## Return non-exceptions for correction first
+
+Accounts payable clerks do not route every blocked invoice into exception payment approval. Many holds stem from posting delays or unmatched receipts and go back to operations to fix first.
+
+Accounting documentation notes that when invoice and receipt quantities differ, clerks can save the invoice to match against another receipt later or adjust the invoice quantity to match the receipt. When line prices fall outside tolerance, clerks can save the invoice pending posting approval or wait for a supplier correction. In daily operations, if receiving data is incomplete, accounts payable returns the hold to the warehouse to finish posting the receipt and rematch; these holds never enter exception approval.
+
+After ruling out missing receipts and split shipments, accounts payable investigates remaining variances by type. For quantity variances, clerks confirm with warehouse receivers whether goods arrived short, defective units were rejected, or overages went unrecorded. If the supplier overbilled quantity relative to actual receipts, accounts payable adjusts the invoice quantity to match the receipt where supported or requests a reissued invoice. For price variances, clerks ask the buyer for the contract, amendment, or price-change record to verify whether the purchase order missed a price update or the vendor miscalculated tax-inclusive pricing. For raw materials tied to floating price indices, see <NoteLink slug="procurement-contract-ai-price-index">Can AI Watch the Price Index Behind a Purchase Price Clause?</NoteLink>. Whenever the supplier billed the wrong unit price, the invoice stays parked until a corrected document arrives.
+
+## Who approves exception payments
+
+Once unrecorded receipts, split-document mismatches, and vendor billing mistakes are filtered out, only invoices that genuinely exceed tolerance yet require payment enter the exception workflow.
+
+To prevent requesters from editing orders and clearing their own invoices, request submission and payment approval sit with separate roles:
+
+- **Buyer documents the cause**: The assigned buyer submits the exception request in the system, explaining why the invoice price or quantity exceeds purchase order and receipt tolerances, and attaches the mutually confirmed contract or price-change record.
+- **Accounts payable verifies documentation**: Accounts payable confirms the attachments match the flagged variance lines across all three documents and verifies the invoice is saved in the system.
+- **Finance manager approves by amount tier**: Approval thresholds follow company-defined dollar tiers. Variances within the standard tier go to the finance manager to review evidence and approve invoice posting. Variances crossing into higher tiers require an additional senior approver after the finance manager signs off.
+- **Separation of duties**: Regardless of tier, the requester and approver remain separate. Buyers cannot approve their own variance requests, and accounts payable clerks cannot approve invoice posting on behalf of the finance manager.
+
+Only after these approvals complete can the held invoice be posted. For downstream controls between invoice posting and actual bank disbursement, see <NoteLink slug="ap-invoice-agent-payment-control">AP Invoice Agents That Also Pay: Which Controls Can't Be Skipped?</NoteLink>.
+
+## What to log and review each month
+
+Every exception invoice released for posting must leave a structured record in the system for review and audit. Each record captures five fields: variance line, reason, supporting attachments, approver, and timestamp.
+
+At month-end, finance and procurement pull all exception payments grouped by vendor and cause. Recurring price or quantity exceptions for the same vendor or material indicate stale contract prices or miscalibrated tolerances upstream. When buyers updated prices in practice without updating master contracts, procurement updates the contract pricing. When natural material fluctuations produce minor receiving variances on every shipment, finance adjusts tolerance rules by legal entity, vendor, or item so normal variation clears automatically.
+
+## Three-way match: FAQ
+
+### How wide should matching tolerances be?
+
+Accounting system documentation notes that tolerances can be configured separately by legal entity, vendor, and item using either percentages or flat amounts. Companies do not need one uniform rule across all spend: items with fixed unit prices and exact counts take tighter tolerances, while materials prone to minor rounding or weight differences get tailored percentage or amount thresholds by legal entity, vendor, or item.
+
+### What if an invoice arrives two days before the warehouse posts the receipt?
+
+Do not route it as an exception payment. Accounting documentation notes that invoices with quantity mismatches can be saved first and matched to product receipts later. AI tags these items as unrecorded receipts, accounts payable follows up with the warehouse to complete receipt entry, and the system re-runs matching once the receipt posts.
+
+### Once an exception payment is approved, will the next identical variance require approval again?
+
+Yes. Each approval covers posting for that single invoice; the next invoice exceeding tolerance will trigger a hold again. When month-end reviews show the same vendor or material triggering repeat exceptions for the same valid cause, updating the contract price or tolerance setting prevents future routine invoices from requiring manual sign-off.

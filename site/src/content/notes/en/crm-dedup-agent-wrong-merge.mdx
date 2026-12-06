@@ -1,0 +1,62 @@
+---
+title: 'CRM Deduplication Agent Merged Two Different Companies: How Do You Split Them Back?'
+description: 'When a CRM deduplication agent mistakenly merges two distinct companies with similar names, official platform documentation provides no undo button. Teams must manually reactivate the deactivated subordinate record and restore contacts, opportunities, and activities from pre-merge snapshots, making pre-merge safeguards and human sign-off essential.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/crm-dedup-agent-wrong-merge-cover.webp
+coverAlt: 'On a deep dark green base, a small grey building stands on the left and right with a stack of blank cards in front of each; jade green lines connect both stacks to a split central stack being separated by a small figure with tweezers, while a dot-eyed grey robot holds a magnifying glass above and a copper box holding blank sheets sits in front'
+sourceHash: '7eb2f0d17de1'
+---
+
+Once a customer deduplication job mistakenly merges two separate companies, official CRM administration documentation offers no undo operation, so splitting them back requires manual recovery: reactivate the deactivated subordinate record, move contacts, opportunities, and activities back line by line, and restore overwritten fields from pre-merge exports or field history logs. Controls therefore sit before the merge executes. The agent generates suspected duplicate pairs with matching rationale only, excluding pairs whose tax ID or official business registration code differs even if their names look alike. The customer data owner approves every CRM record merge one pair at a time, after exporting complete snapshots of both records and all child records.
+
+import noteFig from '../media/crm-dedup-agent-wrong-merge-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations from left to right connected by deep green arrows: two cards under a magnifying glass, an archive box holding a backup snapshot, a wedge separating merged stacks, and a confirmation switch beside a stamp, each with an English callout plate" caption="Figure: Customer deduplication | CRM record merge" width="wide" border />
+
+## How the agent flags suspected duplicates
+
+When sales operations cleans duplicate accounts, the agent scans either the full account table or newly created records. Official administration documentation from major CRM platforms explains that duplicate detection rules identify potential matching records. In day-to-day operations, the agent produces a suspected duplicate queue listing each pair alongside its matching evidence—showing exactly which fields align across account name, tax ID or official business registration number (such as a Unified Social Credit Code), registered address, and phone number.
+
+Similar company names alone never qualify two records as the same account. Subsidiaries under one corporate group, affiliated entities sharing a regional name, and unrelated companies with overlapping trade names often look nearly identical in a CRM. Detection rules enforce one hard cutoff: whenever two entities carry different tax IDs or business registration numbers, they are excluded from the merge queue regardless of overlapping names, addresses, or phone numbers, and may only be flagged as related accounts or noted in comments. For setting human approval checkpoints before outbound CRM messages go out, see <NoteLink slug="crm-outbound-agent-send-approval">Which CRM Outbound Agent Emails Need Human Approval Before Sending?</NoteLink>.
+
+## What snapshots to save before merging
+
+Official administration documentation from major CRM platforms states that every merge designates one master record and one subordinate record. Once executed, the master record inherits all child records from the subordinate record, and the subordinate record is deactivated. Operators can pick specific fields from the subordinate record to copy onto the master record, and notes and activities linked to the subordinate record move under the master record as well. Platforms also disallow merging data into a record that is already deactivated. Neither reference manual documents a built-in rollback for a completed merge.
+
+Because no built-in undo exists, pre-merge snapshots are the primary basis for recovery. Before anyone executes a CRM record merge, the agent or administrator exports an unaltered backup file capturing every field on both the master and subordinate records plus complete lists of each account's contacts, opportunities, follow-up activities, and contract attachments. Without that snapshot, once two accounts collapse into one timeline, tracing which opportunity or contact originally belonged to which company becomes guesswork.
+
+## How to split wrongly merged records back apart
+
+If sales operations discovers the agent merged two distinct companies with similar names, the first step is revoking the agent's merge permission immediately so the same rule stops merging further accounts. Next, pull the execution audit log to list every other pair merged under that same detection rule and queue them all for inspection. For tracing bad automated edits across core business records, see <NoteLink slug="erp-master-data-agent-change-trace">An AI Agent Edits ERP Master Data: How Do You Trace a Bad Change?</NoteLink>.
+
+Reversing the merge proceeds manually step by step:
+
+- **Reactivate the original subordinate record**: Locate the subordinate account that the merge deactivated in system administration and switch its status back to active so it operates as a standalone account again.
+- **Reassign child records line by line**: Working against the pre-merge export snapshot, move every contact, open opportunity, historical activity, and note that originated on the subordinate account back from the master record.
+- **Restore overwritten fields**: Check whether phone numbers, addresses, industry codes, or account owner fields on the master record were overwritten by subordinate values during the merge, and restore the master record's original values from the pre-merge snapshot or CRM field change history.
+
+## Who confirms CRM record merges
+
+Preventing bad merges depends on clear role separation: the agent scores matches and prepares review packets, while a dedicated customer data owner approves merges. After each daily or weekly scan, the agent outputs a review card per suspected pair showing the master record on the left, the subordinate record on the right, highlighted field discrepancies in the center, and child record counts for each account.
+
+The customer data owner reviews each card alongside the assigned sales manager, checking corporate registry details and transaction history to confirm both entries truly represent one legal entity entered twice. Only then does the customer data owner click confirm—processing one pair at a time with batch auto-merge disabled. After execution, the pre-merge snapshot, approver name, approval timestamp, and merge rationale are archived together.
+
+## Customer deduplication: FAQ
+
+### How often should customer deduplication run?
+
+Companies set the cleanup cadence from daily new-account intake volume; no single frequency fits every team. Some teams run the agent at account creation for real-time duplicate screening while pulling periodic suspected-duplicate batches from existing accounts for the customer data owner to review.
+
+### Do sales follow-up logs get lost when splitting a bad merge back apart?
+
+Notes and activities attached to the subordinate account remain in the CRM after a merge, folded into the master account's timeline. During manual recovery, teams match those activities against the pre-merge export and re-link them to the reactivated subordinate account. If no pre-merge snapshot was exported, sales reps have to identify and reclaim their own call notes from memory and messaging history.
+
+### Can an agent execute CRM record merges automatically?
+
+No. The agent can automate candidate matching, name and tax ID comparison, and pre-merge snapshot exports, while choosing the master record, selecting surviving fields, and clicking confirm on a CRM record merge must stay with the customer data owner after manual verification.

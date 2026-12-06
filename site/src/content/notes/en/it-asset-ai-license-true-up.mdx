@@ -1,0 +1,67 @@
+---
+title: 'After a Software License Audit, Who Signs Off on True-Up Purchases?'
+description: 'Companies use AI for monthly software license audits across device installations, active identity accounts, and contracted seats. Before any license true-up purchase, departments reclaim idle accounts, IT asset managers issue the net gap list, department heads confirm usage, IT leadership signs off, and finance plus executive sponsors approve amounts above internal thresholds.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/it-asset-ai-license-true-up-cover.webp
+coverAlt: 'Deep forest green base with three uneven stacks of blank license cards and a gray computer block on the left, a gray dot-eyed machine in the center comparing the three stacks with one surplus card glowing jade green, and a figure holding a blank approval card at a desk with a copper-bound manual beside a lowered barrier on the right'
+sourceHash: '9a44b6f1be08'
+---
+
+When a software license audit identifies overuse, the IT asset manager compiles the net shortfall list, business department heads confirm actual team usage, and the IT director signs off on the add-on purchase. Amounts exceeding internal spending thresholds also route to finance and an executive sponsor for approval. Before anyone signs a purchase order, AI runs monthly reconciliations across asset-management installations, active identity-provider accounts, and contracted seats, returning departed-employee and dormant seats to the pool so the annual license true-up covers only the net deficit.
+
+import noteFig from '../media/it-asset-ai-license-true-up-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations in a clockwise cycle connected by deep green arrows: three license count cylinders at top, an idle-seat reclamation tray on the right, an approval stamp over a purchase sheet at bottom, and a calendar beside an archive binder on the left, each with an English callout plate" caption="Figure: Software license audit | License true-up" width="wide" border />
+
+## How AI reconciles three datasets every month
+
+Under enterprise agreements with annual usage reporting, new hires, internal transfers, and temporary test machines shift active installations and seats continuously. Waiting until year-end reporting to pull manual spreadsheets leaves records out of sync. Connecting AI to internal ledgers enables a monthly check across three datasets:
+
+- **Device installations in IT asset management**: inventory laptops, servers, and virtual machines running the target software, separating standard production devices from test machines.
+- **Active accounts in the identity system**: extract enabled accounts along with assigned license tiers, provisioning dates, and last login timestamps.
+- **Contracted seats in the license ledger**: compare current consumption against purchased seats under the enterprise agreement to compute the gap per product.
+
+After comparing the three counts, AI separates anomalies by category—departed employees with active seats, long-dormant accounts, and test-machine installs—so IT asset managers can follow up with the right owners.
+
+## Reclaiming idle seats before buying more
+
+Purchasing against raw book overage forces the company to pay for unused accounts. Reclamation comes first: after AI produces categorized exception lists, idle seats route by owner to each department head for verification.
+
+Department heads check current team rosters and active work requirements. IT asset managers revoke confirmed unused accounts and test-machine installs, releasing seats back into the available pool before recalculating the net variance. Throughout this loop, AI flags lists, sends reminders, and computes deltas without disabling accounts automatically, avoiding accidental lockouts for active employees.
+
+## Approval chain and departmental cost allocation
+
+If a net deficit remains after reclaiming idle seats, the purchase moves through internal sign-off in preparation for the annual license true-up. Approval follows role and budget tiers:
+
+- **IT asset manager issues the net gap list**: export the post-reclamation shortfall listing each excess user or device, department, and license SKU.
+- **Department heads confirm usage**: each department head reviews the list, verifies team usage, and accepts cost allocation.
+- **IT director signs off on the purchase**: once departments confirm, the IT director checks overall pool availability and contract terms before signing the add-on request.
+- **Finance and executive sponsor approve above threshold**: if the add-on cost exceeds the company's spending limit, finance and the executive sponsor review and approve.
+
+Once approved, purchase costs allocate across departments according to confirmed overuse. For splitting shared technology quotas across teams, see <NoteLink slug="dev-team-ai-credit-limits">Splitting AI Coding Credits: By Person, by Team, or by Project?</NoteLink>. For handling mid-year expansion purchases under annual budgets, see <NoteLink slug="ai-usage-pricing-budget">Can an Annual IT Budget Handle Usage-Based AI Pricing?</NoteLink>.
+
+## Leaving buffer time and audit records before the submission window
+
+Annual enterprise agreements enforce strict reporting windows. For example, Microsoft's Volume Licensing documentation states that Year 1 and Year 2 annual True-up orders or update statements must be submitted 60 to 30 days before each anniversary date, while Year 3 True-up orders are submitted 30 to 0 days before contract expiration. The same documentation states that an enterprise agreement renewal will be processed only after all three years of True-up orders or zero-usage statements from the prior agreement have been submitted.
+
+Starting reconciliation right before the filing window leaves too little time for department heads to verify idle seats and for IT to reclaim them, forcing purchases based on uncleaned counts. Running software license audits monthly builds buffer time ahead of the deadline. Each add-on purchase should archive four records for internal audits and contract renewals: reconciliation date, snapshots of all three datasets, the reclamation log, and sign-off approvers.
+
+## Software license audit: FAQ
+
+### Which department pays for contractor and vendor accounts?
+
+Charge them to the business department they support. Whether contractors work on-site or remotely, seat usage sits under the department that requested the account and receives their work. That department head verifies active usage during monthly audits and reclamation; if seats are left active after a contractor departs, resulting true-up costs allocate to that same department.
+
+### If the audit shows underuse, can we return excess licenses?
+
+Check the contract terms. Vendors and agreements differ on whether seat counts can be reduced and at which milestones adjustments are permitted. Follow the executed agreement and addenda; when a contract allows reductions at renewal or specified checkpoints, archived monthly audit and reclamation records provide the supporting evidence.
+
+### What happens if a license true-up is submitted late?
+
+It depends on the contract. As noted in the Microsoft Volume Licensing documentation cited above, agreement renewals are processed only after all three years of True-up orders or zero-usage statements from the prior term are complete; missing filings block renewal processing. Any additional breach liabilities or late fees depend on the specific terms of the signed agreement.

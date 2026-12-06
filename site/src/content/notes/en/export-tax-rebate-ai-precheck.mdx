@@ -1,0 +1,75 @@
+---
+title: 'AI Pre-Checks Export Tax Rebate Files: Who Supplies Missing Documents?'
+description: 'Before filing export VAT rebates under China''s tax rules, manufacturers and trading companies can use AI to cross-check customs declarations, invoices, contracts, and shipping documents, track 15-day archive deadlines, and monitor foreign exchange collection cutoffs. Missing documents route by owner, and the finance lead approves before filing.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/export-tax-rebate-ai-precheck-cover.webp
+coverAlt: 'On a deep forest green base, a shipping container sits at a dock on the left with a glowing jade green track leading to a desk on the right; a bronze coin rolls along the track toward the desk, where a dot-eyed grey scanner casts green light across aligned blank documents while a small figure sits beside a grey filing box'
+sourceHash: '50a7224497e8'
+---
+
+Exporters can run AI pre-checks before submitting an export tax rebate claim to compare item names, quantities, amounts, currencies, and dates across customs declarations, invoices, contracts, and shipping documents, monitor whether archival supporting documents are indexed within 15 days, and flag shipments approaching the foreign exchange collection deadline. Missing documents route by ownership to sales reps, freight forwarders, documentation clerks, customs brokers, or finance. The rebate specialist consolidates the batch, and the finance lead signs off before tax staff submit the claim; AI never files on the company's behalf.
+
+import noteFig from '../media/export-tax-rebate-ai-precheck-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations from left to right connected by deep green arrows: three matched documents with a jade green clip, an open filing drawer, a three-slot gap routing tray, and a calendar beside an hourglass, each with an English callout plate" caption="Figure: Export tax rebate | Rebate filing" width="wide" border />
+
+## Which documents AI cross-checks before filing
+
+Under Article 15 of China's State Taxation Administration (SAT) Announcement No. 5 of 2026 (*Administrative Measures for Export VAT and Consumption Tax Refunds (Exemptions)*), taxpayers must declare export tax refunds or exemptions to the competent tax authority within the prescribed period; companies using the "exempt, credit, and refund" method file after completing their current-period VAT return. Under Article 16 (which covers manufacturers; Article 18 sets filing materials for trading companies), manufacturers filing under that method must submit export invoices or ordinary invoices, plus customs export declarations for self-operated exports or a Certificate of Export Goods by Agent for entrusted exports.
+
+Before the rebate specialist compiles the period's filing data, AI pulls declaration vouchers and commercial records together shipment by shipment. Document matching produces immediate pass/fail checks; for why teams prioritize tasks with instant verification first, see <NoteLink slug="ai-verifiable-work-first">Choosing Enterprise AI Use Cases: Start With Work You Can Verify on the Spot</NoteLink>. Pre-checks verify three items:
+
+- **Declaration voucher completeness**: Confirm each planned shipment has its customs export declaration or Certificate of Export Goods by Agent, plus export or ordinary invoices for manufacturers, or special VAT purchase invoices and related purchase vouchers for trading companies (Article 18).
+- **Cross-document field alignment**: Compare item names, quantities, amounts, currencies, and dates across customs declarations, invoices, contracts, and shipping records. For checking discrepancies across trade documents under letters of credit, see <NoteLink slug="letter-of-credit-ai-discrepancy">AI Checks Letter of Credit Documents: How Do You Catch Every Discrepancy?</NoteLink>.
+- **Date sequence**: Verify that contract, invoice, customs declaration, and shipment dates follow normal business sequence.
+
+Shipments with mismatches stay out of the filing batch and move to a pending queue until corrected or completed.
+
+## Archiving supporting documents within 15 days
+
+Alongside submitted vouchers, exporters must manage archival supporting documents retained for inspection. Under Articles 44–47 of the Measures, export goods are subject to supporting-document filing rules. Within 15 days after declaring an export tax refund or exemption, taxpayers must retain supporting documents, compile a supporting-document index ordered by declaration date, specify the storage method, and preserve the records for 10 years unless otherwise stipulated.
+
+After each filing closes, the tool starts a 15-day countdown and checks whether three categories of archival records are filed into the index per shipment:
+
+- **Purchase and sales contracts**: Export contracts, foreign trade comprehensive service contracts, trading company purchase contracts, and manufacturers' purchase contracts for non-self-produced export goods.
+- **Export shipping documents**: Ocean bills of lading, air waybills, plus domestic freight invoices and international freight forwarding service invoices paid by the taxpayer.
+- **Entrusted customs brokerage documents**: Entrusted customs declaration agreements and agency service fee invoices.
+
+Where a required document cannot be obtained, the Measures allow substituting other materials with similar content or function.
+
+## Routing missing documents by owner
+
+When gaps appear during pre-check or inside the 15-day archiving window, the workflow routes follow-up tickets by document ownership:
+
+- **Missing purchase or sales contract**: Route to the account sales rep to supply the formal contract.
+- **Missing shipping documents**: Route to the freight forwarder or documentation clerk to collect bills of lading, air waybills, and domestic or international freight invoices.
+- **Missing customs brokerage documents**: Route to the customs broker for the declaration agreement and agency fee invoice.
+- **Missing or incorrect invoices**: Route to internal finance or the supplier for verification and reissuance.
+
+After each owner uploads the missing file, the tool re-runs validation and the rebate specialist compiles the batch. The finance lead must approve the final rebate return before tax staff submit it.
+
+## Tracking foreign exchange collection deadlines
+
+Export tax rebate pre-checks also track foreign exchange receipts. Under Article 48 of the Measures, export proceeds must be collected by April 30 of the year following the customs export date; shipments not collected on time that meet listed deemed-collection conditions qualify as collected once the taxpayer retains the foreign exchange collection report and supporting evidence.
+
+The tool pairs each declaration's export date with the April 30 cutoff the following year and scans open balances regularly. As the deadline approaches, it alerts sales reps to chase payment and finance to match bank slips; for cases qualifying under the deemed-collection list, it prompts teams to compile the collection report and supporting evidence ahead of time.
+
+## Export tax rebate: FAQ
+
+### Can archival supporting documents be stored in digital format only?
+
+Yes. Under the Measures, taxpayers may retain archival supporting documents in paper, imaged, or digital format and record the storage method in the supporting-document index. If tax authorities require paper copies of imaged or digital documents, print them, affix the company seal, and sign a statement confirming consistency with the original data.
+
+### If a shipment passes AI pre-check, is the tax rebate guaranteed?
+
+No. Passing AI pre-check only confirms that internal customs declarations, invoices, contracts, and shipping documents match and that archival indexes are complete, reducing filing errors. Final rebate approval rests with the competent tax authority.
+
+### If documents are missing before rebate filing, can we file first and supply them later?
+
+For manufacturers, declaration vouchers must be complete before rebate filing under Article 16 of the Measures; Article 20 allows advance filing only for specific categories such as transport vehicles and machinery equipment, so ordinary shipments cannot be filed first and completed later. Archival supporting documents—contracts, shipping records, and brokerage agreements—are retained and indexed within 15 days after filing. Confirm edge cases with the competent tax authority first.

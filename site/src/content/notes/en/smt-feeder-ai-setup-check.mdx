@@ -1,0 +1,58 @@
+---
+title: 'Wrong Component in an SMT Feeder: Who Stops the Line?'
+description: 'During SMT line changeovers and reel splicing, barcode interlocks lock the placement machine on direct mismatches, while AI flags outdated setup sheets and unregistered alternate parts for the line leader to evaluate. Restart requires process engineering and quality inspection sign-off, with serial-level board traceability for containment.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/smt-feeder-ai-setup-check-cover.webp
+coverAlt: 'On a dark forest-green base, a grey pick-and-place machine with feeder slots and component reels sits on the left; in the center, a grey dot-eyed robot holds a blank board facing one green-lit slot; on the right, a figure stands beside a lowered line-stop barrier arm next to a copper manual'
+sourceHash: '36f9e4ec62bf'
+---
+
+During SMT feeder setup, a barcode mismatch between the component reel and machine slot triggers an equipment interlock that locks the placement machine automatically. When AI detects a suspected wrong part—such as an outdated setup sheet or an unregistered alternate component—it alerts the line leader, who decides whether to stop or continue the line. Restarting a stopped line requires two signatures: the process engineer verifies alternate-part eligibility and updates the setup sheet, and the roving quality inspector completes a first-article check or sample audit. Any PCBs already populated with a suspect reel are traced by board serial number and quarantined by quality.
+
+import noteFig from '../media/smt-feeder-ai-setup-check-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations from left to right connected by deep green arrows: a component reel scanned in a feeder slot, two reels joined by a jade green splice clip, a line-stop switch beside a stamp and release tag, and a circuit board entering a traceability box, each with an English callout plate" caption="Figure: SMT feeder | Setup verification" width="wide" border />
+
+## Start setup verification with barcode interlocks
+
+SMT placement vendors offer dedicated setup verification software built around barcode matching. During reel changes or feeder swaps, the material handler uses a handheld scanner to read the reel barcode, SMT feeder barcode, and machine slot barcode in sequence. The software validates each scan against the active assembly's setup table to confirm the right component sits in the right position. Because the interlock links directly to machine control, the placement equipment remains locked until every scanned part and slot passes verification.
+
+Beyond on-machine scanning, these systems include offline kitting modules. Before a new product runs, operators mount reels onto feeders and load them onto a feeder cart, verifying completeness and slot mapping offline before docking the cart to the machine. Catching misloaded reels or misplaced feeders at the cart stage lets on-line verification pass cleanly at changeover. Mid-run reel replenishments and swaps of damaged feeders follow the same handheld scan sequence before the machine interlock releases.
+
+## Where AI adds version and splice checks
+
+Machine barcode matching alone proves only that mounted reels match the setup sheet currently loaded in the system. If that setup sheet reflects an older revision and a completed engineering change has not synced yet, every barcode scans green while the line places obsolete components. AI extends barcode interlocks with two additional checks: verifying that the active setup table matches the latest released engineering change revision, and validating part numbers and lot codes across old and new reels during splicing. For automated BOM comparison and change-order sign-off, see <NoteLink slug="engineering-change-bom-ai-compare">AI Compares BOM Changes: Who Approves the Engineering Change Notice?</NoteLink>.
+
+During non-stop splicing, an operator joins a fresh reel to the tail of a running reel. Setup tools with AI assistance cross-check the handheld scan records for both reels against part numbers, lot codes, and approved-alternate rules in the setup table. If the expiring reel came from a temporary deviation lot, or the incoming reel is an alternate vendor part missing from the current setup list, AI flags the splice as a suspected mismatch before the tape feeds into the machine.
+
+## Splitting line-stop and restart authority
+
+Line-stop authority splits by alert type. When a handheld barcode scan fails directly—the scanned component part number does not match the required slot—the equipment interlock stops the placement machine immediately with no human approval step. When barcodes scan clean but AI flags a suspected mismatch, such as an out-of-date setup revision or an unlisted alternate part during splicing, the system alerts the line leader to inspect the machine and decide whether to halt production immediately or continue.
+
+Restart authority after a stop rests jointly with process engineering and quality inspection. Material handlers kit and swap reels according to the sheet; they cannot edit setup tables themselves. When an alternate part or revision mismatch triggers a stop, the process engineer checks the engineering change order and approved vendor list, confirms the alternate part is valid, and updates the setup table. Next, the roving inspector runs a first-article check or sample verification covering placement location, polarity, and electrical parameters. Only after both the process engineer and inspector sign off does the interlock unlock for restart. For drawing comparison and first-article sign-off rules, see <NoteLink slug="first-article-inspection-ai">AI Checks the First Article Against the Drawing. Who Signs Off?</NoteLink>.
+
+## Tracing and containing suspect boards
+
+If a suspected mismatch surfaces late and populated PCBs have already moved downstream, containment relies on traceability logs. SMT setup verification software with a traceability module records the serial number of every board placed on each machine alongside the part number and lot code of every component mounted on that board.
+
+Once the line leader stops the line, quality and process engineering query the traceability log by the suspect reel's part number and lot code to pull the exact list of affected board serial numbers. Inspectors retrieve those specific boards from post-reflow buffers, AOI stations, and WIP racks, apply hold tags, and move them to quality quarantine. Process and quality teams then verify component compliance before deciding between rework and scrap.
+
+## SMT feeder: FAQ
+
+### Do operators still need to scan barcodes during reel splicing?
+
+Yes. Placement machines remain locked until component and slot verification passes on the handheld scanner. Splicing counts as a reel changeover: the operator scans the new reel barcode, old reel barcode, and feeder slot so setup verification software and AI confirm matching part numbers, lots, and alternate rules before tape feeding resumes.
+
+### Who approves running a temporary alternate component?
+
+Process engineering and quality inspection jointly authorize temporary alternates. Material handlers may neither edit setup tables nor bypass an interlock error. The process engineer validates the alternate part and updates the setup sheet, the quality inspector verifies the first article or sample lot, and both sign off before placement resumes.
+
+### How long must setup verification records be retained, and what should they include?
+
+Retention periods follow the plant's quality management system and customer contract requirements. Retained records include handheld scan logs for every changeover, offline kitting pass, and splice; per-machine board serial numbers with mounted component part numbers and lot codes; plus line-leader stop confirmations, process engineering setup-table revisions, and quality first-article or sample sign-offs for any suspected mismatch.

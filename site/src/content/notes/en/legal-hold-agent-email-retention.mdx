@@ -1,0 +1,58 @@
+---
+title: 'During a Legal Hold, Can an Agent Still Auto-Delete Emails?'
+description: 'When litigation or an investigation triggers a legal hold, custodians'' mailboxes cannot follow routine permanent-deletion rules. Once legal issues a hold notice, automated cleanup rules and email-management agents must defer to the hold; email retention policies usually need no edits, provided IT tests hold precedence in the actual mail system beforehand.'
+lang: en
+pubDate: 2026-12-06
+category: 安全可信
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/legal-hold-agent-email-retention-cover.webp
+coverAlt: 'Deep forest green base with a transparent jade green dome covering a box of blank envelopes and two document trays in the center, a gray dot-eyed robot holding a broom stopped outside the dome beside a gray trash bin on the left, and a figure at a desk reviewing a copper folder on the right'
+sourceHash: '764d0945bdf1'
+---
+
+A legal hold—an organization's preservation of relevant emails for litigation or investigation, distinct from a court-ordered asset preservation measure—overrides both automated cleanup rules and agent deletions. Once legal issues a hold notice, IT places holds on the specified custodians' mailboxes in the email system, and any agent that sorts, archives, or deletes messages pauses all delete and move actions on those mailboxes, switching to read-only mode until legal issues written notice of release.
+
+import noteFig from '../media/legal-hold-agent-email-retention-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations from left to right connected by deep green arrows: envelopes under a jade green hold cover beside a bin, a cleanup broom blocked by a jade green shield, a policy binder with a magnifying glass, and the lifted cover beside a release log folder, each with an English callout plate" caption="Figure: Legal hold | Email retention policy" width="wide" border />
+
+## Precedence between legal hold and automated cleanup
+
+Organizations routinely run scheduled email retention policies to purge aging messages alongside agents that organize, archive, and clean up employee inboxes. When litigation or an investigation begins, legal issues a legal hold notice requiring relevant correspondence to be preserved intact, and both automated cleanup rules and agent deletion actions must yield to that hold.
+
+According to official compliance documentation from a major enterprise email platform, messages placed under an eDiscovery hold or litigation hold are preserved before retention policies and retention labels are evaluated. When a message is also covered by another retention policy, retention label, or eDiscovery hold, permanent deletion is suspended. In platforms built on this order of precedence, holds override routine cleanup. For verifying legal case citations when preparing litigation files, see <NoteLink slug="legal-research-ai-case-check">Cases From a Legal Research AI: How to Verify Them Before You Cite</NoteLink>.
+
+## Actions for IT and agents after a legal hold notice
+
+Legal issues a hold notice listing the affected custodians' mailboxes and matter scope. IT applies a litigation hold or eDiscovery hold to those mailboxes in the email system to preserve covered messages. In parallel, IT restricts permissions on email-management agents, suspending delete and move operations on held mailboxes and switching those agents to read-only access for lookup and search only.
+
+While a hold is active, the mail system must be able to recover messages even if an employee moves them to Trash or clicks delete manually. Agents must log every routine deletion action. During a legal hold, any deletion attempt targeting protected mailboxes—whether triggered manually by a user or programmatically by a tool—must be logged and reported to legal.
+
+## Do email retention policies need to be changed?
+
+Teams often ask whether existing email retention policies and scheduled cleanup rules must be paused or edited once a legal hold starts. Usually they need no changes, because holds take precedence over routine deletion: in the enterprise email platform documented above, eDiscovery holds and litigation holds preserve messages ahead of retention policies and retention labels, suspending permanent deletion.
+
+Mail platforms differ in how they enforce precedence, and some systems may not follow this order. Before enabling automated cleanup rules or email-management agents in production, IT must test the actual mail system by placing a hold on a test mailbox, running both scheduled cleanup and agent deletion, and confirming that messages are preserved and user-deleted items remain recoverable. For compliance record-keeping practices shared between business and legal teams, see <NoteLink slug="aigc-ad-assets-vs-legal-ledger">What Should a Legal Ledger Track for AI-Generated Ad Creatives?</NoteLink>.
+
+## Releasing a legal hold and keeping records
+
+Business teams and IT cannot decide on their own when to lift a legal hold. Legal issues written release instructions, and IT removes the hold in the mail system while recording the release timestamp. According to the enterprise email platform's compliance documentation, administrators must identify every hold source attached to a location before removing a hold or deleting content, because any single active hold keeps content preserved.
+
+If a mailbox is simultaneously covered by a separate matter hold, another retention policy, or a retention label, lifting the current legal hold still leaves those emails retained under the remaining sources. The compliance documentation also states that removing a litigation hold triggers an automatic delay hold period.
+
+## Legal hold: FAQ
+
+### What if an employee deletes emails during a legal hold?
+
+Once legal issues a hold notice and IT places holds on the custodians' mailboxes, messages deleted manually by employees must remain recoverable in the mail system. Under the enterprise email platform's compliance documentation, permanent deletion is suspended while an eDiscovery hold or litigation hold is active; any deletion attempt during the hold is logged and reported to legal.
+
+### When can a legal hold be lifted?
+
+Only after legal issues written notice of release. IT then executes the removal in the mail system and logs the timestamp. Before lifting a hold, administrators must check all hold sources applied to that mailbox, since any remaining hold preserves the content; per the platform's compliance documentation, removing a litigation hold also triggers an automatic delay hold period.
+
+### Do email retention policies still need edits once a legal hold is active?
+
+Usually no, because legal holds override standard email retention policies and automated cleanup rules. Because email systems vary in implementation, IT should test hold behavior in its own environment beforehand to verify that scheduled cleanup and agent actions cannot permanently delete held mail.

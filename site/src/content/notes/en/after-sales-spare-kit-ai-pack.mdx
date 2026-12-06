@@ -1,0 +1,62 @@
+---
+title: 'After-Sales Spare Kit Missing Parts: Who Reschedules the Appointment?'
+description: 'When a customer books an on-site or in-shop repair, an AI tool can generate an after-sales spare kit pick list from the equipment model and fault description. The warehouse scans every item to verify kit completeness before sealing. If a part is missing and cannot be transferred or substituted, service dispatch reschedules the visit and customer support notifies the customer.'
+lang: en
+pubDate: 2026-12-06
+category: 企业落地
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/after-sales-spare-kit-ai-pack-cover.webp
+coverAlt: 'On a deep dark green base: on the left, an open parts case with one empty slot glowing green beside several loose components; in the center, a dot-eyed grey robot holding a blank barcode scanner aimed at the case; on the right, a small figure holding a blank appointment card next to a blank calendar block and a copper-bound book'
+sourceHash: 'e2f8961b93b6'
+---
+
+When an after-sales spare kit is found to be missing parts before technician dispatch or customer drop-off, the team first checks whether the part can be transferred from another warehouse or replaced with an approved substitute confirmed by technical support. If both options fail, service dispatch reschedules the appointment, and customer support contacts the customer to explain which part is missing and when it is expected to arrive. An AI tool can draft the rescheduling notice, which service dispatch reviews before customer support sends it out. In industries with statutory repair deadlines such as automotive service, waiting time for parts counts toward total repair time, so dispatch must calculate remaining days before rescheduling. Other industries follow the response and repair timelines set in their service contracts.
+
+import noteFig from '../media/after-sales-spare-kit-ai-pack-fig-en.webp';
+
+<Figure src={noteFig} alt="Four white object stations from left to right connected by deep green arrows: an open parts case with a jade green checklist strip, a handheld scanner checking a tray with one jade green empty slot, a desk calendar and phone handset for rescheduling, and an hourglass beside an archive folder, each with an English callout plate" caption="Figure: After-sales spare kit | Kit completeness" width="wide" border />
+
+## Generate the kit pick list by model and fault
+
+After a customer logs a repair request and books an on-site visit or shop drop-off, the tool pulls an after-sales spare kit pick list based on the equipment model, the reported fault symptoms, and past repair records. Alongside the primary replacement part, the list includes standard consumables, seals, and fasteners used during disassembly and reassembly. Including those items up front prevents technicians from stalling on site or mid-teardown over a missing screw or gasket.
+
+The pick list goes to both the spare parts warehouse and the assigned technician. Before leaving for the site or receiving the unit at the shop, the technician reviews the list against photos or audio clips submitted by the customer to check for overlooked related parts. If that fault pattern typically involves wear on a secondary component, the technician adds the part on the work order, and the warehouse picks against the updated list.
+
+## Verify kit completeness and confirm substitutes before sealing
+
+The warehouse picks parts against the work order and scans each item to verify kit completeness before sealing the kit and handing it to the technician. If scanning reveals insufficient physical stock for a primary part or consumable, or if the item on the shelf is damaged and unusable, the warehouse logs the shortage details on the work order, halts sealing, and pushes the exception to service dispatch. When recurring stockouts stem from poorly calibrated baseline inventory levels, see <NoteLink slug="spare-parts-ai-safety-stock">AI Sets Spare Parts Safety Stock. Who Owns a Line Stop From a Stockout?</NoteLink>.
+
+Upon receiving a shortage alert, the warehouse and service dispatch check whether a nearby branch or regional depot can transfer the part before the scheduled time, or whether an equivalent part is available in stock. Before using a substitute, technical support must confirm compatibility with the exact equipment model. In the automotive sector, Article 16 of China's Provisions on Liability for Repair, Replacement, and Return of Household Automotive Products states that parts used during the warranty period must be qualified parts supplied or approved by the manufacturer, with quality no lower than original factory parts. Other industries verify substitute eligibility against their own regulations and contract terms. Unconfirmed parts do not go into the kit.
+
+## Assign rescheduling authority and customer messaging
+
+When transfers cannot arrive in time and technical support has not approved a substitute, the work order cannot proceed as scheduled. The ticket transfers to service dispatch to reschedule. Technicians and warehouse staff do not change appointment times directly with customers. Using the estimated arrival date from procurement or inter-warehouse transfer, service dispatch selects a new technician slot and service bay on the schedule to build the revised plan.
+
+The tool can draft a rescheduling message from the missing part name and estimated arrival milestone on the work order. The draft states which part caused the delay, when the part is expected to arrive, and what new time slot is proposed. Service dispatch checks the timing and wording before handing the message to customer support to deliver by phone or message. If the customer asks during the call whether the replacement is covered under warranty or billed out of pocket, see <NoteLink slug="warranty-claim-ai-judgment">AI Screens Warranty Claims: Who Decides Whether It Is Still Covered?</NoteLink>. For every shortage-driven reschedule, service dispatch records the exact cause on the work order:
+
+- **Part out of stock**: Physical inventory is depleted and nearby branch transfers cannot arrive before the scheduled slot.
+- **Pick list omission**: The initial after-sales spare kit omitted a required consumable, seal, or associated component.
+- **Fault misdiagnosis**: The initial fault estimate based on the customer report missed the actual issue, requiring different parts than those packed.
+
+## Count parts wait time toward repair deadlines and archive records
+
+Rescheduling for missing parts directly extends total repair turnaround, so service dispatch must track statutory or contractual repair clocks. Deadlines vary by industry. Under Article 21 of China's Provisions on Liability for Repair, Replacement, and Return of Household Automotive Products, if a single repair for a quality defect during the warranty period exceeds five days (including time spent waiting for repair parts), the repairer must provide a loaner vehicle or pay reasonable transportation compensation starting on the sixth day, unless the operator and consumer have agreed on another compensation method. Automotive service dispatch must check how many days remain—including parts wait time—before rescheduling to see whether loaner or compensation obligations will trigger. Other industries check their contract response and resolution SLAs to see whether a new slot risks breach penalties.
+
+Once the parts arrive and the warehouse rescans to confirm kit completeness and seals the kit, the technician completes the repair at the new slot. At closure, installed part details must be archived accurately. Article 17 of the same regulation requires repairers to maintain repair record archives that include the names and serial or part numbers of replaced components. Other industries apply the same discipline, logging actual issued and installed part names, part numbers, and prior rescheduling causes in the service record. Teams review rescheduling logs on a regular cycle; when pick list omissions repeat on the same equipment model or fault type, they update the kitting rules to include the missed item by default.
+
+## After-sales spare kit: FAQ
+
+### What if the technician discovers a missing part only after arriving on site?
+
+If a technician discovers during an on-site visit or teardown that the after-sales spare kit is short a part or that the actual fault requires additional components, the technician logs the shortage details and uploads photos on the work order. The warehouse and dispatch check immediately for same-day local courier delivery or a nearby branch transfer. If the part cannot arrive the same day, service dispatch arranges a return visit or shop drop-off window with the customer, customer support follows up with the missing part details and estimated arrival time, and the reschedule reason is logged as a pick list omission or fault misdiagnosis.
+
+### What if the customer refuses to reschedule and demands immediate repair?
+
+Technical support and the warehouse double-check nearby branches for on-hand stock or approved substitutes. If no qualified part is available, staff cannot install unqualified or unverified parts to fill the gap. Service dispatch and customer support explain the shortage and expected arrival date, then apply industry regulations or contract terms. In automotive warranty repairs, if a single repair including wait time for parts exceeds five days, the repairer provides a loaner vehicle or reasonable transportation compensation from day six unless otherwise agreed. Other industries resolve the delay under contractual penalty or loaner-unit clauses.
+
+### How should kit completeness rate be calculated to remain useful?
+
+Orders that were picked complete against the list yet required rescheduling on site due to an omitted or wrong part must be excluded from the pass count. An order counts as complete only when the initial after-sales spare kit was specified accurately on the first pass, scanned complete and sealed by the warehouse, and completed by the technician on schedule without a shortage-driven reschedule. Breaking this metric down by equipment model and fault category shows which recurring missing consumables or seals drag down completeness so the team can fix those kitting rules.
