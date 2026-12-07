@@ -1,0 +1,119 @@
+---
+title: Codex API Key、团队版与自建中转站：怎么配才安全？
+seoTitle: 'Codex API Key 配置、Team 账单与自建中转站安全指南（2026）'
+description: 使用 Codex CLI 与团队环境时，ChatGPT 订阅（Plus/Pro/Business）与 OpenAI Platform API Key 属于两套独立账单。本文拆解 API Key 登录方式、~/.codex/config.toml 中 base_url 与 wire_api = "responses" 配置、官方本地代理以及团队自建中转站的限流、封顶与防泄露红线。
+seoDescription: 'Codex API Key 怎么获取与配置？ChatGPT Team/Business 套餐和 API 账单分开算吗？详解 ~/.codex/config.toml 自定义端点、codex-responses-api-proxy 与自建中转站安全红线。'
+pubDate: 2026-12-07
+category: AI编程
+relatedService: consulting
+ctaVariant: consulting
+author: 白泽明理
+draft: false
+cover: ./media/codex-api-key-team-proxy-cover.webp
+coverAlt: 浅薄荷底上高角度展示中央带翡翠绿旋钮顶盖的白色圆柱中转盒，左侧三枚白色空白钥匙牌经深绿细线接入盒子，右侧伸出一根带深绿锁环的白色输出管道
+howto:
+  name: 为个人与研发团队安全配置 Codex API Key 与自定义中转端点
+  steps:
+    - name: 先分清订阅登录与 API Key 两套计费体系
+      text: 个人和日常交互可用 ChatGPT Plus/Pro/Business 账号登录走共享订阅池；CI 流水线、脚本或统一网关必须走 OpenAI Platform API Key 按量计费。
+    - name: 通过标准输入安全传入 API Key
+      text: 避免把 sk- 密钥写进仓库文件或长期暴露在全局环境变量中，使用 printenv OPENAI_API_KEY | codex login --with-api-key 登录。
+    - name: 在 config.toml 配置自定义网关或官方本地代理
+      text: 在 ~/.codex/config.toml 的 model_providers 段配置 base_url 与 wire_api = "responses"，需要隔离主密钥时用 codex-responses-api-proxy 转发。
+    - name: 上线前锁紧硬性支出封顶、限流与脱敏审计
+      text: 为每个项目和单把 API Key 设定月度硬封顶，中转层按员工分派短期令牌、记录调用审计并剥离请求体敏感凭据。
+---
+
+研发团队引入 Codex CLI 或自动化编码流程时，最容易踩的坑是把 ChatGPT 账号订阅和 OpenAI Platform 的 API Key 混为一谈，或者在搭建内部中转站时把一把全局管理员密钥直接发给所有开发者。按 2026 年 12 月 7 日核查的 OpenAI 官方计费说明与 Codex CLI 配置规范，订阅登录与 API Key 是完全独立的两套计费与限流系统；而团队要通过统一网关（中转站）接入 Codex，必须在 `~/.codex/config.toml` 配准 `base_url` 与 `wire_api = "responses"`，并在中转层补齐单 Key 支出封顶、按人鉴权和日志脱敏。
+
+import noteFig from './media/codex-api-key-team-proxy-fig.webp'
+import NoteTable from '../../components/notes/NoteTable.astro'
+
+<Figure src={noteFig} alt="从左到右四站：被翡翠绿隔板分开的两张白色账单卡、带翡翠绿切换开关的白色配置夹、带翡翠绿旋钮的白色中转圆柱、顶部压着翡翠绿硬限位杆的白色仪表盘，各配中文标注板" caption="图：「Codex API Key 与中转站配置」｜「Codex 中转站搭建」" width="wide" border />
+
+## 第一步：分清 ChatGPT 订阅（Team/Business）与 API Key 两套账单
+
+OpenAI 官方文档把终端使用入口分成两套独立账户体系，账单、配额和组织控制互不自动抵扣：
+
+<NoteTable
+  caption="Codex 订阅账号登录 vs OpenAI Platform API Key 核心差异"
+  columns={['对比维度', 'ChatGPT 订阅登录（Plus / Pro / Business）', 'OpenAI Platform API Key（按量计费）']}
+  rows={[
+    ['计费方式', '按订阅座位付费，ChatGPT 与 Codex 共享同一 token 用量池', '在 OpenAI Platform 预付充值，按实际输入/输出 token 计费'],
+    ['适用场景', '研发人员日常本地交互、桌面端与网页端 Codex 使用', 'CI/CD 自动化流水线、无头脚本、自建内部网关与多项目成本分摊'],
+    ['用量查看与限流', '在账户 Settings → Usage 查看剩余配额与重置周期', '按历史充值自动分级（Build / Launch / Grow），受组织与单 Key 限流'],
+    ['支出封顶控制', '用完等待周期重置、升级套餐或启用额外额度', '可配置组织级、项目级及单把 API Key 月度硬支出上限（Hard Spend Limit）'],
+  ]}
+/>
+
+符合条件的 ChatGPT Pro 与 Business 工作区可能附带促销 API 额度作为订阅权益，但两边的计费后台、组织成员管理和限流规则依然彼此独立。用 API Key 跑 Codex CLI 不会从你的 ChatGPT Plus 或 Business 订阅额度里扣减，反之亦然。团队如果要把 Codex 真正纳入日常研发制度，权限与验收治理还需配合 <NoteLink slug="codex-into-real-workflow">Codex 真正进入研发流程，需要解决哪些问题？</NoteLink> 一起规划。
+
+## 第二步：Codex API Key 怎么安全获取与登录？
+
+走 API Key 路径时，先在 OpenAI Platform 后台按「项目（Project）」隔离创建密钥，不要让整个研发部共用一把默认组织主密钥。本地终端或 CI 环境配置登录时，按 Codex CLI 官方推荐做法避免把明文 `sk-...` 写进任何会被 `git add` 的文件：
+
+```bash
+# 从当前环境变量经标准输入传入，不留明文命令行参数记录
+printenv OPENAI_API_KEY | codex login --with-api-key
+```
+
+在 CI/CD 自动化流水线里，应把 API Key 存进平台加密 Secrets（例如 GitHub Actions Secrets），只在需要调用 Codex 的单个步骤按需注入环境变量，不要暴露给整条 Job 里的所有第三方构建插件，防止恶意依赖脚本读取 `env` 偷走密钥。
+
+同时在 OpenAI Platform 计费控制台为每个项目和单把 Key 配好月度硬支出上限（Hard Spend Limit）。一旦循环脚本失控或出现死循环重试，触碰封顶后接口会直接返回 `api_key_spend_limit_exceeded` 或 `organization_spend_limit_exceeded`，预付余额耗尽则会返回 `insufficient_quota` 或 `credit_balance_exhausted`，把损失锁死在可控预算内。
+
+## 第三步：在 `config.toml` 配置自定义端点与官方本地代理
+
+Codex CLI 默认读取 `~/.codex/config.toml`（也可通过环境变量 `CODEX_HOME` 指定配置目录）。团队使用企业统一 LLM 网关或合规中转端点时，在 `model_providers` 块里声明自定义提供方，并明确指定 `base_url` 与协议 `wire_api = "responses"`：
+
+```toml
+[model_providers.team-gateway]
+name = "team-gateway"
+base_url = "https://your-gateway.example.com/v1"
+wire_api = "responses"
+
+[profiles.team]
+model_provider = "team-gateway"
+```
+
+启动时通过 `codex -p team` 切换至对应配置档。排查代理连通性时最容易漏掉的一点是 `wire_api`：Codex CLI 走的是 OpenAI Responses API 协议，如果自建中转站只兼容早期的 `/v1/chat/completions` 接口而没有完整透传 `/v1/responses` 流式事件与工具调用字段，就会在工具执行或长会话续传时频繁报错。
+
+如果要在本地做请求转接、同时不让运行中的子进程直接看到上游真实 `OPENAI_API_KEY`，可以使用 OpenAI 官方 Codex 仓库提供的本地代理参考组件 `codex-responses-api-proxy`：
+
+```bash
+# 通过标准输入把主密钥交给代理进程，并在启动时从子环境抹掉 OPENAI_API_KEY
+printenv OPENAI_API_KEY | env -u OPENAI_API_KEY codex-responses-api-proxy --port 60001
+```
+
+随后在 `~/.codex/config.toml` 里把 `base_url` 指向 `http://127.0.0.1:60001/v1` 并将 `wire_api` 设为 `"responses"`，执行 `codex -p proxy` 即可由本地代理代为附加鉴权头，隔离工作目录中不受信任脚本直接窃取环境变量密钥的风险。
+
+## 第四步：团队自建 Codex 中转站的五条安全与限流红线
+
+许多研发团队因为跨境网络稳定、统一结算或审计合规需求，会自己搭一层内部中转站（Proxy / Relay）给全员分发访问入口。只要搭了中转层，就相当于在公司内部新增了一台能看到全部源码片段和密钥的汇聚节点，上线前必须先落死五条红线：
+
+1. **禁止共享单一明文上游 Key**：中转站只在服务端安全保管上游 `OPENAI_API_KEY`，给每位工程师或每个 CI 流水线签发独立的内部虚拟令牌，员工离职或密钥泄露时可以单点吊销，不用牵连全组换 Key。
+2. **完整透传 Responses API 与 SSE 流式响应**：反代层（Nginx / Cloudflare / 自研网关）必须关闭响应缓冲（防止流式输出卡死超时），适当调大长推理任务的读超时窗口，并完整支持 Responses API 的状态与工具调用载荷。
+3. **按人/按项目设限流与单日预算熔断**：Codex 的多步代理任务和子代理并发（Subagents）会在短时间内发起密集请求，中转层需对单用户配置每分钟请求数与每日 token 上限，避免某个失控循环把整个团队的上游 RPM/TPM 额度瞬间打穿，拖垮其他正在跑 PR 审查的流水线。自动化 PR 审查的规则与分工边界见 <NoteLink slug="codex-code-review-pr">Codex 代码审查：PR 交给它，人还看什么？</NoteLink>。
+4. **日志只留元数据或做脱敏，不裸存源码与凭据**：审计需要知道「谁在什么时候对哪个仓库发起了调用、消耗了多少 token、返回状态码是什么」，但中转站不要默认把完整请求正文里的代码文件、`.env` 片段或客户数据永久落盘到明文日志库；确需留痕时设定明确保留周期与访问权限。
+5. **严禁接入来源不明的第三方黑灰中转站**：公开论坛兜售的低价第三方中转站既可能截留你发出的全部私密源码与业务数据，也可能因为上游共享号池风控触发封号或中途篡改返回结果。团队要么直连官方接口与企业订阅，要么在自有受控云账号内搭建可审计的私有网关，并核对是否符合 OpenAI 服务条款与公司数据合规要求。
+
+上线中转站前，建议用一台测试机走完四项最小验收：确认 `codex -p team` 能正常发起多轮工具调用且不断流；用一把低额度测试密钥主动触碰硬支出封顶，确认网关及时阻断而不是悄悄透支；吊销测试员工的虚拟令牌，核对下一秒立刻返回鉴权失败；翻看中转站落盘日志，确认没有明文记录源码片段或上游 `OPENAI_API_KEY`。四项全部过关，再把配置文件模板发给全组研发。
+
+## Codex API Key 与中转站配置：常见问题
+
+### ChatGPT Team / Business 套餐里的 Codex 和 API Key 额度互通吗？
+
+不互通。ChatGPT Plus、Pro 与 Business 订阅里的 Codex 用量从订阅共享 token 池扣除，在账户 `Settings → Usage` 查看；而使用 `OPENAI_API_KEY` 通过 OpenAI Platform 发起的调用按量从 API 预付余额结算。两边是独立的计费账户与限流体系。
+
+### 配置自定义端点或中转站时，为什么必须注意 `wire_api = "responses"`？
+
+Codex CLI 依赖 OpenAI Responses API 协议承载多轮推理与工具调用，在 `~/.codex/config.toml` 的 `model_providers` 配置里需要正确指定 `base_url` 与 `wire_api = "responses"`。如果中转站只实现了旧版 Chat Completions 转发或缓冲了流式事件，Codex 会出现工具调用中断或协议不兼容报错。
+
+### 团队自建 Codex 中转站搭建时，最先要防哪两类风险？
+
+第一是失控循环打爆账单与限流，必须在 OpenAI Platform 与中转层同时配置单 Key / 单用户硬支出上限与速率限制；第二是源码与密钥泄露，上游真实 `OPENAI_API_KEY` 只保存在受控服务端并向员工签发可单点吊销的内部令牌，中转日志仅记录调用元数据或严格脱敏，切勿使用来历不明的外部低价中转服务。
+
+## 来源
+
+- [OpenAI Codex 认证文档（ChatGPT 登录、`codex login --with-api-key` 与 API 独立计费说明）](https://developers.openai.com/codex/auth)
+- [OpenAI Codex 配置参考文档（`config.toml`、`model_providers` 与 `wire_api = "responses"`）](https://developers.openai.com/codex/config-reference)
+- [OpenAI Codex `codex-responses-api-proxy` 源码目录（服务端代理转发参考实现）](https://github.com/openai/codex/tree/main/codex-rs/responses-api-proxy)

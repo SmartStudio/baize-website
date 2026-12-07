@@ -1,7 +1,10 @@
 ---
 title: 明理读播客 10｜前沿部署工程师：企业怎么用？
-description: Palantir 首席技术官 Shyam Sankar 在访谈里说，前沿部署工程师属于产品组织，现场问题要消化进通用产品。企业请外部服务方驻场或自建驻场小组时，先问清人员归属、问题怎么回到产品、哪些做成通用，目标按工作流的改善结果来定。
+seoTitle: '什么是前沿部署工程师（FDE）？Palantir 模式与企业招聘部署清单'
+description: Palantir 首席技术官 Shyam Sankar 在访谈里说，前沿部署工程师（FDE）属于产品组织，现场问题必须消化进通用产品。本文拆解 Palantir FDE 组织归属、招聘培训与部署分工，以及企业采购驻场 FDE 前必问的三件事。
+seoDescription: '什么是 Forward Deployed Engineer（FDE）？解析 Palantir FDE 产品策略与售前工程的区别、如何组建并培训企业 AI 驻场 FDE 团队，以及采购驻场服务前必查的三项边界。'
 pubDate: 2026-11-05
+updatedDate: 2026-12-07
 category: 案例复盘
 relatedService: consulting
 ctaVariant: consulting
@@ -43,7 +46,11 @@ Sankar 还把工程师粗略分成两头：一头是在现场把问题搞定就�
 - **现场问题回流机制**：现场发现的问题怎么回到对方的标准产品里，隔多久能在正式版本里看到。
 - **通用与定制的边界**：做完第一家之后，哪些部分会做成通用功能，哪些留成本企业的定制。
 
-企业自己组驻场小组的，目标按工作流定，不按人头定。业务负责人和工程师一起在现场，先挑一两条最难、结果能衡量的工作流做透，这和 <NoteLink slug="enterprise-ai-pilot-vs-accounts-for-all">企业 AI 试点为什么先从一个部门开始</NoteLink> 同理。每次在现场补的临时办法都记下来，定期决定哪些沉淀进内部平台；试点跑通后往生产环境扩还缺什么，见 <NoteLink slug="agent-pilot-to-production-checklist">Agent 试点能跑通，扩到生产还缺哪几项？</NoteLink>。平时可以用 AI 帮着搭建，但新人要先懂底下的数据和流程，再用 AI 那一层。
+企业自己组驻场小组（或落地招聘-培训-部署 Hire-Train-Deploy 机制）时，目标按工作流定，不按人头定。业务负责人和工程师一起在现场，先挑一两条最难、结果能衡量的工作流做透，这和 <NoteLink slug="enterprise-ai-pilot-vs-accounts-for-all">企业 AI 试点为什么先从一个部门开始</NoteLink> 同理。组建和培训驻场团队时把三件事写进节奏里：
+
+- **招聘标准**：找两类互补工程师并保持比例平衡：一类能在客户或业务现场拆对问题、判断什么值得做，另一类能把现场验证过的做法抽成稳定通用模块。
+- **培训顺序**：按 Sankar 的内部复盘，新人上岗前先摸透底层数据模型与真实业务流程，再使用 AI 辅助搭建层，避免只隔着 AI 抽象层做事。
+- **部署回流**：每次在现场补的临时办法都记进清单，按固定周期评审哪些沉淀进内部通用平台、哪些留在单部门定制；试点跑通后往生产环境扩还缺什么，见 <NoteLink slug="agent-pilot-to-production-checklist">Agent 试点能跑通，扩到生产还缺哪几项？</NoteLink>。
 
 ## 前沿部署工程师：常见问题
 

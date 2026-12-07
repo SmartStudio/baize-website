@@ -1,27 +1,47 @@
 ---
-title: "How Much Mac mini Memory Do You Need to Run Local LLMs?"
-description: The memory you choose when buying a Mac mini for local LLMs sets the largest model the machine can hold. Work back from model size. In 4-bit quantization, 16 GB suits models up to about 14B parameters, 32 GB up to about 30B, and 64 GB up to about 70B. Factor in memory bandwidth and multitasking overhead when you buy.
+title: 'How Much Mac mini Memory Do You Need to Run Local LLMs?'
+seoTitle: 'Mac mini Memory for Local LLMs: 8GB vs 16GB vs 32GB vs 64GB'
+description: 'The memory you choose when buying a Mac mini for local LLMs sets the largest model the machine can hold. In 4-bit quantization, 16 GB suits models up to ~14B, 32 GB up to ~30B (such as Qwen3.8-27B), and 64 GB up to ~70B, while 8 GB older Macs only fit small models.'
+seoDescription: 'Compare 8GB, 16GB, 24GB, 32GB, and 64GB Apple Silicon unified memory for local LLMs: 4-bit parameter ceilings, M6 (153/170 GB/s) vs M5 Pro (307 GB/s) bandwidth, and Ollama MLX thresholds.'
 lang: en
 pubDate: 2026-11-01
+updatedDate: 2026-12-07
 category: AI编程
 relatedService: consulting
 ctaVariant: consulting
 author: Baize AI
 draft: false
 cover: ../media/mac-mini-local-llm-memory-cover.webp
-coverAlt: A small light grey desktop computer beside a stack of memory blocks filling up from the bottom with green light dots, next to a rising arrow, on a dark green background
-sourceHash: 'd3d9a5d29ce4'
+coverAlt: 'A small light grey desktop computer beside a stack of memory blocks filling up from the bottom with green light dots, next to a rising arrow, on a dark green background'
+sourceHash: 'e4ad0f449aca'
 ---
 
 When you buy a Mac mini to run local models, pick the memory tier from the model size you want to run first, then look at bandwidth, and finally weigh the one-time cost of the machine against pay-per-use API costs. If the model does not fit in memory, it will not load. Unified memory is shared by the CPU and GPU, and the operating system and other daily apps take part of it too. Before choosing, work out the model's parameter count, the memory bandwidth, and how many people will use it at once.
 
 import noteFig from '../media/mac-mini-local-llm-memory-fig-en.webp'
+import NoteTable from '../../../components/notes/NoteTable.astro'
 
 <Figure src={noteFig} alt="Left to right: three memory modules carrying model blocks of different sizes, a pipe below standing for memory bandwidth, a tray in the middle where system and model share memory, and a balance scale on the right for the budget check" caption="Figure: Mac mini Memory | Running Local LLMs" width="wide" border />
 
+## 8GB to 64GB unified memory matrix for local LLMs
+
+Combining [Apple's Mac mini specs page](https://www.apple.com/mac-mini/specs/) and the [mlx.app guide](https://mlx.app/zh/learn/run-llm-on-mac) (updated October 19, 2026, where 4-bit weights take roughly 0.55 to 0.6 GB per billion parameters before OS and context overhead), each memory tier maps to a distinct practical ceiling.
+
+<NoteTable
+  caption="Mac unified memory tiers, bandwidth, and 4-bit local LLM capacity"
+  columns={['Unified memory', 'Current Mac mini tier & bandwidth', 'Comfortable 4-bit parameter ceiling', 'Practical role & limits']}
+  rows={[
+    ['8 GB (older Macs)', 'Current Mac mini starts at 16 GB', 'Small models up to ~7B or ultra-low-bit quants', 'Very tight headroom after macOS and browser; prone to swap'],
+    ['16 GB', 'M6 base (153 GB/s)', 'Up to ~14B parameters', 'Light local chat and code completion; tight alongside an IDE'],
+    ['24 GB', 'M6 (170 GB/s) or M5 Pro (307 GB/s)', '~14B to 20B (27B 4-bit runs tight)', 'Balanced daily dev tier; M5 Pro doubles memory bandwidth'],
+    ['32 GB', 'M6 max tier (170 GB/s)', 'Up to ~30B (fits Qwen3.8-27B 4-bit)', 'Sweet spot for single-user 27B-30B; below Ollama MLX >32 GB rule'],
+    ['48 GB / 64 GB', 'M5 Pro only (307 GB/s)', '64 GB fits up to ~70B (~40 GB weights)', 'Supports 70B, higher-precision 27B, long context, and Ollama MLX'],
+  ]}
+/>
+
 ## Start with the tiers you can buy now
 
-According to the [Apple Mac mini specs page](https://www.apple.com/mac-mini/specs/), one M6 model comes with 16 GB of unified memory, configurable to 24 GB or 32 GB. Another M6 model comes with 24 GB, configurable to 32 GB. The M5 Pro model comes with 24 GB, configurable to 48 GB or 64 GB. Apple lists memory as a configure-to-order option at purchase.
+According to the [Apple Mac mini specs page](https://www.apple.com/mac-mini/specs/), one M6 model comes with 16 GB of unified memory, configurable to 24 GB or 32 GB. Another M6 model comes with 24 GB, configurable to 32 GB. The M5 Pro model comes with 24 GB, configurable to 48 GB or 64 GB. Apple lists memory as a configure-to-order option at purchase and it cannot be upgraded later.
 
 On the Mac mini, unified memory is shared by the CPU and GPU. The operating system, the development tools you keep open, and browser tabs all use the same memory pool. If you size the configuration too tightly, the space left for model weights gets squeezed. Before you buy, measure how much memory your daily apps use, then leave enough headroom.
 
@@ -29,7 +49,7 @@ On the Mac mini, unified memory is shared by the CPU and GPU. The operating syst
 
 According to the [mlx.app guide](https://mlx.app/zh/learn/run-llm-on-mac) (Chinese), updated on October 19, 2026, memory sets which models fit. In 4-bit quantization each billion parameters needs about 0.55 to 0.6 GB, plus headroom for context and the system. The comfortable sizes in 4-bit quantization are: 16 GB for up to about 14B parameters, 32 GB for up to about 30B, and 64 GB for up to about 70B.
 
-A 70B model's weights take about 40 GB in 4-bit quantization, so the machine needs 64 GB of memory or more to run it reliably. These figures are approximate. The quantization method, the context window length, and other open apps all affect memory use in practice. If you plan to deploy a large open model on a Mac, check the memory threshold for each quantization level in <NoteLink slug="qwen38-27b-vram-requirements">Qwen3.8 VRAM Requirements: Which Quantization Level for 27B?</NoteLink> to confirm whether the 32 GB tier meets the target model's requirements. For picking a quantized file to match your memory tier and getting the model running on a Mac, see <NoteLink slug="qwen38-mac-unsloth">Run Qwen3.8-27B Locally on Mac with Unsloth</NoteLink>.
+A 70B model's weights take about 40 GB in 4-bit quantization, so the machine needs 64 GB of memory or more to run it reliably. These figures are approximate. The quantization method, the context window length, and other open apps all affect memory use in practice. If you plan to deploy Qwen3.8-27B on a Mac, check the memory threshold for each quantization level in <NoteLink slug="qwen38-27b-vram-requirements">Qwen3.8 VRAM Requirements: Which Quantization Level for 27B?</NoteLink> to confirm whether the 32 GB tier meets the target model's requirements. For picking a quantized file to match your memory tier and getting the model running on a Mac, see <NoteLink slug="qwen38-mac-unsloth">Run Qwen3.8-27B Locally on Mac with Unsloth</NoteLink>.
 
 ## Once the model fits, look at bandwidth
 
@@ -45,14 +65,14 @@ According to the [Apple Mac mini specs page](https://www.apple.com/mac-mini/spec
 
 ## Mac mini memory: FAQ
 
-### Which tier suits daily coding plus running models?
+### Should you buy 16GB, 32GB, or 64GB Mac mini for local LLMs while coding?
 
-By the approximate table in the mlx.app guide, in 4-bit quantization 16 GB of unified memory holds models up to about 14B parameters, and 32 GB holds models up to about 30B. Development tools and the browser share the same unified memory with the model. When choosing, estimate the model weights plus the memory your daily apps use, and leave enough room for daily work.
+Under the mlx.app 4-bit sizing guide, 16 GB comfortably holds models up to ~14B, 32 GB holds up to ~30B (including Qwen3.8-27B 4-bit), and 64 GB holds up to ~70B. Because your IDE and browser share unified memory, pick at least 32 GB for daily 27B coding workflows, or M5 Pro 48 GB / 64 GB for 70B models and the Ollama MLX preview.
 
-### Why does inference performance differ with the same memory size?
+### Why does inference speed differ with the same memory size?
 
-Inference speed depends directly on memory bandwidth. According to the Apple Mac mini specs page, the M6 16 GB model has 153 GB/s, the M6 24 GB and 32 GB models have 170 GB/s, and the M5 Pro has 307 GB/s. With the same 24 GB of memory, the M6 model has 170 GB/s and the M5 Pro model has 307 GB/s, so generation speed differs too.
+Token generation speed is bounded by memory bandwidth. Per Apple's Mac mini specs page, M6 16 GB provides 153 GB/s, M6 24 GB and 32 GB provide 170 GB/s, and M5 Pro reaches 307 GB/s. At the same 24 GB capacity, M5 Pro delivers nearly double the bandwidth of M6.
 
-### Can a 16 GB Mac mini run local LLMs?
+### What local LLMs can run on an 8GB or 16GB unified memory Mac?
 
-Yes, a 16 GB Mac mini can run local LLMs, but in 4-bit quantization it usually holds only models up to about 14B parameters. The system and other daily apps also use memory, so the space available for a local model is limited. Before buying, check the target model's parameter count to settle the configuration.
+On an older 8 GB Mac, macOS and daily apps leave very little headroom, so 4-bit models generally cap out around 7B parameters or ultra-low-bit quants. A 16 GB Mac mini comfortably runs 4-bit models up to about 14B parameters. For reliable 27B+ quality on an 8 GB or 16 GB machine, calling a cloud API avoids swap slowdowns.

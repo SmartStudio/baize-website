@@ -1,28 +1,45 @@
 ---
-title: "Graph Engineering vs Loop Engineering: Graphs Sit on Top of Loops"
-seoTitle: "Graph Engineering vs. Loop Engineering"
-description: "Graph Engineering sits one layer above Loop Engineering: a loop decides when one agent checks its work and stops; a graph decides which loop runs first."
+title: 'Graph Engineering vs Loop Engineering: Graphs Sit on Top of Loops'
+seoTitle: 'Loop Engineering vs Graph Engineering vs Harness Engineering'
+description: 'Graph Engineering sits one layer above Loop Engineering: a loop decides when one agent checks its work and stops, a graph coordinates order and state between loops, and Harness Engineering governs tools, sandboxes, and evals.'
+seoDescription: 'Compare Loop Engineering, Graph Engineering, and Agent Harness Engineering. See what breaks when open-ended tasks are forced into rigid DAG state graphs and when each layer fits.'
 lang: en
 pubDate: 2026-10-23
+updatedDate: 2026-12-07
 category: Loop与方法论
 relatedService: loop-engineering
 ctaVariant: consulting
 author: Baize AI
 cover: ../media/graph-engineering-is-not-loop-engineering-cover.webp
-coverAlt: A self-loop on the lower layer, with several nodes joined by edges into a graph stacked on top of the loop instead of replacing it
+coverAlt: 'A self-loop on the lower layer, with several nodes joined by edges into a graph stacked on top of the loop instead of replacing it'
 draft: false
-sourceHash: d7c55760bde7
+sourceHash: 'c4563e70de37'
 ---
 
 Start with one concrete case. A coding agent writes code, runs the tests, fixes what fails, and hands off only when the tests pass. That is one loop. Now a second case. The coding agent hands off, and only then does a test agent start. If the tests fail, the work goes back to the coding agent. If they pass, a person still has to approve the merge. That is three loops, with waits, send-backs, and a human checkpoint between them. The second case adds a layer above loops that already run: who goes first, who waits, and which edge carries the state.
 
-The first layer is Loop Engineering. The second is Graph Engineering. One designs the node. The other designs the topology. Both terms stay in use.
+The first layer is Loop Engineering. The second is Graph Engineering. Around both sits Agent Harness Engineering, which controls tool permissions, sandboxes, observability, and stop rules. One designs the node, one designs the topology, and one designs the execution environment. None replaces the others.
 
-Public discussion often presents Graph as the upgraded version of Loop, as if adopting an orchestration framework means the loop layer no longer needs attention. That reading is wrong. A loop that does not know when to stop, or cannot tell whether its output passed, is a weak node in any graph, however well the graph is drawn. If you build the graph before the loops are sound, failures get larger and harder to trace. You cannot tell whether a node failed to finish its own work or whether an edge passed the wrong order, wait, or state.
+Public discussion often presents Graph as the upgraded version of Loop, as if adopting an orchestration framework means the loop layer no longer needs attention. That reading causes expensive rework. A loop that does not know when to stop, or cannot tell whether its output passed, is a weak node in any graph, however well the graph is drawn. If you build the graph before the loops are sound, failures get larger and harder to trace. You cannot tell whether a node failed to finish its own work or whether an edge passed the wrong order, wait, or state.
 
 import graphFig from '../media/graph-engineering-is-not-loop-engineering-fig-en.webp'
+import NoteTable from '../../../components/notes/NoteTable.astro'
 
 <Figure src={graphFig} alt="On the left, one loop around a single node; on the right, several nodes joined by edges into a graph that still contains that loop" caption="Figure: Loop | Graph | Node | Edge. Left: one loop (plan, execute, observe, correct). Right: several loops joined by edges. The graph contains the loop and keeps it." width="wide" border />
+
+## Loop Engineering vs Graph Engineering vs Agent Harness Engineering
+
+Teams moving agents into production frequently conflate three distinct layers. Separating them clarifies which problem each layer owns.
+
+<NoteTable
+  caption="Comparison of Loop Engineering, Graph Engineering, and Agent Harness Engineering"
+  columns={['Engineering layer', 'Core problem solved', 'Concrete artifacts', 'Failure symptom when skipped or misordered']}
+  rows={[
+    ['Loop Engineering', 'When one agent checks its work, how it corrects failures, and when it stops', 'Plan-execute-observe-correct cycle, tests/checks, retry cap', 'Unverified outputs swing randomly between runs'],
+    ['Graph Engineering', 'Which loop runs first, which waits, how retries route, and how state crosses edges', 'Deterministic DAG or state machine, human approval gates, edge contracts', 'Weak nodes wired into a large graph multiply debugging effort'],
+    ['Agent Harness Engineering', 'Runtime boundaries around every agent: permissions, sandboxes, context, and logging', 'Tool allowlists, file sandboxes, eval suites, rollback and audit logs', 'Prompt tuning holds in demos but breaks on model upgrades or live data'],
+  ]}
+/>
 
 ## What the node has to answer
 
@@ -39,28 +56,26 @@ A single node with a self-loop is already the smallest graph: one node with an e
 
 ## What the edge has to answer
 
-A graph does not ask how capable an agent is. It asks about topology:
+A graph asks about topology:
 
 - Order: which node must finish before another can start.
 - Branching: which edge to take on a pass, and which node gets the work back on a fail.
 - Waiting: a human checkpoint, an external system, or another agent's output. Can the flow continue before all inputs arrive?
 - State: what the previous step leaves behind and what the next step reads. If the next step cannot read it, the edge was not designed to carry it.
 
-Any set of agents, tools, and human checkpoints that wait on each other forms a graph. The number of boxes on the diagram does not determine its quality. Quality depends on whether each edge answers three questions: under what condition it fires, what it carries, and what happens when it fails.
+Any set of agents, tools, and human checkpoints that wait on each other forms a graph. The number of boxes on the diagram does not determine its quality. Quality depends on whether each edge answers three questions: under what condition it fires, what it carries, and what happens when it fails. So the answer to "Graph vs Loop" is direct: a graph contains loops and keeps them.
 
-So the answer to "Graph vs Loop" is direct. A graph contains loops and keeps them. In the figure, the self-loop from the left is still present on the right, as one of the nodes.
+## What fails when you force an open-ended task into a rigid DAG graph?
 
-## Why weak loops are harder to debug inside a graph
+When you run a single loop and it breaks, you trace one cycle: plan, execute, observe, correct. Once open-ended work such as debugging an unknown production bug or investigating across repositories is forced into a rigid DAG state graph, three failure modes show up repeatedly:
 
-When you run a single loop and it breaks, you go through that one cycle: plan, execute, observe, correct. You find the step where it stopped and the signal it used.
-
-Once the work is spread across a graph, the same failure has at least two distinct causes. In one, a node's own loop missed the bar: its tests failed, and it passed the work downstream anyway. In the other, the node passed and an edge was wrong: a step ran before it should have, a required human approval was skipped, or state was lost in transit. Both look like "the multi-agent system is unstable." The place to start debugging is different for each.
-
-Embedding a weak node in a large graph also amplifies the problem. A loop that spins without stopping wastes only its own rounds when it runs alone. Inside a graph, every downstream node waits on an upstream node with no stop condition, the whole graph stalls with it, and the logs get tangled together. The cause is treating an untested node as a unit you can wire edges to.
+1. **Tangled root-cause attribution.** One incident can stem from a node passing bad work downstream despite failed checks, or from an edge running out of order, skipping an approval gate, or dropping state. Both appear as "multi-agent flakiness" while requiring opposite fixes.
+2. **Stalled upstream nodes freeze downstream work.** A weak loop without a stop condition wastes only its own turns in isolation. Inside a graph, downstream nodes hang waiting on it and interleave logs across every branch.
+3. **Hard-coded branches miss real runtime discoveries.** In exploratory debugging, the next step depends on the output of the previous command. Pre-wiring every branch in a static graph forces agents down wrong edges or triggers constant fallback loops that cost more to maintain than one bounded agent loop.
 
 ## When you actually need a graph
 
-The signals are specific. "We are moving to multi-agent" is not one of them.
+The signals are specific:
 
 - You already have one loop that can be accepted on its own, a second one appears, and the two wait on each other.
 - There is a checkpoint that requires human approval before work can continue.
@@ -71,4 +86,18 @@ The signals that you do not need one yet are just as specific:
 - You have one agent and its quality is inconsistent. That means the loop lacks a stop condition and an acceptance signal. An orchestration framework will not fix it.
 - You want "we adopted a graph" to stand in for "we defined what passing means." More boxes on the diagram still leave each node unverifiable.
 
-Baize's order stays the same: define boundaries first, then automate. If a node cannot be verified, do not build the graph yet. First make each loop state when it checks itself and when it stops. Then decide how the loops connect. For consulting, book a diagnostic session.
+Keep the sequence fixed: define boundaries first, then automate. If a node cannot be verified on its own, do not wire a graph yet.
+
+## Loop Engineering vs Graph Engineering: FAQ
+
+### What is the difference between Loop Engineering, Graph Engineering, and Harness Engineering?
+
+Each governs a different layer. Loop Engineering defines how one agent verifies its own work and stops. Graph Engineering coordinates order, approval waits, and state passing across multiple loops. Harness Engineering builds the surrounding runtime controls: tool permissions, file sandboxes, context supply, and evaluation gates.
+
+### When should you choose a simple tool-use loop over Graph Engineering?
+
+Choose a simple tool-use loop when the task depends on live exploration, needs no multi-role handoffs, and can be verified directly by tests, builds, or check scripts. Move to a state graph only when multiple verified loops must wait on each other or pause for mandatory human approvals.
+
+### What failure modes happen when forcing open-ended work into a DAG graph?
+
+Three issues recur: node defects and edge routing defects blur together during debugging, unverified upstream nodes stall every waiting branch, and static pre-defined edges fail to cover unexpected findings that emerge mid-task.

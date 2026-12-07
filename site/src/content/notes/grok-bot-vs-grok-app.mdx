@@ -1,7 +1,10 @@
 ---
 title: Grok Bot 和 Grok 的区别：重复活给谁
-description: 辨析 Grok Bot 和 Grok 的区别，关键看任务是否需要在真实环境持续执行。Grok 属于聊天应用，擅长即时问答与生成内容；Grok Bot 拥有常驻云电脑，负责多步骤自动化与定时重复任务。两者登录与额度计量各自独立。
+seoTitle: 'Grok 和 Grok Bot 有什么区别（2026）：聊天版与云端代理对比'
+description: 辨析 Grok 和 Grok Bot 的区别，关键看任务是一次性问答，还是要在常驻云电脑上持续执行。Grok 是聊天应用，擅长即时问答与出图；Grok Bot 是独立 App，带浏览器、文件系统和定时 Routine，笔记本合上也继续跑。
+seoDescription: 'Grok 和 Grok Bot 是同一个软件吗？从产品形态、云端电脑、定时销售调研/舆情监控、登录账号与套餐门槛 5 个维度对比 Grok Chat 与 Grok Bot，帮你判断日常该选哪一个。'
 pubDate: 2026-10-27
+updatedDate: 2026-12-07
 category: AI编程
 relatedService: consulting
 ctaVariant: consulting
@@ -11,46 +14,59 @@ cover: ./media/grok-bot-vs-grok-app-cover.webp
 coverAlt: 深墨绿底上，左边一只立着的浅灰对话气泡模型，右边一台云形常驻电脑，旁边的机械臂正把一叠文件夹逐个送进去
 ---
 
-Grok Bot 和 Grok 的区别，先看活是一次性的，还是要在真实工具里做完、每周反复做。Grok 作为 xAI 的聊天应用，适合一次性的问答、写稿和出图；Grok Bot 是另一个 App，每只 Bot 拥有一台常驻云电脑，适合在真实工具里做完、每周反复做的多步活。两者的登录方式和用量显示不一样。
+Grok 和 Grok Bot 是两款分开的应用。判断选哪一个，只看任务是一次性做完，还是要在真实工具里跨天反复跑。Grok 聊天应用适合即时问答、写稿和出图。Grok Bot 为每个账号配有一台常驻云电脑，自带浏览器、文件系统和终端，适合跨应用自动化和定时重复工作，合上电脑也会在后台继续执行。
 
 import noteFig from './media/grok-bot-vs-grok-app-fig.webp'
+import NoteTable from '../../components/notes/NoteTable.astro'
 
 <Figure src={noteFig} alt="左边一台平板回答一次性问题，右边一台常驻云电脑带着多步传送带，下方一只共享的账号计量表，各配中文标注板" caption="图：「Grok Bot 和 Grok 的区别」｜「Grok 聊天」" width="wide" border />
 
-## 两个产品是分开的 App
+## Grok 和 Grok Bot 核心区别一览
 
-根据 [Cursor 常见问题](https://cursor.com/help/grok-bot/faqs)，Grok 聊天应用和 Grok Bot 是两个不同的 App。Grok 应用里的付费墙或 Weekly SuperGrok Limit 跟 Grok Bot 无关。
+根据 [Grok Bot 官方常见问题](https://cursor.com/help/grok-bot/faqs) 与 [The X Subscription 定价文档](https://docs.grok.com/x-subscription/pricing)（2026-12-07 查），两者的产品边界、登录体系与门槛如下。
 
-Grok Bot 用 Cursor 账号登录，没有单独的 Grok Bot 登录。想对比 ChatGPT 的看 <NoteLink slug="grok-bot-vs-chatgpt-cloud-teammate">云端同事 vs 再开一个聊天框：Grok Bot 和 ChatGPT 的区别</NoteLink>。
+<NoteTable
+  caption="Grok 聊天应用与 Grok Bot 五项核心差异"
+  columns={['对比维度', 'Grok（聊天应用）', 'Grok Bot（云端代理）']}
+  rows={[
+    ['产品形态', '独立聊天 App / 网页，按会话问答', '独立桌面与移动端 App，也可接入 Slack、Teams 与 X Chat'],
+    ['运行环境', '对话窗口内生成文本、语音与图像', '每账号一台常驻云电脑，带浏览器、文件系统与终端'],
+    ['持续与定时执行', '需要人手动发起，会话结束即停', '支持 Skill 与 Routine，按时间表或外部事件后台自动跑'],
+    ['最低套餐门槛', 'Free（$0）和 Plus（$8/月）均可用', 'The X Subscription 需 Premium（$30/月）及以上'],
+    ['账号与模型选择', '用 Grok / X 账号登录，可按功能切换', '用 Cursor 账号登录（或关联老订阅），系统自动选模型，无模型选择器'],
+  ]}
+/>
 
-## 一次性的问答写稿和出图
+两个产品完全独立。Grok 应用里弹出的付费墙或 Weekly SuperGrok Limit 与 Grok Bot 无关。想看 Grok Bot 和 ChatGPT 的差异，参考 <NoteLink slug="grok-bot-vs-chatgpt-cloud-teammate">云端同事 vs 再开一个聊天框：Grok Bot 和 ChatGPT 的区别</NoteLink>；想区分工程开发平台 Grok Build 和 Grok Bot，看 <NoteLink slug="grok-bot-vs-grok-build">Grok Bot 和 Grok Build 有什么区别，分别适合谁？</NoteLink>。
 
-根据 [x.ai 价格页](https://x.ai/pricing)，Plus 档包含 Grok Chat、Voice、Imagine 和 Build。问一个问题、写一段稿、出一张图，这类做完就结束的活用 Grok 聊天就够，Grok Bot 从 Premium 档才有。
+## 什么活留在 Grok 聊天应用里做？
 
-## 在真实工具里做完并反复跑的活
+根据 [The X Subscription 定价文档](https://docs.grok.com/x-subscription/pricing)，Free（$0）和 Plus（$8/月）已经覆盖 Grok Chat、Voice 和 Imagine。问一个问题、改一段文案、查一条即时信息或生成图片，这类做完就结束的活留在 Grok 聊天里最快，不需要为它们维护常驻云电脑和登录态。
 
-根据 [Grok Bot 官方总览](https://docs.x.ai/grok-bot/overview)，每只 Bot 在一台常驻云电脑上工作，配备浏览器、文件系统和终端。任务在真实工具里做完，不停在聊天草稿；笔记本合上工作也继续。
+## 做每周销售调研或舆情监控，为什么和 Grok 聊天不一样？
 
-设置靠发一条消息，不用搭流程。一只有名字的 Bot 会跨会话保留记忆、文件、浏览器登录和偏好。Bot 带你走一遍多步流程后，可以存成 skill，按计划重跑；网站要登录或要验证码时，Bot 把这一步交给你。实战参考 <NoteLink slug="grok-bot-persistent-ai-teammates">Grok Bot 是什么？AI Agent 云端同事的实战指南</NoteLink>。
+在 Grok 聊天里让它做销售调研，每次都要人打开窗口、贴背景、拿回一份文本草稿，再由人手动查 CRM、整理清单或发邮件。窗口关掉，流程就断了。
 
-根据 [Cursor 帮助中心 Routines](https://cursor.com/help/grok-bot/routines)，routine 告诉一只 Bot 什么时候跑一个流程。它可以按时间表跑，也可以在收到 Slack 消息、GitHub 事件、邮件或 webhook 调用时跑；routine 在云上跑，笔记本合上也照跑。
+根据 [Grok Bot 官方总览](https://docs.x.ai/grok-bot/overview) 与 [x.ai/bot 产品页](https://x.ai/bot)，Grok Bot 把这类重复活直接接管到云电脑里：一只命名的 Bot 会跨会话记住角色说明、文件、浏览器登录态和筛选标准。例如销售外呼调研或品牌舆情监控（官方示例 Overheard、Sales Outbound），你可以让它走通一次流程并存成 Skill，再配上 [Routine](https://cursor.com/help/grok-bot/routines) 按工作日定时跑，或由 Slack 消息、GitHub 事件、邮件和 webhook 触发。电脑合上后后台照常运行，只有遇到登录验证码、发外邮、花预算等敏感动作时才发审批卡片让你确认。上手方法见 <NoteLink slug="grok-bot-persistent-ai-teammates">Grok Bot 是什么？AI Agent 云端同事的实战指南</NoteLink>。
 
-## 账号登录与用量如何分开看
+## 账号登录、套餐与用量怎么分开看？
 
-老账号关联 SuperGrok 时，SuperGrok 的额度和 Grok Bot 的用量是两套计量，Grok Bot 用量记在 Cursor 账号上，在 Grok Bot 的 `Settings > Usage & Billing` 里看，不在 Grok 应用里看，见 [Cursor 常见问题](https://cursor.com/help/grok-bot/faqs)。在 The X Subscription 上，Grok Bot 用量和 Cursor、Grok 应用从同一个每周池里扣，见 [Cursor 套餐与计费文档](https://cursor.com/help/grok-bot/plans)。
+Grok Bot 没有单独的注册体系，桌面端和手机端统一使用 Cursor 账号登录（开通自助 Grok Business 座位的可在浏览器选 Sign in with Grok）。
 
-根据 [Cursor 常见问题](https://cursor.com/help/grok-bot/faqs)，Grok Bot 不能选模型，它为每个任务自己选，没有模型选择器。
+用量显示取决于是否已切换至 The X Subscription。新用户和已合并账户在 The X Subscription 下共用一个每周第一方额度池，Grok 聊天、Grok Bot 和 Cursor 都从同一个池里扣，余量在 `grok.com/dashboard` 的 `Usage` 查看。未切换的老账号若通过关联个人 SuperGrok 获得授权，Grok 应用里的额度与 Grok Bot 分开计量，Grok Bot 用量要在应用内 `Settings > Usage & Billing` 看，具体套餐对照见 <NoteLink slug="grok-bot-pricing-plans">Grok Bot 价格：哪几档套餐能用 Bot？</NoteLink>。
 
-## Grok Bot 和 Grok 的区别：常见问题
+根据 [Grok Bot 官方常见问题](https://cursor.com/help/grok-bot/faqs)，Grok Bot 不提供模型选择器，它会按单次任务自动调度第一方或子处理商列表内的第三方模型，计费仍按任务工作量记录为 Grok Bot 用量，团队的 Cursor 模型白名单或黑名单也不作用于 Grok Bot。
+
+## Grok 和 Grok Bot 的区别：常见问题
 
 ### Grok 应用里提示额度用完，Grok Bot 还能用吗？
 
-老账号关联 SuperGrok 的，Grok 应用里的付费墙或 Weekly SuperGrok Limit 跟 Grok Bot 无关，Grok Bot 的用量在 Grok Bot 的 Settings > Usage & Billing 里看；在 The X Subscription 上两者用同一个每周池，余量在 `grok.com/dashboard` 的 Usage 里看。
+取决于套餐类型。未切换至 The X Subscription、靠关联老 SuperGrok 使用的账号，Grok 应用里的付费墙或 Weekly SuperGrok Limit 与 Grok Bot 无关，Grok Bot 用量在 `Settings > Usage & Billing` 单独看。已使用 The X Subscription 的账号两边共用同一个每周池，池子耗尽后两边都会受限，可在 `grok.com/dashboard` 查看余量或充值。
 
 ### Grok Bot 能不能手动切换底层模型？
 
-Grok Bot 不能选模型。根据 Cursor 帮助中心的说明，Grok Bot 没有提供模型选择器，它会为每个具体任务自己选模型。
+不能。根据 [Grok Bot 官方常见问题](https://cursor.com/help/grok-bot/faqs)，Grok Bot 没有模型选择器，每次请求由系统自动挑选合适模型，界面也不显示底层模型名。
 
-### 只用过 Grok 聊天，换到 Grok Bot 要重新注册吗？
+### 只用过 Grok 聊天，换到 Grok Bot 要重新买订阅或重注册吗？
 
-只用过 Grok 聊天的，要知道 Grok Bot 没有单独的 Grok Bot 登录，用的是 Cursor 账号，见 [Cursor 登录说明](https://cursor.com/help/grok-bot/sign-in)。在 The X Subscription 上，Premium 及以上档位包含 Grok Bot，用订阅的同一个账号登录 Grok Bot，见 [Cursor 套餐与计费文档](https://cursor.com/help/grok-bot/plans)。
+如果已在 The X Subscription 的 Premium（$30/月）、Super（$100/月）或 Ultra（$200/月）档位，套餐已经包含 Grok Bot，无需另买订阅，用同一订阅账号登录即可。Plus（$8/月）与 Free（$0）用户需先升级至 Premium 或以上档位，见 [Grok Bot 订阅说明](https://docs.grok.com/x-subscription/grok-bot)。

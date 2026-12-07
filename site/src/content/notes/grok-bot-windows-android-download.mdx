@@ -1,0 +1,109 @@
+---
+title: Grok Bot Windows 电脑版和安卓安装包怎么下载？
+seoTitle: 'Grok Bot 电脑版（電腦版）与安卓安装包下载：官方渠道与防假包'
+description: Grok Bot 官方提供 Windows x64 与 Arm64 的 Setup .exe 安装包（用户目录安装），安卓端官方唯一发布渠道为 Google Play（Android 9+，包名 ai.x.grok.bot），官方不提供第三方站独立 APK。两端用同一账号登录后自动同步全部 Bot 与云端电脑。
+seoDescription: '汇总 Grok Bot Windows 电脑版（電腦版）官方下载入口、x64 与 Arm64 选择、安卓安装包（APK）真伪核验、Google Play 下载与电脑手机数据同步边界。'
+pubDate: 2026-12-07
+category: AI编程
+relatedService: consulting
+ctaVariant: consulting
+author: 白泽明理
+draft: false
+cover: ./media/grok-bot-windows-android-download-cover.webp
+coverAlt: 浅薄荷底上，左侧白色桌面显示器与右侧竖立的白色智能手机之间架起一座翡翠绿拱桥，拱顶稳放一只盖着深绿封蜡的白色信封包裹
+howto:
+  name: 从官方渠道安全下载并安装 Grok Bot Windows 电脑版与安卓客户端
+  steps:
+    - name: 核对 Windows 系统架构
+      text: 打开 Windows 设置中的系统关于页面，查看系统类型是 64 位 x64 还是基于 ARM 的 Arm64 处理器。
+    - name: 仅从官方域名下载 Windows 安装包
+      text: 访问 cursor.com/download/bot、x.ai/bot 或 grok.com/dashboard/grok-bot 下载对应架构的 Setup .exe 并按用户身份安装。
+    - name: 通过 Google Play 安装安卓客户端
+      text: 在 Android 9 及以上手机打开 Google Play，认准包名 ai.x.grok.bot 与官方发布者安装，避免下载第三方站的未知 APK。
+    - name: 使用同一账号登录同步云端 Bot
+      text: 在电脑端与手机端使用同一个 Cursor 账号登录，切勿在 Google Play 或 App Store 重复购买第二份订阅。
+---
+
+下载 Grok Bot Windows 电脑版（電腦版）和安卓客户端，只需盯住两条底线：Windows 桌面端只从 `cursor.com/download/bot`、`x.ai/bot` 或 `grok.com/dashboard/grok-bot` 获取 `x64` 或 `Arm64` 的 `Setup.exe`；安卓手机端官方唯一发布渠道是 Google Play（包名 `ai.x.grok.bot`，要求 Android 9 及以上），按 2026 年 12 月 7 日核查的 [SpaceXSI 官方部署文档](https://docs.grok.com/grok-bot/deployment) 与 [移动端文档](https://docs.grok.com/grok-bot/mobile)，官方并不在第三方下载站分发独立 `.apk` 安装包。
+
+import noteFig from './media/grok-bot-windows-android-download-fig.webp'
+import NoteTable from '../../components/notes/NoteTable.astro'
+
+<Figure src={noteFig} alt="从左到右四站：带翡翠绿封章的白色盾牌、白色台式机箱配翡翠绿双档开关、白色手机配翡翠绿条纹商店雨棚、白色笔记本和手机上方带翡翠绿同步环的云块，各配中文标注板" caption="图：「Grok Bot Windows 和安卓下载」｜「Grok Bot 安卓安装包」" width="wide" border />
+
+## 全平台官方下载渠道与系统要求对照
+
+搜索「Grok Bot 安装包」「Grok Bot 电脑版」「Grok Bot 安卓下载」时，结果里混杂大量第三方镜像站和仿冒下载页。因为 Grok Bot 涉及登录账号、关联业务工具和云电脑接管，一旦装了篡改安装包就会直接暴露凭据。先对照 2026 年 12 月 7 日核查的全平台官方清单：
+
+<NoteTable
+  caption="Grok Bot 官方渠道、系统门槛与架构对照（2026-12-07 核查）"
+  columns={['平台', '最低系统要求', '支持架构 / 格式', '唯一官方获取渠道', '风险提示']}
+  rows={[
+    ['Windows 电脑版', 'Windows 10 及以上', 'x64、Arm64（Setup .exe）', 'cursor.com/download/bot 或 x.ai/bot', '只认 downloads.cursor.com 签发文件'],
+    ['Android 安卓端', 'Android 9 及以上', 'Google Play 官方分发（ai.x.grok.bot）', 'Google Play 商店 / Managed Google Play', '官方无独立第三方 APK，防盗号假包'],
+    ['iOS / iPadOS', 'iOS 18 / iPadOS 18 及以上', 'App Store 官方应用（id6794501026）', 'Apple App Store', '已购网页套餐勿在商店重复付费'],
+    ['macOS 桌面端', 'macOS 12（Monterey）及以上', 'Apple Silicon（arm64）、Intel（x64）.dmg', 'cursor.com/download/bot 或 Homebrew Cask', 'Intel 机勿误装 arm64 包'],
+    ['Linux 桌面端', 'Debian/Ubuntu、Fedora/RHEL 等', 'x64、Arm64（.deb / .rpm / AppImage）', 'x.ai/bot 或官方 release feed', '.deb/.rpm 走包管理器更新'],
+  ]}
+/>
+
+## Windows 电脑版怎么选 x64 还是 Arm64 并完成安装？
+
+绝大多数台式机与传统笔记本属于 `x64`（Intel 或 AMD 处理器），搭载高通骁龙芯片的 Windows 笔记本属于 `Arm64`。不确定时，打开 Windows `设置 → 系统 → 关于`，看「系统类型」一栏即可确认。
+
+选好架构后，从 [cursor.com/download/bot](https://cursor.com/download/bot) 或 [grok.com/dashboard/grok-bot](https://grok.com/dashboard/grok-bot) 下载对应的 `Grok_Bot_{version}_Setup.exe`。按 [SpaceXSI 官方部署文档](https://docs.grok.com/grok-bot/deployment)，Windows 安装器有三个实操细节值得注意：
+
+1. **按当前用户目录安装**：安装包默认写入 `%LOCALAPPDATA%\Programs`，不需要修改全局系统目录。企业 IT 用 Intune 或 Configuration Manager 批量推送时，官方静默安装命令为 `Grok_Bot_{version}_Setup.exe /S`，并且必须以「用户上下文（user context）」执行，不能用 `SYSTEM` 账户推送。
+2. **自动更新与 14 天强更机制**：Windows 桌面端默认开启 `Automatic updates`，会在空闲时自动拉取并安装新版本。若超过 14 天未更新且有新版本发布，应用窗口会被 `Update required` 遮罩提示升级，升级期间云端电脑上的 Bot 不会中断。
+3. **核对下载域名防假包**：官方脚本发布接口为 `https://api2.cursor.sh/updates/api/download/stable/win32-x64-user/sand`（Arm64 把 `win32-x64-user` 换成 `win32-arm64-user`），返回的文件链接位于 `downloads.cursor.com` 域名下。凡是要求先装所谓「高速下载器」或跳转陌生网盘的页面一律关掉。
+
+## Grok Bot 安卓安装包（APK）怎么下载？需要 Google Play 吗？
+
+需要。按 2026 年 12 月 7 日核查的 [Grok Bot 移动端官方文档](https://docs.grok.com/grok-bot/mobile)，安卓客户端的官方地址是 [Google Play（包名 `ai.x.grok.bot`）](https://play.google.com/store/apps/details?id=ai.x.grok.bot)，支持 **Android 9 及以上**系统。企业受管安卓设备需由管理员在 Managed Google Play 里审批分发。
+
+很多中文搜索用户直接找「Grok Bot 安卓安装包 APK」，这里必须说明三点事实：
+
+1. **官方没有公开独立 APK 直链**：官方文档与下载页均未提供绕开 Google Play 的官方 `.apk` 下载入口。在第三方站点搜索下载来路不明的 APK，轻则遇到版本过期被强更锁屏，重则被植入木马窃取账号会话或密码管理器授权。
+2. **登录方式与老订阅关联**：打开安卓端后点 `Log In or Sign Up`，会在手机浏览器里完成 Cursor 账号验证并跳回 App。如果权限来自关联的 SuperGrok 或 X Premium+，在权限页点 `Link Grok Account`，完成后再点 `Finished Linking? Refresh My Status`。
+3. **不要在 Google Play 重复买订阅**：按 [Grok Bot 移动端官方文档](https://docs.grok.com/grok-bot/mobile)，安卓端应用内购没有免费试用，且只提供按月个人套餐（年付、Teams 和 Enterprise 只能在 `grok.com/dashboard/billing` 买）。如果你的账号在电脑端已经包含 Grok Bot，直接用同一个账号登录即可同步权限，不要在 Google Play 里再买第二份。另外，Google Play 订阅严格绑定下单时登录的那个 Grok Bot 账号，换号操作改套餐会直接报错。
+
+## 電腦版和手机端数据会同步吗？哪些事必须在电脑端做？
+
+会同步，而且共用同一套后台资源。按 [Grok Bot 入门文档](https://docs.grok.com/grok-bot/get-started) 与 [移动端文档](https://docs.grok.com/grok-bot/mobile)，Windows 電腦版与 Android / iOS 手机端连接的是同一批 Bot、同一套历史对话、同一组 Routine 定时任务、同一套已连接应用以及同一台云端电脑。关闭手机 App 或合上 Windows 笔记本，云端任务照常执行。关于多只 Bot 共用云电脑的文件边界，参考 <NoteLink slug="grok-bot-shared-computer-isolation">多个 Bot 共用云电脑，文件怎么隔离</NoteLink>。
+
+不过两端能力并非完全对等，日常使用要分清边界：
+
+- **手机端适合做**：随时给 Bot 发消息、用 `Start dictation` 语音口述或 `Start voice chat` 实时语音对话、上传照片或附件、在审批卡片上点通过或拒绝、在需要登录或过验证码时接管云电脑画面、暂停或恢复已建好的 Routine，以及在达到每周额度上限时在 `Settings > Usage` 下使用 `Usage limit reset` 立即重置周额度。
+- **手机端通知与本机应用授权细节**：按 [Grok Bot 移动端官方文档](https://docs.grok.com/grok-bot/mobile)，当你在 Windows 或 macOS 电脑端活跃使用时，你名下 Bot 的通知会优先推给桌面端；如果要单独静音某一只 Bot，点进对话顶部的 Bot 名称关掉 `Notifications` 会同时在手机和桌面端静音，想只关手机端通知则在手机系统设置里关闭 Grok Bot 的通知权限。如果需要让 Bot 操作手机上的应用，必须在 `Settings → Connect apps` 里打开 `Android`（或 `iPhone`）开关，并在执行期间保持 Grok Bot 处于前台打开状态。
+- **必须回到电脑端做**：按 [Grok Bot 故障排查文档](https://docs.grok.com/grok-bot/troubleshooting) 与移动端文档，**重建或恢复云电脑（`Update Bot's computer` / `Recover computer`）**、修改定时计划的详细指令与深度测试、配置本地命令执行（`Settings → Computer → Your computer` 下的 `Execution on this computer`，默认每次询问）、开启 `Route traffic through this computer` 让受限网站走本机网络，以及在 `Settings → General` 里启用硬件安全密钥登录，都需要回到 Windows 或 Mac 桌面端完成。注意，本机 Windows Hello、指纹或手机端保存的通行密钥（passkeys）无法直接在云端电脑里透传使用，遇到公司单点登录时需点接管后改用密码加验证码、手机推送确认或支持的硬件安全密钥完成。
+
+## 手机端订阅管理、取消与防踩坑清单
+
+如果此前没有电脑端套餐、直接在手机端应用商店内购了 Grok Bot，后续改档或退订规则与网页端完全不同（来源：[Grok Bot 移动端官方文档](https://docs.grok.com/grok-bot/mobile)，2026-12-07 查）：
+
+1. **计费渠道各自管各自**：通过 Google Play 购买的订阅由 Google Play 结算与处理退款，需在 Google Play 应用内打开 `Payments & subscriptions → Subscriptions` 取消或变更；通过 iOS 购买的订阅在 `Apple ID → Subscriptions` 管理。官方客服无法直接取消或退还应用商店代收的订阅。
+2. **账号归属不能跨号改套餐**：Google Play 订阅严格归属于下单当时登录的 Grok Bot 账号；如果你换了另一个账号登录手机端再尝试变更套餐，应用会直接报通用错误且不扣款，必须切回原下单账号操作，或等原周期到期后再用新账号重订。
+3. **企业账单与年付走网页后台**：手机端应用内购仅支持按月个人套餐；需要年付折扣、Teams 团队多座位管理、按需额外用量（on-demand usage）或 Enterprise 发票结算，一律要在网页端 `grok.com/dashboard/billing` 开通和配置。
+
+如果安装后在首次启动或登录环节卡住，可进一步对照全平台通用指南 <NoteLink slug="grok-bot-install-desktop-mobile">Grok Bot 安装：电脑和手机各怎么装</NoteLink> 逐项核查隐私模式与网络代理。
+
+## Grok Bot Windows 和安卓下载：常见问题
+
+### Grok Bot 有官方 Windows 电脑版吗？哪里下载最安全？
+
+有。官方提供 Windows `x64` 与 `Arm64` 两个版本的 `Setup.exe`，只从 [cursor.com/download/bot](https://cursor.com/download/bot)、[x.ai/bot](https://x.ai/bot) 或登录后的 `grok.com/dashboard/grok-bot` 下载，对应底层安装包域名为 `downloads.cursor.com`。
+
+### Grok Bot 電腦版和手机端资料会同步吗？需要买两份订阅吗？
+
+会完整同步，且不需要买两份订阅。桌面端与手机端登录同一个账号后，共享全部 Bot、对话、Routine 与云端电脑，也共用同一个每周用量池。账号在网页或电脑端已经包含 Grok Bot 的，切勿在 Google Play 或 App Store 重复下单。
+
+### Grok Bot 安卓安装包（APK）怎么下载？没有 Google Play 怎么办？
+
+按 2026 年 12 月 7 日官方文档，安卓版唯一官方渠道是 Google Play（包名 `ai.x.grok.bot`，要求 Android 9+），官方未发布第三方独立 APK。没有 Google Play 环境的设备不建议从陌生网站下载来历不明的 APK，应优先使用 Windows/macOS/Linux 桌面端，或通过 Slack、Microsoft Teams 与 X Chat 继续和自己的云端 Bot 协作。
+
+## 来源
+
+- [Grok Bot 组织部署与 Windows/Android 渠道说明（SpaceXSI 官方）](https://docs.grok.com/grok-bot/deployment)
+- [Grok Bot 移动端官方文档（SpaceXSI 官方）](https://docs.grok.com/grok-bot/mobile)
+- [Grok Bot 入门指南（SpaceXSI 官方）](https://docs.grok.com/grok-bot/get-started)
+- [Grok Bot 故障排查文档（SpaceXSI 官方）](https://docs.grok.com/grok-bot/troubleshooting)

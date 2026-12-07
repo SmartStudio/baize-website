@@ -1,16 +1,18 @@
 ---
-title: "Do Grok Bots Share Files? Isolating Bots on One Cloud Computer"
-seoTitle: "Do Grok Bots Share Files? Isolation on One Computer"
-description: All Grok Bots on one Cursor account share one cloud computer, files and logins included. Each Bot's screen is a work surface, not a security boundary.
+title: 'Do Grok Bots Share Files? Isolating Bots on One Cloud Computer'
+seoTitle: 'Grok Bot Sharing & File Isolation: Keep Credentials Safe on Shared VMs'
+description: 'All Grok Bots on one Cursor account share one cloud computer, /workspace files, and browser logins. Each Bot screen is a work surface, not a security boundary. Isolate credentials with separate users and share team workflows via Team Bots.'
+seoDescription: 'Do Grok Bots share files and logins? How can a team safely share Grok Bot workflows without leaking credentials? Compare user-level microVMs, /workspace sharing, and Team Bots controls.'
 lang: en
 pubDate: 2026-10-23
+updatedDate: 2026-12-07
 category: 安全可信
 relatedService: consulting
 ctaVariant: consulting
 author: Baize AI
 draft: false
 cover: ../media/grok-bot-shared-computer-isolation-cover.webp
-coverAlt: One shared cloud computer where several Bots each have their own screen, while files and website logins stay on the same machine
+coverAlt: 'One shared cloud computer where several Bots each have their own screen, while files and website logins stay on the same machine'
 howto:
   name: Manage files and logins on a shared cloud computer
   steps:
@@ -22,7 +24,7 @@ howto:
       text: Sign out of sites you no longer need when a task ends. Do not paste credentials into ordinary chat.
     - name: Use a separate user for real isolation
       text: When a job needs its own computer and credential set, give it a separate Cursor user. Multiple Bots on one account cannot split the file system.
-sourceHash: 'bc249e944e9a'
+sourceHash: 'f2f6f3379ba3'
 ---
 
 import noteFig from '../media/grok-bot-shared-computer-isolation-fig-en.webp'
@@ -57,6 +59,14 @@ Deleting a Bot removes its configuration, conversations, and Routines. Files on 
 Connectors (plugins) are account-level. Once installed, every Bot under your name can use them. OAuth tokens stay in Cursor's connector backend and are not written to the cloud computer's disk. Website sessions you logged into yourself in the browser do stay on the shared computer, and every Bot can reach them.
 
 For the security checks to run before connecting a third-party MCP server, see <NoteLink slug="mcp-server-security-review">MCP Security Risks: Which 4 Items Should You Review Before Connecting?</NoteLink>.
+
+## How to share Grok Bot workflows on a team without leaking credentials
+
+| Sharing pattern | File and login boundary | Good fit | Main risk |
+| --- | --- | --- | --- |
+| Multiple Bots on one account | Shared cloud computer, `/workspace`, and browser sessions | Splitting personal roles | Does not isolate sensitive files or project secrets |
+| Sharing one Cursor account across people | Everyone shares one VM and browser session | Not recommended | No per-person audit trail and high rotation cost when someone leaves |
+| Official Team Bots | Shares Bot setup and Slack collaboration while keeping separate per-user microVMs | Team-wide repeatable workflows | Admin must check whether `Allow Shared Logins` should stay on or off |
 
 ## How to manage it
 

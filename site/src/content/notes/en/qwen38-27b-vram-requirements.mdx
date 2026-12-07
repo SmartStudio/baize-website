@@ -1,15 +1,18 @@
 ---
-title: "Qwen3.8 VRAM Requirements: Which Quantization Level for 27B?"
-description: "Check Qwen3.8-27B VRAM and memory needs against Unsloth's official hardware table: 4-bit needs 16-19 GB, 1-bit to 3-bit need 7-14 GB, and higher-precision levels need 23-56 GB. Pick the quantization level that matches your total memory."
+title: 'Qwen3.8 VRAM Requirements: Which Quantization Level for 27B?'
+seoTitle: 'Qwen3.8 27B VRAM & Mac Unified Memory Requirements (1-bit to BF16)'
+description: 'Check Qwen3.8-27B VRAM and Mac unified memory needs against Unsloth official hardware thresholds: 4-bit needs 16-19 GB, 1-bit to 3-bit need 7-14 GB, and 6-bit/8-bit/BF16 need 23-56 GB.'
+seoDescription: 'How much VRAM or Mac unified memory does Qwen 3.8 27B need? Official Unsloth GGUF thresholds from 1-bit (7-8 GB) to BF16 (56 GB), plus 24GB/32GB Mac picking and MTP headroom.'
 lang: en
 pubDate: 2026-11-01
+updatedDate: 2026-12-07
 category: AI编程
 relatedService: gateway
 ctaVariant: api
 author: Baize AI
 draft: false
 cover: ../media/qwen38-27b-vram-requirements-cover.webp
-coverAlt: Seven stacks of memory modules rising from left to right on a dark green platform, with the fourth stack glowing green
+coverAlt: 'Seven stacks of memory modules rising from left to right on a dark green platform, with the fourth stack glowing green'
 howto:
   name: Pick a Qwen3.8-27B quantization level by total memory
   steps:
@@ -19,7 +22,7 @@ howto:
       text: Choose 4-bit for 16-19 GB. With less memory, choose 1-bit to 3-bit. With plenty of memory, choose 6-bit or 8-bit for near-original precision, or BF16 for original precision.
     - name: Leave headroom for MTP and context
       text: Reserve an extra 1-2 GB of VRAM when multi-token prediction (MTP) is on, and leave more space for long context.
-sourceHash: '6342add8d978'
+sourceHash: '1783c26387bb'
 ---
 
 Qwen3.8 VRAM needs set which quantization levels of the 27B model you can use on a local machine. The level choices here come from the hardware threshold table in [Unsloth's Qwen3.8 guide](https://unsloth.ai/docs/models/qwen3.8), and the weight files are published in the [unsloth/Qwen3.8-27B-GGUF](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) repository. This note checks the VRAM and total system memory threshold for each quantization level. For local installation and build steps on a Mac, see <NoteLink slug="qwen38-mac-unsloth">Run Qwen3.8-27B Locally on Mac with Unsloth</NoteLink>.
@@ -56,9 +59,9 @@ If you plan to buy high-VRAM hardware to deploy 27B locally for domain-specific 
 
 ## Qwen3.8 VRAM: FAQ
 
-### For Qwen3.8-27B, does the VRAM threshold mean GPU VRAM only, or does it include system memory?
+### How much VRAM or Mac unified memory does Qwen3.8-27B require?
 
-Unsloth's official hardware table measures total memory (RAM plus VRAM, or unified memory on Apple Silicon). With a discrete GPU, if the model weights load fully into the GPU, the 16-19 GB threshold refers to the GPU's VRAM. With mixed CPU and GPU layer offload, it refers to system RAM plus VRAM. On a unified memory architecture, the whole system shares one memory space, and the system and resident processes still take a base share.
+Unsloth's official hardware table measures total memory (RAM plus VRAM, or unified memory on Apple Silicon). With a discrete GPU, if the model weights load fully into the GPU, the 16-19 GB threshold for 4-bit refers to GPU VRAM; with mixed CPU and GPU layer offload, it refers to system RAM plus VRAM. On Apple Silicon unified memory, the OS and open apps share the same pool, so running 4-bit comfortably needs at least a 24 GB Mac, and 32 GB or more leaves room for coding tools and longer context. For machine tier comparisons, see <NoteLink slug="mac-mini-local-llm-memory">How Much Mac mini Memory Do You Need to Run Local LLMs?</NoteLink>.
 
 ### At the 16-19 GB level, will long context or MTP exceed the VRAM limit?
 

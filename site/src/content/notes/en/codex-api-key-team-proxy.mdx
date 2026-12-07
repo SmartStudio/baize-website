@@ -1,0 +1,121 @@
+---
+title: 'Codex API Keys, Team Plans, and Custom Proxy Setup: How to Configure Safely'
+seoTitle: 'Codex API Key, Team Billing & Custom Proxy Setup: Security Guide (2026)'
+description: 'ChatGPT subscriptions (Plus, Pro, Business) and OpenAI Platform API keys run on two separate billing systems. Learn safe Codex CLI API key login, ~/.codex/config.toml base_url and wire_api = "responses" setup, codex-responses-api-proxy, and five security guardrails for internal team relays.'
+seoDescription: 'How do Codex API keys, Team/Business plans, and custom proxy endpoints work? Configure ~/.codex/config.toml with wire_api = responses, hard spend caps, and safe team relay isolation.'
+lang: en
+pubDate: 2026-12-07
+category: AI编程
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/codex-api-key-team-proxy-cover.webp
+coverAlt: 'High isometric view on pale mint backdrop of a central matte white cylindrical relay hub with a jade green rotary cap, three blank white key tags wired in from the left by thin deep green paths, and one white conduit with a deep green lock ring exiting right'
+howto:
+  name: Safely configure Codex API keys and a custom team proxy endpoint
+  steps:
+    - name: Separate ChatGPT subscription billing from API key billing
+      text: Use ChatGPT Plus/Pro/Business sign-in for interactive seats sharing a token pool, and OpenAI Platform API keys for CI pipelines, headless scripts, and internal gateways.
+    - name: Pass API keys through stdin rather than repository files
+      text: Authenticate with printenv OPENAI_API_KEY | codex login --with-api-key and scope CI secrets strictly to the step invoking Codex.
+    - name: Configure base_url and wire_api = "responses" in config.toml
+      text: Define model_providers in ~/.codex/config.toml with wire_api = "responses", or run codex-responses-api-proxy locally to keep master keys out of subprocess environments.
+    - name: Enforce hard spend caps, per-user relay tokens, and metadata-only logs
+      text: Set per-key and per-project monthly hard spend limits, issue revocable internal tokens at the team proxy, and scrub raw source code and secrets from gateway logs.
+sourceHash: '68fb45f4f26f'
+---
+
+When engineering teams adopt Codex CLI or automated coding pipelines, two operational mistakes recur: assuming ChatGPT Team/Business subscriptions cover API key calls, and handing one shared organization API key to every developer or internal relay. Per OpenAI's official billing help docs and Codex CLI reference checked on 2026-12-07, subscription sign-in and OpenAI Platform API keys are separate billing and rate-limit systems. Routing Codex through a custom gateway requires configuring `base_url` and `wire_api = "responses"` in `~/.codex/config.toml`, backed by hard spend limits, revocable per-user tokens, and scrubbed logs.
+
+import noteFig from '../media/codex-api-key-team-proxy-fig-en.webp'
+import NoteTable from '../../../components/notes/NoteTable.astro'
+
+<Figure src={noteFig} alt="Four matte white stations joined by deep green arrows: two receipt cards split by a jade divider, a config folder with a jade toggle, a relay cylinder with a jade rotary cap, and a gauge capped by a jade stop bar, labeled in English" caption="Figure: Codex API Key & Proxy Setup | Spend & Security Controls" width="wide" border />
+
+## Step 1: Separate ChatGPT subscriptions (Plus / Business) from API key billing
+
+OpenAI runs interactive subscription usage and direct Platform API keys under two independent billing platforms that do not automatically cross-deduct:
+
+<NoteTable
+  caption="Codex ChatGPT subscription login vs OpenAI Platform API key billing"
+  columns={['Dimension', 'ChatGPT Subscription (Plus / Pro / Business)', 'OpenAI Platform API Key (Pay-as-you-go)']}
+  rows={[
+    ['Billing model', 'Seat subscription; ChatGPT and Codex draw from one shared token allowance', 'Prepaid API platform balance billed per input and output token'],
+    ['Best fit', 'Interactive local, desktop, and web Codex usage by individual engineers', 'CI/CD pipelines, headless automation, internal gateways, and per-project cost allocation'],
+    ['Limits & tracking', 'Combined remaining allowance and resets shown in Settings → Usage', 'Usage tiers (Build, Launch, Grow) advance by prepaid spend and govern rate limits'],
+    ['Spend controls', 'Wait for reset, upgrade tier, or add extra credits', 'Organization, project, and per-API-key monthly hard spend limits'],
+  ]}
+/>
+
+While eligible ChatGPT Pro and Business workspaces may include promotional API credit perks, organization controls, rate limits, and invoices stay separate between ChatGPT and the OpenAI Platform. Calling Codex with an API key never consumes your ChatGPT Plus or Business seat allowance. For broader rollout governance around tasks, approvals, and verification, see <NoteLink slug="codex-into-real-workflow">What Does It Take to Make Codex Part of Your Team's Dev Workflow?</NoteLink>.
+
+## Step 2: Provision and authenticate Codex API keys safely
+
+Create API keys scoped per **Project** in the OpenAI Platform rather than sharing one root organization key across teams. Pass the secret via standard input so `sk-...` never lands in shell history files or tracked repository configs:
+
+```bash
+# Pass OPENAI_API_KEY via stdin without committing credentials
+printenv OPENAI_API_KEY | codex login --with-api-key
+```
+
+In CI/CD pipelines, store the key in encrypted platform Secrets and inject it only into the specific job step running Codex, rather than exposing it to every third-party build plugin in the workflow.
+
+Set **Hard Spend Limits** at both the project and individual API-key levels. If a retry loop runs away, OpenAI cuts off traffic cleanly with `api_key_spend_limit_exceeded` or `organization_spend_limit_exceeded` (and `insufficient_quota` or `credit_balance_exhausted` when prepaid funds run out), capping blast radius automatically.
+
+## Step 3: Configure `config.toml` custom endpoints and `codex-responses-api-proxy`
+
+Codex CLI reads `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`). To point Codex at an internal LLM gateway or approved relay, define a `model_providers` entry with `base_url` and `wire_api = "responses"`:
+
+```toml
+[model_providers.team-gateway]
+name = "team-gateway"
+base_url = "https://your-gateway.example.com/v1"
+wire_api = "responses"
+
+[profiles.team]
+model_provider = "team-gateway"
+```
+
+Run `codex -p team` to activate that profile. The most common proxy failure is mismatched wire protocols: Codex expects OpenAI's **Responses API** (`/v1/responses`) with full streaming and tool-call payload forwarding. A legacy relay that only translates `/v1/chat/completions` breaks multi-turn tool calls and long runs.
+
+To keep an upstream `OPENAI_API_KEY` invisible to untrusted code running inside a workspace, OpenAI's Codex repository ships a reference local proxy (`codex-responses-api-proxy`):
+
+```bash
+# Hand the key to the proxy over stdin and strip OPENAI_API_KEY from child env
+printenv OPENAI_API_KEY | env -u OPENAI_API_KEY codex-responses-api-proxy --port 60001
+```
+
+Point `base_url = "http://127.0.0.1:60001/v1"` with `wire_api = "responses"` in `~/.codex/config.toml` and invoke `codex -p proxy`. The proxy injects authorization headers locally while workspace subprocesses see no `OPENAI_API_KEY`.
+
+## Step 4: Five security and rate-limit rules for an internal team proxy
+
+Building an internal proxy or relay centralizes network egress, billing, and observability, but also turns that server into a single choke point carrying source code and master keys. Lock down five controls before giving engineers access:
+
+1. **Never distribute raw upstream keys.** Keep master `OPENAI_API_KEY` secrets only on the gateway host and issue revocable per-engineer or per-pipeline virtual tokens so offboarding or leaks revoke in seconds without rotating keys for the entire company.
+2. **Disable response buffering and preserve SSE streams.** Configure Nginx, Cloudflare, or your reverse proxy to pass Server-Sent Events unbuffered with generous read timeouts for extended reasoning turns on `/v1/responses`.
+3. **Set per-user rate limits and daily budget circuit breakers.** Multi-step Codex runs and parallel subagents generate bursty traffic; enforce per-developer RPM and daily token ceilings so one stuck loop never starves shared upstream quotas or blocks automated PR reviews (see <NoteLink slug="codex-code-review-pr">Codex Code Review on PRs: What Do People Still Check?</NoteLink>).
+4. **Log metadata, not raw source code or secrets.** Record caller identity, repo/project tag, token counts, latency, and HTTP status for cost attribution and audits, while stripping raw code payloads, `.env` snippets, and authorization headers from persistent log storage.
+5. **Avoid untrusted third-party gray-market relays.** Cheap public relays found on forums can capture proprietary source code, trigger pooled-account bans, or alter outputs silently. Stick to direct official OpenAI access or a private, auditable gateway hosted in your own cloud account under OpenAI's terms and company data policy.
+
+Before announcing the gateway internally, run four acceptance probes on a test machine: verify multi-turn tool calls stream cleanly with `codex -p team`, confirm a low-cap test key halts cleanly on spend limit, revoke a test user token and verify immediate rejection, and inspect gateway logs to confirm zero raw source code or upstream keys were written to disk.
+
+## Codex API keys and proxy setup: FAQ
+
+### Do ChatGPT Team/Business plans share quota with OpenAI API keys for Codex?
+
+No. ChatGPT Plus, Pro, and Business seats share one subscription token pool tracked under `Settings → Usage`, whereas `OPENAI_API_KEY` calls bill pay-as-you-go against your OpenAI Platform prepaid balance with separate limits and organization controls.
+
+### Why does `wire_api = "responses"` matter when configuring a Codex proxy?
+
+Codex CLI communicates over OpenAI's Responses API for multi-step reasoning and tool calls. Setting `wire_api = "responses"` in `~/.codex/config.toml` and ensuring your gateway transparently streams `/v1/responses` prevents mid-task tool-call disconnects.
+
+### What are the top two risks when teams build their own Codex proxy or relay?
+
+First, runaway loops can exhaust shared rate limits or monthly budgets; prevent this with per-key hard spend limits and per-user gateway throttling. Second, exposing source code or master API keys creates direct security risk; keep upstream keys server-side behind revocable per-user tokens, avoid logging raw code bodies, and never route proprietary code through untrusted external relays.
+
+## Sources
+
+- [OpenAI Codex Authentication Docs (ChatGPT sign-in, `codex login --with-api-key`, and API billing)](https://developers.openai.com/codex/auth)
+- [OpenAI Codex Configuration Reference (`config.toml`, `model_providers`, and `wire_api = "responses"`)](https://developers.openai.com/codex/config-reference)
+- [OpenAI Codex `codex-responses-api-proxy` source directory (server-side proxy reference implementation)](https://github.com/openai/codex/tree/main/codex-rs/responses-api-proxy)

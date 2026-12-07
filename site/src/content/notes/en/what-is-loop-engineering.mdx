@@ -1,38 +1,78 @@
 ---
-title: What Is Loop Engineering? Make AI Check Its Work Before It Delivers
-seoTitle: "What Is Loop Engineering? AI That Checks Its Own Work"
-description: "Loop Engineering makes AI check its work before it delivers: plan, execute, observe, correct, repeat. Covers the three loops and the templates they leave."
+title: 'What Is Loop Engineering? Make AI Check Its Work Before It Delivers'
+seoTitle: 'What Is Loop Engineering in AI Agents? Architecture & Three Loops'
+description: 'Loop Engineering makes AI verify its output before delivering: plan, execute, observe an external signal, correct, and stop. Covers the three core loops and when a simple agent loop beats a rigid DAG graph.'
+seoDescription: 'What is Loop Engineering in AI agent development? Learn the plan-execute-observe-correct cycle, compare the three production loops, and decide when to stay with a loop instead of a state graph.'
 lang: en
 pubDate: 2026-10-23
+updatedDate: 2026-12-07
 category: Loop与方法论
 relatedService: loop-engineering
 author: Baize AI
 cover: ../media/what-is-loop-engineering-cover.webp
-coverAlt: "Four arrows joined into a loop, one of them orange"
+coverAlt: 'Four arrows joined into a loop, one of them orange'
 draft: false
-sourceHash: '8001729606ee'
+sourceHash: '0a4184633742'
 ---
 
-One-shot AI generation gives uneven results. The same task can come back accurate one time and far off the next. The usual cause is the process: nothing in it gives the model a chance to check its own output. Loop Engineering addresses that. It designs loops in which the AI verifies its result before handing it over.
-
-An experienced engineer does not commit code straight after writing it. They run the tests, look for missed edge cases, and only then open a review. Loop Engineering builds that habit into how the AI works: plan, execute, observe the result, correct what is wrong, and repeat for a few rounds before delivering.
+Loop Engineering is the practice of building self-checking feedback cycles around an AI agent so it verifies its own output before handing work over. One-shot generation swings between accurate and broken because nothing in the workflow feeds real test or validation output back to the model. Loop Engineering turns plan, execute, observe, and correct into a bounded cycle with explicit stop conditions.
 
 import loopFig from '../media/what-is-loop-engineering-fig-en.webp'
+import NoteTable from '../../../components/notes/NoteTable.astro'
 
 <Figure src={loopFig} alt="A closed loop of four steps: Plan, Execute, Observe, and Correct, connected by clockwise arrows" caption="Figure: Plan | Execute | Observe | Correct. Each round is more accurate than the last; the result ships only when it meets the bar." width="wide" border />
 
-In practice there are usually three loops:
+## Why one-shot prompts drift and loops stabilize output
 
-- **A development loop built around evaluation metrics.** Every change is checked against a defined standard of right and wrong.
-- **The agent's own plan, execute, observe, correct loop.** It handles complex multi-step tasks.
-- **A feedback loop in production.** Problems found in real use go back into the system, so the next round performs better.
+An experienced engineer does not merge code immediately after typing it. They run tests, inspect failures, check edge cases, and open a review only when checks pass. Treating an LLM as a single-shot generator strips away that feedback signal and forces the model to guess whether its output works.
 
-Once these loops run reliably, they leave behind reusable templates and evaluation sets. New tasks do not start from a blank design. For this reason Baize AI treats Skills and accumulated knowledge as direct outputs of Loop Engineering, with no separate workstream to produce them.
+Every usable loop explicitly defines four parts:
 
-For which loop runs first and which waits on another when there are several, see <NoteLink slug="graph-engineering-is-not-loop-engineering">Graph Engineering vs Loop Engineering: Graphs Sit on Top of Loops</NoteLink>.
+1. **Plan.** Scope the smallest unit to change in the current turn and define the target state.
+2. **Execute.** Call real tools to edit files, run commands, or query external systems.
+3. **Observe.** Read an objective external signal independent of the model's self-assessment, such as unit test exit codes, type checkers, linters, schema validators, or human spot checks.
+4. **Correct and stop.** Narrow the fix using the real error output, enforce a hard retry cap, and stop cleanly once the bar passes or escalation is required.
 
-If your team already uses AI to generate code or content and quality swings from one run to the next, that is the point to design loops into the workflow.
+## The three core loops in practice
 
-Related: <NoteLink slug="design-first-ai-dev-workflow">How Should a Small Team Design Its First AI Coding Workflow?</NoteLink>, <NoteLink slug="idea-to-product-delivery">From Idea to Product: How to Design an End-to-End AI Delivery Path</NoteLink>.
+In engineering and enterprise deployments, Loop Engineering separates into three complementary loops that convert recurring fixes into durable Skills and evaluation suites.
 
-For consulting, book a diagnostic session. Unified API endpoint: https://api.fxai.ai
+<NoteTable
+  caption="Comparison of the three Loop Engineering cycles"
+  columns={['Loop type', 'Stage', 'Primary verification signal', 'Reusable artifact left behind']}
+  rows={[
+    ['Development eval loop', 'Before rollout when editing prompts, rules, or tools', 'Fixed eval pass rate and regression edge cases', 'Versioned benchmark suite and change log'],
+    ['Agent execution loop', 'During a single multi-step task run', 'Compiler output, unit tests, schema checks, exit codes', 'Verified delivery or explicit failure trace'],
+    ['Production feedback loop', 'Ongoing operation after launch', 'Human rejections, exception tickets, runtime logs', 'New lint rules, check scripts, and Skills'],
+  ]}
+/>
+
+Once these three loops run reliably, every caught mistake turns into a permanent gate rather than another manual reminder. For turning those checks into a team repository workflow, see <NoteLink slug="design-first-ai-dev-workflow">How Should a Small Team Design Its First AI Coding Workflow?</NoteLink> and <NoteLink slug="idea-to-product-delivery">From Idea to Product: How to Design an End-to-End AI Delivery Path</NoteLink>.
+
+## When to stay with a simple agent loop instead of a state graph
+
+Many teams jump straight to multi-node DAG orchestration frameworks before a single agent loop can verify its own output. Keep the order simple: build one verifiable tool-use loop first. Add a graph layer only when a second independent loop must wait on the first, or when human approval gates and strict cross-node state contracts become mandatory.
+
+For how loops and graphs stack together without replacing each other, see <NoteLink slug="graph-engineering-is-not-loop-engineering">Graph Engineering vs Loop Engineering: Graphs Sit on Top of Loops</NoteLink>.
+
+## Minimal three-step starting sequence for a team
+
+If your team already uses AI for code, data prep, or document review and sees uneven quality, start with one bounded loop before adding orchestration layers:
+
+1. **Pick a task with an objective verifier.** Choose work where a test suite, schema validator, or reconciliation script decides pass or fail automatically.
+2. **Define stop conditions and retry caps.** Spell out which green checks end the run and after how many failed rounds the agent must stop and hand logs to an engineer.
+3. **Promote repeated production corrections into checks.** Any mistake caught twice by reviewers belongs in a script or eval case so future execution loops block it automatically.
+
+## Loop Engineering: FAQ
+
+### What is Loop Engineering in AI agent development?
+
+Loop Engineering designs bounded plan, execute, observe, and correct cycles around an AI agent. By pairing tool actions with external verification signals and explicit stop conditions, the agent catches and fixes errors before delivery instead of relying on one-shot generation.
+
+### When should you build an AI agent with a simple tool-use loop instead of a state graph (DAG)?
+
+Use a simple agent loop when one task can converge through tool calls and local verification checks without waiting on separate roles or multi-stage approvals. Introduce a deterministic state graph only after individual loops are verifiable and multiple nodes must coordinate order, waits, and shared state.
+
+### How is Loop Engineering different from prompting a model to double-check itself?
+
+Asking a model to "check your work carefully" still relies on the model's own judgment, which often reinforces hallucinations. Loop Engineering requires the observation step to come from an external check such as a compiler, test runner, linter, or structured validation script.

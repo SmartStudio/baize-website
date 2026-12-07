@@ -1,0 +1,96 @@
+---
+title: 'Grok Bot vs Grok Build: What Is the Difference and Which Should You Use?'
+seoTitle: 'Grok Build vs Grok Bot (2026): Differences, Pricing & Shared Limits'
+description: 'Grok Build is SpaceXSI''s AI coding environment (formerly Cursor desktop, Terminal UI, and Cloud Agents), while Grok Bot gives you persistent cloud-computer teammates for recurring cross-app work. Free and Plus include Grok Build only; Premium ($30/mo) and above include both on one shared weekly pool.'
+seoDescription: 'Compare Grok Build vs Grok Bot in 2026: roles, interfaces, $0-$200 X Subscription pricing, whether credits and weekly pools are shared, and model-control boundaries.'
+lang: en
+pubDate: 2026-12-07
+category: AI编程
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/grok-bot-vs-grok-build-cover.webp
+coverAlt: 'On a pale mint studio surface, a matte white open binder with a white folding ruler on the left and a matte white cloud-computer cube topped with a jade green circular dial on the right, linked by two deep green cables to a shared white canister below'
+sourceHash: '5fba9f3708bc'
+---
+
+Grok Build and Grok Bot are two separate product lines inside SpaceXSI (xAI). Grok Build is a software engineering environment covering the desktop app (formerly Cursor), Terminal UI, Cloud Agents, and code review to edit local repositories, inspect diffs, and run tests. Grok Bot is an autonomous teammate platform that assigns your account an always-on Linux cloud computer for recurring browser, email, Slack, Microsoft Teams, and X workflows. On The X Subscription, Free ($0) and Plus ($8/mo) include Grok Build only; Grok Bot starts at Premium ($30/mo), and Premium tiers and above share one weekly first-party usage pool across both products.
+
+import noteFig from '../media/grok-bot-vs-grok-build-fig-en.webp'
+import NoteTable from '../../../components/notes/NoteTable.astro'
+
+<Figure src={noteFig} alt="Four matte white stations joined by deep green arrows: a folder stack with a jade wrench, a cloud cube with a jade timer dial, a meter tank with a jade gauge bar, and a two-way toggle switch with a jade lever, labeled in English" caption="Figure: Grok Build vs Grok Bot | Pricing and Credits" width="wide" border />
+
+## Five key differences between Grok Bot and Grok Build
+
+Based on SpaceXSI official documentation checked on 2026-12-07 (The X Subscription pricing, Grok Build quickstart, and Grok Bot FAQ), the two products divide cleanly across interface, runtime, billing tier, and model governance.
+
+<NoteTable
+  caption="Grok Build vs Grok Bot core comparison (checked 2026-12-07)"
+  columns={['Dimension', 'Grok Build (Coding)', 'Grok Bot (Persistent Teammates)']}
+  rows={[
+    ['Product role', 'AI coding platform: desktop Agents Window (formerly Cursor), Terminal UI, Cloud Agents, SDK', 'Always-on AI teammates for recurring operations and knowledge work'],
+    ['Runtime environment', 'Edits local folders or Git repos with diff review, test execution, and Plan Mode', 'One hosted Linux cloud computer per user with browser, files, and terminal that runs 24/7'],
+    ['Primary tasks', 'Repo onboarding, feature implementation, refactoring, automated PR review, and tests', 'Scheduled monitoring, competitor digests, inbox triage, form fills, and Slack/Teams workflows'],
+    ['Plan & billing', 'Free ($0) and Plus ($8/mo) include limited tiers; full features start at Premium ($30/mo)', 'Excluded from Free and Plus; included from Premium ($30/mo), Super ($100/mo), Ultra ($200/mo)'],
+    ['Model control', 'Model picker plus Auto (Cost, Balance, Intelligence); supports third-party models and team allowlists', 'No model picker; auto-routes each turn and ignores Cursor team model allowlists'],
+  ]}
+/>
+
+If you are comparing Grok Bot against the standard chat app instead, read <NoteLink slug="grok-bot-vs-grok-app">Grok Bot vs Grok: Which One Gets Your Repeat Work?</NoteLink>. In short: Grok Chat handles one-off Q&A and images, Grok Build handles software engineering inside codebases, and Grok Bot handles recurring work across live apps.
+
+## What Grok Build does vs what Grok Bot does
+
+Per [the Grok Build quickstart](https://docs.grok.com/build/agents-window/get-started/quickstart) (checked 2026-12-07), Grok Build runs natively on macOS 12+ (Apple Silicon and Intel), Windows 10+, Linux (`.deb` / `.rpm` repos and AppImage), and iOS. Engineers open a project folder, invoke Agent with `Cmd I` or `Ctrl I` to map entry points, edit files, inspect diffs, and run unit tests or type checks. For multi-file tasks, `Shift+Tab` switches into Plan Mode so Grok Build researches the repository, asks clarifying questions, and waits for sign-off before editing code. It also exposes Cloud Agents, Bugbot code review, project Rules, and SDK tooling.
+
+Grok Bot targets operational work outside an IDE. Per [the Grok Bot getting started guide](https://docs.grok.com/grok-bot/get-started) and [FAQ](https://docs.grok.com/grok-bot/faq), every user gets a persistent cloud computer shared by all Bots on that account. You assign named Bots roles across desktop, mobile, Slack, Microsoft Teams, or X Chat: morning inbox briefs, weekly competitor pricing checks, or brand mention digests (such as Overheard). After walking through a multi-step job once, you turn it into a Skill and attach a scheduled Routine. Sensitive actions such as SSO logins, CAPTCHAs, sending outreach, spending money, or deleting records pause with an approval card.
+
+## Is Grok Build billed separately from Grok Bot, and do they share credits?
+
+Both products sit under The X Subscription, so new self-serve customers pay one subscription instead of two separate plans. Per [The X Subscription pricing docs](https://docs.grok.com/x-subscription/pricing) and [Grok Build pricing docs](https://docs.grok.com/build/agents-window/help/account-and-billing/pricing) (checked 2026-12-07), list prices (excluding tax) split as follows:
+
+1. **Free ($0):** Limited Grok Build core features (Agent, Chat, and Tab completions on first-party Grok and Composer models) plus standard X. No Grok Bot.
+2. **Plus ($8/mo or $80/yr):** Base weekly first-party pool covering Grok Chat, Voice, Imagine, and fixed-setting Grok Build (Fast off, medium effort; no Auto router, Cloud Agents, Automations, Bugbot, Origin, or third-party models). Individual only; no Grok Bot.
+3. **Premium ($30/mo, $300/yr, 4x base), Super ($100/mo, $1,000/yr, 15x base), Ultra ($200/mo, $2,000/yr, 50x base):** Full Grok Build and Grok Bot included. Teams plans match $30, $100, and $200 per seat/month and let one workspace mix seat tiers.
+
+Two credit rules govern daily spend. First, on Premium and above, Grok Build first-party usage, Grok Bot, and Grok Chat all draw from one shared weekly pool per seat, so heavy coding sessions reduce the same week's remaining Bot allowance. Second, third-party models called inside Grok Build (such as Opus 5) never draw from the weekly pool and bill against prepaid Additional Usage credits from the first call, whereas Grok Bot removes the model picker and meters all runs as unified Grok Bot usage. For spending caps and top-ups, see <NoteLink slug="grok-bot-pricing-plans">Grok Bot Pricing: Which Plans Include the Bot?</NoteLink>.
+
+Existing subscribers on legacy Cursor paid plans (Pro $20/mo, Pro+ $60/mo, Ultra $200/mo, or self-serve Cursor Teams) keep both Grok Build and Grok Bot without switching; unifying to The X Subscription is optional and permanent once completed.
+
+## Do Grok Bot and Grok Build share workspaces, files, or permissions?
+
+They share authentication and billing on The X Subscription, but their execution environments and security controls remain separate.
+
+- **Separate filesystems:** Grok Build edits local project directories or Git repositories. Grok Bot operates inside your hosted cloud Linux machine, where all Bots on your account share `/workspace` and browser sessions.
+- **Separate model governance:** Per [the Grok Bot FAQ](https://docs.grok.com/grok-bot/faq), a team's Cursor model allowlist or blocklist governs Grok Build only and does not apply to Grok Bot. Grok Bot also requires cloud data storage and refuses to start while an account stays on Privacy Mode (Legacy).
+- **Different approval surfaces:** Both inherit your organization's Cursor SSO, yet Grok Build approvals center on repository edits and shell commands, while Grok Bot approvals center on Vault/password-manager sign-ins and Ask-first guardrails for sending, publishing, purchasing, or deleting.
+
+## How developers and teams should choose
+
+- **Code-only workflows on a tight budget:** Stay on Grok Build Free or Plus ($8/mo) if you only write and review code and have no need for always-on cloud routines.
+- **Developers who also want scheduled automation:** Choose Premium ($30/mo) or Super ($100/mo) so one subscription covers both Grok Build and Grok Bot, and track combined consumption plus monthly spending caps at `grok.com/dashboard`.
+- **Non-engineering staff (sales, ops, finance, legal):** Provision Teams seats at Premium ($30/seat) and deploy only the Grok Bot client with centralized approval and login policies rather than rolling out an IDE.
+
+## Grok Bot vs Grok Build: FAQ
+
+### If I already use Grok Bot, do I need a separate subscription for Grok Build?
+
+No. Every plan that includes Grok Bot on The X Subscription (Premium at $30/mo, Super at $100/mo, Ultra at $200/mo, and matching Teams seats) as well as eligible legacy paid Cursor plans already includes Grok Build. Download Grok Build and sign in with the same account.
+
+### Can Grok Bot and Grok Build share workspaces, permissions, or model allowlists?
+
+No. Grok Build works on local folders or Git repos and enforces Cursor team model allowlists and blocklists. Grok Bot runs on one hosted cloud computer per user, has no model picker, and does not inherit Cursor model allowlists. They share sign-in and your weekly first-party usage pool.
+
+### How much does Grok Build cost compared with Grok Bot?
+
+As checked on 2026-12-07, Grok Build starts on The X Subscription Free ($0) and Plus ($8/mo) with limited features, and unlocks full capabilities at Premium ($30/mo), Super ($100/mo), Ultra ($200/mo), and matching Teams seat tiers. Grok Bot is available starting at Premium ($30/mo) and draws from the same weekly first-party pool as Grok Build.
+
+## Sources
+
+- [The X Subscription Pricing (SpaceXSI Docs)](https://docs.grok.com/x-subscription/pricing)
+- [The X Subscription Usage Limits (SpaceXSI Docs)](https://docs.grok.com/x-subscription/usage-limits)
+- [Grok Build Quickstart (SpaceXSI Docs)](https://docs.grok.com/build/agents-window/get-started/quickstart)
+- [Grok Build Pricing and Plans (SpaceXSI Docs)](https://docs.grok.com/build/agents-window/help/account-and-billing/pricing)
+- [Grok Bot Get Started (SpaceXSI Docs)](https://docs.grok.com/grok-bot/get-started)
+- [Grok Bot FAQ (SpaceXSI Docs)](https://docs.grok.com/grok-bot/faq)

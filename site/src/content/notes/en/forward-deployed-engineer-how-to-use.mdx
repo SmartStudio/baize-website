@@ -1,16 +1,19 @@
 ---
-title: "Forward Deployed Engineers: How Should a Company Use Them?"
-description: Palantir CTO Shyam Sankar says forward deployed engineers belong to the product org. What to ask an FDE vendor, and how to set goals for your own on-site team.
+title: 'Forward Deployed Engineers: How Should a Company Use Them?'
+seoTitle: 'What Is a Forward Deployed Engineer (FDE)? Palantir Model & Hire-Train-Deploy'
+description: 'Palantir CTO Shyam Sankar explains that forward deployed engineers (FDEs) belong in the product org so field fixes feed the general product. Covers the Palantir FDE model, hire-train-deploy team structure, and three questions to ask an FDE vendor.'
+seoDescription: 'What is a Forward Deployed Engineer (FDE), and how is the Palantir FDE model structured? Learn how to hire, train, and deploy an FDE team and what to ask vendors before signing.'
 lang: en
 pubDate: 2026-11-05
+updatedDate: 2026-12-07
 category: 案例复盘
 relatedService: consulting
 ctaVariant: consulting
 author: Baize AI
 draft: false
 cover: ../media/forward-deployed-engineer-how-to-use-cover.webp
-coverAlt: A grey product platform on a dark green base holding a copper compass, a monitor, a robot arm, and gears. A small figure in a cap carries a toolbox across a glowing green bridge to a factory, while a green two-way arc carrying three blank cards links the factory back to the platform
-sourceHash: '164249f354df'
+coverAlt: 'A grey product platform on a dark green base holding a copper compass, a monitor, a robot arm, and gears. A small figure in a cap carries a toolbox across a glowing green bridge to a factory, while a green two-way arc carrying three blank cards links the factory back to the platform'
+sourceHash: '9d689976e8de'
 ---
 
 This is note 10 in our podcast reading series. It can be read on its own. It covers forward deployed engineers (FDEs). According to Palantir CTO Shyam Sankar, forward deployed engineering is first a product strategy, and the job title is a downstream result. When an outside vendor offers to place FDEs on site, management and the IT lead should first ask three things: does the team report to product or to sales, how do field problems flow back into the product, and which work becomes general and which stays custom. When a company builds its own on-site team, it sets goals by measurable improvement in a business workflow. The team first learns the underlying data and processes, then on a regular schedule moves field workarounds into the internal platform.
@@ -45,7 +48,11 @@ When an outside vendor offers to place FDEs on site, the owner, the business lea
 - **How field problems flow back**: How do problems found on site get back into the vendor's standard product, and how long until they show up in a released version?
 - **Where general ends and custom begins**: After the first deployment, which parts become general features and which stay as custom work for your company?
 
-If the company builds its own on-site team, it sets goals by workflow, not by headcount. The business lead and engineers work on site together. They pick one or two of the hardest workflows with measurable results and finish them first. The reasoning matches <NoteLink slug="enterprise-ai-pilot-vs-accounts-for-all">Why Should an Enterprise AI Pilot Start With One Department?</NoteLink>. Record every workaround added on site, and decide on a schedule which ones move into the internal platform. For what is still missing when a working pilot scales to production, see <NoteLink slug="agent-pilot-to-production-checklist">Your AI Agent Pilot Works. What Does It Need Before Production?</NoteLink>. AI can help with building day to day, but new hires learn the underlying data and processes first, then use the AI layer.
+If the company builds its own on-site team (or sets up a hire-train-deploy FDE function), it sets goals by workflow, not by headcount. The business lead and engineers work on site together. They pick one or two of the hardest workflows with measurable results and finish them first. The reasoning matches <NoteLink slug="enterprise-ai-pilot-vs-accounts-for-all">Why Should an Enterprise AI Pilot Start With One Department?</NoteLink>. Put three concrete practices into the hiring, training, and deployment rhythm:
+
+- **Hiring mix**: balance two complementary profiles, engineers motivated by decomposing hard customer problems on site and engineers focused on turning validated solutions into durable general components.
+- **Training sequence**: following Sankar's internal lesson, have new hires learn the underlying data model and real business workflow first before relying on an AI building layer.
+- **Deployment feedback loop**: log every field workaround and review on a fixed cadence which patterns graduate into the internal platform versus staying team-specific. For what is still missing when a working pilot scales to production, see <NoteLink slug="agent-pilot-to-production-checklist">Your AI Agent Pilot Works. What Does It Need Before Production?</NoteLink>.
 
 ## Forward deployed engineers: FAQ
 

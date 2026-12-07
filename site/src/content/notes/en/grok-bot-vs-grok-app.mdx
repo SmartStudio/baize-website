@@ -1,58 +1,74 @@
 ---
-title: "Grok Bot vs Grok: Which One Gets Your Repeat Work?"
-description: "The difference between Grok Bot and Grok comes down to whether a task has to keep running in a real environment. Grok is a chat app for instant answers and content generation. Grok Bot has an always-on cloud computer for multi-step automation and scheduled repeat work. Sign-in and usage metering are separate for the two."
+title: 'Grok Bot vs Grok: Which One Gets Your Repeat Work?'
+seoTitle: 'Grok vs Grok Bot (2026): 5 Key Differences Between Chat & Bot'
+description: 'Grok and Grok Bot are two separate apps. Grok is a chat app for one-off answers, drafts, and images. Grok Bot gives your account an always-on cloud computer with a browser, files, and scheduled Routines that keep running after you close your laptop.'
+seoDescription: 'Are Grok and Grok Bot the same? Compare Grok Chat vs Grok Bot across cloud computer access, recurring sales research, Routines, login, model selection, and 2026 pricing tiers.'
 lang: en
 pubDate: 2026-11-01
+updatedDate: 2026-12-07
 category: AI编程
 relatedService: consulting
 ctaVariant: consulting
 author: Baize AI
 draft: false
 cover: ../media/grok-bot-vs-grok-app-cover.webp
-coverAlt: A standing light grey chat bubble model on the left and a cloud-shaped always-on computer on the right, with a robotic arm feeding a stack of folders into it one by one, on a dark green background
-sourceHash: 'e59f049fd318'
+coverAlt: 'A standing light grey chat bubble model on the left and a cloud-shaped always-on computer on the right, with a robotic arm feeding a stack of folders into it one by one, on a dark green background'
+sourceHash: '33476bc806f5'
 ---
 
-To tell Grok Bot and Grok apart, first ask whether the job is one-off, or whether it has to be finished in real tools and repeated every week. Grok is xAI's chat app. It suits one-off questions, drafting, and image generation. Grok Bot is a separate app. Each Bot has an always-on cloud computer, which suits multi-step work that is finished in real tools and repeated every week. The two apps sign in differently and show usage differently.
+Grok and Grok Bot are two different apps. To choose between them, ask whether the job finishes in one reply or needs to run inside real tools on a schedule. Grok is a chat app for one-off questions, writing, and images. Grok Bot gives your account an always-on cloud computer with a browser, a file system, and a terminal so recurring multi-step tasks keep running even after you close your laptop.
 
 import noteFig from '../media/grok-bot-vs-grok-app-fig-en.webp'
+import NoteTable from '../../../components/notes/NoteTable.astro'
 
 <Figure src={noteFig} alt="Left: a tablet answering a one-off question. Right: an always-on cloud computer with a multi-step conveyor. Below: one shared account usage meter, each with an English label plate" caption="Figure: Grok Bot vs Grok | Grok Chat" width="wide" border />
 
-## The two products are separate apps
+## Five key differences between Grok and Grok Bot
 
-According to the [Cursor FAQ](https://cursor.com/help/grok-bot/faqs), the Grok chat app and Grok Bot are two different apps. A paywall or the Weekly SuperGrok Limit in the Grok app has nothing to do with Grok Bot.
+According to [the Grok Bot FAQ](https://cursor.com/help/grok-bot/faqs) and [The X Subscription pricing docs](https://docs.grok.com/x-subscription/pricing) (checked 2026-12-07), the two products split across runtime, scheduling, plans, and sign-in.
 
-Grok Bot signs in with a Cursor account. There is no separate Grok Bot sign-in. For a comparison with ChatGPT, see <NoteLink slug="grok-bot-vs-chatgpt-cloud-teammate">Grok Bot vs ChatGPT: A Cloud Teammate or Another Chat Window?</NoteLink>.
+<NoteTable
+  caption="Five key differences between Grok Chat and Grok Bot"
+  columns={['Dimension', 'Grok (Chat App)', 'Grok Bot (Persistent Agent)']}
+  rows={[
+    ['Product form', 'Chat app and web interface for single sessions', 'Desktop and mobile apps, plus Slack, Microsoft Teams, and X Chat'],
+    ['Runtime environment', 'Chat window producing text, voice, and images', 'Always-on cloud computer per account with browser, files, and terminal'],
+    ['Repeat work & triggers', 'Manual prompt each time; stops when chat ends', 'Skills and Routines run on schedules, Slack, GitHub, email, or webhooks'],
+    ['Minimum plan tier', 'Available on Free ($0) and Plus ($8/mo)', 'Requires Premium ($30/mo), Super ($100/mo), or Ultra ($200/mo)'],
+    ['Sign-in & model picker', 'Grok or X account sign-in', 'Cursor account sign-in (or linked plan); no model picker, auto-routed per task'],
+  ]}
+/>
 
-## One-off questions, drafts, and images
+Because the two products are separate apps, a paywall or Weekly SuperGrok Limit shown inside the Grok chat app does not control Grok Bot. For a comparison with ChatGPT, read <NoteLink slug="grok-bot-vs-chatgpt-cloud-teammate">Grok Bot vs ChatGPT: A Cloud Teammate or Another Chat Window?</NoteLink>. To compare Grok Bot with SpaceXSI's coding environment Grok Build, see <NoteLink slug="grok-bot-vs-grok-build">Grok Bot vs Grok Build: What Is the Difference and Which Should You Use?</NoteLink>.
 
-According to the [x.ai pricing page](https://x.ai/pricing), the Plus tier includes Grok Chat, Voice, Imagine, and Build. For work that ends when it is done, such as asking a question, drafting a passage, or generating an image, Grok chat is enough. Grok Bot starts at the Premium tier.
+## What belongs in the regular Grok chat app?
 
-## Work finished in real tools and run again and again
+According to [The X Subscription pricing docs](https://docs.grok.com/x-subscription/pricing), Free ($0) and Plus ($8/mo) already include Grok Chat, Voice, and Imagine. One-off questions, quick copy edits, ad-hoc web lookups, and image generation finish in one session and belong in Grok Chat without maintaining a cloud workspace.
 
-According to the [official Grok Bot overview](https://docs.x.ai/grok-bot/overview), each Bot works on an always-on cloud computer with a browser, a file system, and a terminal. Tasks are finished in real tools and do not stop at a chat draft. Work continues after you close your laptop.
+## How is Grok Bot different from asking Grok Chat to run recurring sales research?
 
-Setup takes one message. You do not build a workflow. A named Bot keeps memory, files, browser sign-ins, and preferences across sessions. After a Bot walks you through a multi-step process once, you can save it as a Skill and rerun it on a schedule. When a site needs a sign-in or a CAPTCHA, the Bot hands that step to you. For hands-on guidance, see <NoteLink slug="grok-bot-persistent-ai-teammates">What Is Grok Bot? An AI Agent Guide to Persistent Teammates</NoteLink>.
+When you ask Grok Chat to help with sales research, you open a fresh prompt each time, paste your criteria, receive a text draft, and handle CRM checks, spreadsheets, and follow-up yourself. Once the tab closes, nothing runs until you come back.
 
-According to the [Cursor Help Center page on Routines](https://cursor.com/help/grok-bot/routines), a Routine tells a Bot when to run a workflow. It can run on a schedule, or when a Slack message, a GitHub event, an email, or a webhook call arrives. Routines run in the cloud and keep running when your laptop is closed.
+According to [the Grok Bot overview](https://docs.x.ai/grok-bot/overview) and [x.ai/bot](https://x.ai/bot), Grok Bot hands that recurring workflow to a named Bot on its cloud computer. That Bot keeps role context, files, browser sessions, and filters across sessions. Official templates such as Sales Outbound and Overheard research accounts, score intent, watch brand mentions, and prepare a review list. After walking through a process once, you save it as a Skill and attach a [Routine](https://cursor.com/help/grok-bot/routines) to run on a schedule or when a Slack message, GitHub event, email, or webhook arrives. Work continues with your laptop closed and pauses with an approval card for sensitive steps such as logins, CAPTCHAs, sending outreach, or spending budget. For hands-on setup, see <NoteLink slug="grok-bot-persistent-ai-teammates">What Is Grok Bot? An AI Agent Guide to Persistent Teammates</NoteLink>.
 
-## How sign-in and usage are tracked separately
+## How sign-in, subscriptions, and model routing differ
 
-When an older account is linked to SuperGrok, the SuperGrok allowance and Grok Bot usage are metered separately. Grok Bot usage is recorded on the Cursor account. You check it in Grok Bot under `Settings > Usage & Billing`, not in the Grok app. See the [Cursor FAQ](https://cursor.com/help/grok-bot/faqs). On The X Subscription, Grok Bot usage comes out of the same weekly pool as Cursor and the Grok app. See the [Cursor plans and billing docs](https://cursor.com/help/grok-bot/plans).
+Grok Bot has no separate sign-up. Desktop and mobile apps sign in with a Cursor account (self-serve Grok Business seats choose Sign in with Grok in the browser).
 
-According to the [Cursor FAQ](https://cursor.com/help/grok-bot/faqs), Grok Bot does not let you pick a model. It chooses one for each task. There is no model picker.
+Usage tracking depends on your billing generation. Accounts on The X Subscription share one weekly first-party pool across Grok, Grok Bot, and Cursor, tracked under `Usage` at [grok.com/dashboard](https://grok.com/dashboard). Legacy accounts linked to SuperGrok meter Grok Bot separately inside the app under `Settings > Usage & Billing`. For full tier and top-up rules, see <NoteLink slug="grok-bot-pricing-plans">Grok Bot Pricing: Which Plans Include the Bot?</NoteLink>.
 
-## Grok Bot vs Grok: FAQ
+According to [the Grok Bot FAQ](https://cursor.com/help/grok-bot/faqs), Grok Bot has no model picker. It selects a first-party or approved sub-processor model automatically for each request, logs usage as Grok Bot usage rather than per model, and ignores Cursor team model allowlists or blocklists.
 
-### The Grok app says my allowance is used up. Can I still use Grok Bot?
+## Grok vs Grok Bot: FAQ
 
-For older accounts linked to SuperGrok, a paywall or the Weekly SuperGrok Limit in the Grok app has nothing to do with Grok Bot. You check Grok Bot usage in Grok Bot under Settings > Usage & Billing. On The X Subscription, the two share one weekly pool, and you check the remaining amount under Usage at `grok.com/dashboard`.
+### The Grok app says my limit is used up. Can I still use Grok Bot?
 
-### Can I switch Grok Bot's underlying model by hand?
+It depends on your plan. On older accounts linked to SuperGrok, a paywall or Weekly SuperGrok Limit in the Grok app does not affect Grok Bot, which tracks usage separately under `Settings > Usage & Billing`. On The X Subscription, Grok Chat and Grok Bot share one weekly pool, so exhausting the pool limits both until reset or top-up at `grok.com/dashboard`.
 
-No. According to the Cursor Help Center, Grok Bot has no model picker. It chooses a model for each specific task.
+### Can I pick the underlying model inside Grok Bot?
 
-### I have only used Grok chat. Do I need to sign up again for Grok Bot?
+No. According to [the Grok Bot FAQ](https://cursor.com/help/grok-bot/faqs), Grok Bot removes the model picker, selects the model per request automatically, and does not display which backend model handled a turn.
 
-There is no separate Grok Bot sign-in. Grok Bot uses a Cursor account. See the [Cursor sign-in guide](https://cursor.com/help/grok-bot/sign-in). On The X Subscription, the Premium tier and above include Grok Bot, and you sign in to Grok Bot with the same account as the subscription. See the [Cursor plans and billing docs](https://cursor.com/help/grok-bot/plans).
+### Do I need a separate account or subscription to switch from Grok App to Grok Bot?
+
+If you already subscribe to Premium ($30/mo), Super ($100/mo), or Ultra ($200/mo) on The X Subscription, Grok Bot is included and uses the same account with no second subscription. Free ($0) and Plus ($8/mo) users must upgrade to Premium or higher, per [the Grok Bot subscription guide](https://docs.grok.com/x-subscription/grok-bot).

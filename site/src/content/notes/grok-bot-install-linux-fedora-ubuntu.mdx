@@ -1,0 +1,155 @@
+---
+title: Fedora 和 Ubuntu 怎么安装 Grok Bot（含 AppImage 排错）？
+seoTitle: 'Grok Bot Linux 安装教程（2026）：Fedora RPM、Ubuntu DEB 与 AppImage 排查'
+description: Grok Bot 官方提供 Linux x64 与 Arm64 架构的 .deb、.rpm 和 AppImage 三种安装包。Ubuntu/Debian 安装 .deb、Fedora 安装 .rpm 后会自动写入官方签名软件源，通过 apt 或 dnf 更新；AppImage 则需执行权限与 FUSE 2 支持。
+seoDescription: '完整拆解 Fedora、Ubuntu/Debian 与通用 Linux 安装 Grok Bot 的官方命令：查询 linux-x64/arm64 发布源、.deb/.rpm 签名源升级、Ubuntu 24.04 libfuse2t64 与 AppImage 排错。'
+pubDate: 2026-12-07
+category: AI编程
+relatedService: consulting
+ctaVariant: consulting
+author: 白泽明理
+draft: false
+cover: ./media/grok-bot-install-linux-fedora-ubuntu-cover.webp
+coverAlt: 浅薄荷底上高角度展示斜向排成一列的三只白色模块化软件包箱，后两只盖锁分别为圆形与方形，最前方便携箱竖起一只翡翠绿提手，两侧地上有深绿导轨
+howto:
+  name: 在 Fedora、Ubuntu 或通用 Linux 上安装并更新 Grok Bot
+  steps:
+    - name: 确认本机 CPU 架构
+      text: 在终端执行 uname -m，x86_64 对应 x64 安装包，aarch64 对应 Arm64 安装包。
+    - name: 从官方入口或发布 Feed 获取对应格式安装包
+      text: 在 x.ai/bot 或 cursor.com/download/bot 下载，或通过 api2.cursor.sh 的 linux-x64/linux-arm64 JSON Feed 取得 debUrl、rpmUrl 或 AppImage 的 downloadUrl。
+    - name: 按发行版安装并补齐 AppImage 依赖
+      text: Debian/Ubuntu 安装 .deb，Fedora/RHEL 用 dnf 安装 .rpm；使用 AppImage 时赋予执行权限，并在 Ubuntu 24.04 安装 libfuse2t64 或在 Fedora 安装 fuse-libs。
+    - name: 用包管理器按时升级避免旧版锁屏
+      text: .deb 与 .rpm 不会自动覆盖自身，需运行 apt 或 dnf 升级命令，避免落后超过官方支持周期触发 Update required 提示。
+---
+
+在 Linux 上安装 Grok Bot，官方同时提供 `.deb`（Debian/Ubuntu）、`.rpm`（Fedora/RHEL）和 `AppImage`（通用便携版）三种格式，并完整覆盖 `x64`（`x86_64`）与 `Arm64`（`aarch64`）两种架构。按 2026 年 12 月 7 日核查的 [SpaceXSI 官方部署文档](https://docs.grok.com/grok-bot/deployment)，如果使用 Ubuntu 或 Fedora，优先安装 `.deb` 或 `.rpm` 而不是直接跑 AppImage：安装这两个原生包时会自动注册官方签名软件源，桌面图标、依赖检查和后续系统级更新都会交由 `apt` 或 `dnf` 接管。
+
+import noteFig from './media/grok-bot-install-linux-fedora-ubuntu-fig.webp'
+import NoteTable from '../../components/notes/NoteTable.astro'
+
+<Figure src={noteFig} alt="从左到右四站：带翡翠绿角标的白色终端块、顶部为翡翠绿盖的三只堆叠白色软件包箱、插入翡翠绿锁销的白色齿轮座、带翡翠绿箭头的白色刷新环，各配中文标注板" caption="图：「Grok Bot Linux 安装」｜「Grok Bot AppImage 无法运行」" width="wide" border />
+
+## 第一步：确认 CPU 架构与官方下载源
+
+安装前先在终端核对本机架构，避免下错 `x64` 与 `Arm64` 文件：
+
+```bash
+uname -m
+```
+
+返回 `x86_64` 选 `x64` 包，返回 `aarch64` 选 `Arm64` 包。除了在浏览器打开 [cursor.com/download/bot](https://cursor.com/download/bot) 或 [x.ai/bot](https://x.ai/bot) 的更多下载入口，按 [SpaceXSI 部署文档](https://docs.grok.com/grok-bot/deployment)，Linux 稳定版也提供官方 JSON 发布 Feed，直接返回当前版本的精确校验地址：
+
+```bash
+# Linux x64 最新稳定版信息（返回 downloadUrl / debUrl / rpmUrl）
+curl -s https://api2.cursor.sh/updates/api/download/stable/linux-x64/sand
+
+# Linux Arm64 最新稳定版信息
+curl -s https://api2.cursor.sh/updates/api/download/stable/linux-arm64/sand
+```
+
+返回 JSON 里的 `debUrl` 指向 `.deb` 安装包，`rpmUrl` 指向 `.rpm` 安装包，`downloadUrl` 指向 `AppImage` 文件。由于 Linux 包路径包含对应构建的 `commitSha`，需要把包沉淀到企业内网仓库的团队应连同 `version` 与完整链接一并归档。
+
+<NoteTable
+  caption="Grok Bot Linux 三种官方格式与更新机制对照（2026-12-07 核查）"
+  columns={['安装包格式', '适用发行版', '写入的官方软件源', '更新方式']}
+  rows={[
+    ['.deb', 'Ubuntu、Debian 及其衍生版', '/etc/apt/sources.list.d/grok-bot.sources', '不自动安装更新，由 apt 升级'],
+    ['.rpm', 'Fedora、RHEL、Rocky 等 RPM 系', '/etc/yum.repos.d/grok-bot.repo', '不自动安装更新，由 dnf 升级'],
+    ['AppImage', 'Arch、其他通用发行版或免 root 场景', '无系统仓库', '应用内自动检测并提示重启更新'],
+  ]}
+/>
+
+## Ubuntu / Debian 安装 `.deb` 与更新命令
+
+拿到对应架构的 `.deb` 文件后，在下载目录使用 `apt` 安装本地包，让系统自动解析所需依赖：
+
+```bash
+sudo apt update
+sudo apt install ./grok-bot_*.deb
+```
+
+按 [SpaceXSI 官方部署文档](https://docs.grok.com/grok-bot/deployment)，完成安装后安装包会自动在 `/etc/apt/sources.list.d/grok-bot.sources` 写入签名 `apt` 仓库配置。需要注意的是，`.deb` 版本点击应用里的 `Settings → Updates → Check for Updates` 只会告知有新版本，不会在应用内直接覆盖安装。后续升级或遇到强制更新提示时，运行官方文档给出的升级命令再重启应用即可：
+
+```bash
+sudo apt update && sudo apt install --only-upgrade grok-bot
+```
+
+团队如果需要在批量推送前先在测试机冻结版本，可以执行 `sudo apt-mark hold grok-bot` 暂缓升级，或者把 `/etc/apt/sources.list.d/grok-bot.sources` 中的 `Enabled:` 改为 `no`；官方包在升级重装时会保留该选项。不过按 [Grok Bot 故障排查文档](https://docs.grok.com/grok-bot/troubleshooting)，版本落后超过 14 天且已有新版本发布时，应用会弹出 `Update required` 遮罩要求升级，暂缓升级仍需定期跟进版本。
+
+## Fedora / RHEL 安装 `.rpm` 与更新命令
+
+在 Fedora 或其他 RPM 系发行版上，下载对应 `x64` 或 `Arm64` 的 `.rpm` 包后通过 `dnf` 安装：
+
+```bash
+sudo dnf install ./grok-bot*.rpm
+```
+
+安装完成后，安装包会自动写入 `/etc/yum.repos.d/grok-bot.repo` 签名源。与 `.deb` 一样，Fedora 上的 `.rpm` 构建不会自行后台热替换，升级时执行官方故障排查文档给出的刷新命令，随后彻底退出并重开客户端：
+
+```bash
+sudo dnf upgrade --refresh grok-bot
+```
+
+需要由内部运维统一控版的团队，可将 `/etc/yum.repos.d/grok-bot.repo` 中的 `enabled=0` 关闭外部自动拉取，改由 Ansible、Puppet 或 Chef 按内部节奏从自建 RPM 源分发经过试点验证的包。由于官方不公布历史安装包在线保留时长，企业若要求全部研发机锁定同一测试版本，应把测试通过的 `.deb` 或 `.rpm` 文件连同 `version` 与 `commitSha` 一并存入内部制品库。安装前请先确认账号套餐已含 Grok Bot，套餐门槛参考 <NoteLink slug="grok-bot-pricing-plans">Grok Bot 价格：哪几档套餐能用 Bot？</NoteLink>。
+
+## 通用 Linux 运行 AppImage：FUSE 依赖与启动排错
+
+如果使用 Arch Linux、不希望改系统软件源或需要单文件便携运行，可以从 `downloadUrl` 下载 `.AppImage` 文件。首次运行前必须先加执行权限：
+
+```bash
+chmod +x Grok_Bot*.AppImage
+./Grok_Bot*.AppImage
+```
+
+在较新的 Ubuntu 24.04 或 Fedora 桌面环境里，双击或命令行运行 AppImage 常见三类问题：
+
+1. **缺少 FUSE 2 运行库（`dlopen(): error loading libfuse.so.2`）**：现代发行版默认自带 FUSE 3，而多数 AppImage 依赖 FUSE 2 挂载镜像。按 [AppImage 官方 FUSE 排错文档](https://docs.appimage.org/user-guide/troubleshooting/fuse.html)与发行版维护说明：
+   - **Ubuntu 24.04 LTS**：先确保开启 `universe` 源，再安装 `libfuse2t64`（不要安装老的 `fuse` 元包，以免与新版桌面环境冲突）：
+     ```bash
+     sudo add-apt-repository universe
+     sudo apt update && sudo apt install libfuse2t64
+     ```
+   - **Fedora**：使用 `dnf` 补齐 `fuse` 与 `fuse-libs`：
+     ```bash
+     sudo dnf install fuse fuse-libs
+     ```
+   - **免装 FUSE 的临时跑法**：如果没有 `sudo` 权限或容器环境不支持 FUSE，直接附加 AppImage 内置解压参数运行：
+     ```bash
+     ./Grok_Bot*.AppImage --appimage-extract-and-run
+     ```
+2. **沙箱权限受限（SUID sandbox / user namespaces 报错）**：在 Ubuntu 24.04 等启用了 AppArmor 限制非特权用户命名空间的桌面系统上，基于 Chromium/Electron 打包的 AppImage 可能因沙箱初始化失败直接退出。最稳妥的长期做法是卸载 AppImage 改用官方 `.deb` 或 `.rpm` 包，由包管理器正确配置系统权限与桌面快捷方式；若仅临时验证 AppImage 是否损坏，可在测试环境中检查终端完整报错日志后再决定是否放行 AppArmor 配置，不要在主力工作机长期裸奔关闭安全沙箱。
+3. **缺少应用程序菜单入口与更新策略差异**：AppImage 是单文件便携运行形态，不会像 `.deb` 或 `.rpm` 那样自动向系统菜单注册图标。日常使用时，可以把文件固定放在 `~/Applications/Grok_Bot.AppImage`，再在 `~/.local/share/applications/grok-bot.desktop` 写入一条指向该可执行文件的 `Desktop Entry` 配置，让 GNOME 或 KDE 启动器检索到图标。在更新机制上，AppImage 会像 macOS 与 Windows 一样由应用自动检查并在有新版时提示 `Restart to Update`，无法通过系统包管理器统一编排或冻结版本号。
+
+## 装完后的登录、网络边界与两层更新机制
+
+在 Linux 桌面端首次打开 Grok Bot 时，需要分清「本地桌面客户端」与「云端托管电脑」两层组件。按 [SpaceXSI 部署文档](https://docs.grok.com/grok-bot/deployment) 与 [故障排查文档](https://docs.grok.com/grok-bot/troubleshooting)，研发团队在 Linux 机器上推广前要先走完四项核对：
+
+- **确认账号脱离 Privacy Mode (Legacy)**：Grok Bot 依赖云端持久存储，仍停留在旧版隐私模式的个人或团队账号无法启动，必须先由本人或团队管理员切换至受支持的数据模式。如果团队使用 Okta 或 Entra ID 单点登录，需先在身份提供商里为成员分配 Cursor 应用，因为 Grok Bot 共用 Cursor SSO，没有独立注册体系。
+- **桌面端与云电脑分开更新**：运行 `apt` 或 `dnf` 只更新你本机上的聊天、审批与画面查看客户端，不会重置云端电脑。云端电脑的 Linux 镜像由官方在后台维护，或由用户在 `Settings → Computer` 里点 `Update Bot's computer` 手动重建，更新过程中对话历史和已同步文件会保留。
+- **公司网络与代理放行**：Linux 开发机若位于企业代理后方，需允许访问 `cursor.com`、`downloads.cursor.com` 以及官方文档列出的嵌套域名模式（包括 `*.*.cursorvm.com`），并把这些域名排除在 TLS 流量解密检测之外，否则会出现登录循环或云电脑持续 `Reconnecting`。
+- **试点验证与故障定位**：在向全组 Linux 工作站分发前，先在一台 Ubuntu 与一台 Fedora 测试机上完成安装、SSO 登录并确认成功连上云电脑。遇到报错时，点击账户菜单的 `Support → About` 并选 `Copy version info` 复制版本号、发布通道与系统信息；若单条消息失败，右键该消息选 `Copy request ID`，连同终端报错日志和已执行的排查步骤通过 `Support → Send Feedback` 提交，不要在反馈里粘贴密码、验证码或私钥。
+
+如果还需要排查账号 Privacy Mode (Legacy) 拦截、SuperGrok 账号关联或手机端同步配置，见全平台总览 <NoteLink slug="grok-bot-install-desktop-mobile">Grok Bot 安装：电脑和手机各怎么装</NoteLink>。
+
+## Grok Bot Linux 安装：常见问题
+
+### Grok Bot 有官方 `.rpm` 和 `.deb` 安装包吗，还是只有 AppImage？
+
+三者全部官方提供，且均包含 `x64` 与 `Arm64` 两个架构。Ubuntu/Debian 建议装 `.deb`，Fedora/RHEL 建议装 `.rpm`，两者会自动配置官方签名仓库并通过 `apt` 或 `dnf` 升级；通用发行版再选 `AppImage`。
+
+### 如何在 Fedora 和 Ubuntu 上升级已安装的 Grok Bot？
+
+`.deb` 与 `.rpm` 不会在应用内自动覆盖安装。按 2026 年 12 月 7 日官方文档，Debian/Ubuntu 运行 `sudo apt update && sudo apt install --only-upgrade grok-bot`，Fedora/RPM 系运行 `sudo dnf upgrade --refresh grok-bot`，完成后重启应用。`AppImage` 则由应用自身检测更新。
+
+### Linux 下运行 Grok Bot AppImage 提示缺少 FUSE 或无法启动怎么解决？
+
+先确认已执行 `chmod +x` 赋予执行权限。若报缺少 `libfuse.so.2`，Ubuntu 24.04 安装 `libfuse2t64`，Fedora 安装 `fuse fuse-libs`，或者加 `--appimage-extract-and-run` 参数免 FUSE 启动。若遇到桌面沙箱权限报错且使用的是 Ubuntu 或 Fedora，直接改装官方 `.deb` 或 `.rpm` 包最省事。
+
+## 来源
+
+- [Grok Bot 组织部署与 Linux 仓库说明（SpaceXSI 官方）](https://docs.grok.com/grok-bot/deployment)
+- [Grok Bot 入门指南（SpaceXSI 官方）](https://docs.grok.com/grok-bot/get-started)
+- [Grok Bot 故障排查与 Linux 更新命令（SpaceXSI 官方）](https://docs.grok.com/grok-bot/troubleshooting)
+- [AppImage 官方 FUSE 排错文档](https://docs.appimage.org/user-guide/troubleshooting/fuse.html)

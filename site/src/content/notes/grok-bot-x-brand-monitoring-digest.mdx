@@ -1,7 +1,10 @@
 ---
 title: 品牌舆情监控交给 Bot，每天摘要写什么、什么时候该叫人
-description: 品牌舆情监控交给 Bot，日报每条只写三样：原帖链接、为什么要紧、要不要人拍板。没新东西就写一行。什么时候叫人，开工前写进 Bot 说明，比如有人冒充官方、投诉涉及安全或退款、媒体点名。Bot 只读和起草，不替你回帖。定时任务会晚几分钟，急事别等日报。
+seoTitle: '用 Grok Bot 监控 X 品牌舆情与情感日报：配置清单与升级条件'
+description: 用 Grok Bot 自动监控 X 平台上的品牌提及与负面情感并推送每日摘要：每条只留原帖链接、影响判断与是否需要人工拍板，没新动态只发一行。公开帖子无需绑定 X 账号，Bot 默认只读和起草，不代发回复。
+seoDescription: '如何用 Grok Bot 搭建 X/Twitter 品牌舆情监控与每日简报？附监控词文件、去重规则、五类必须叫人的升级门槛及定时排队延迟说明。'
 pubDate: 2026-10-16
+updatedDate: 2026-12-07
 category: 企业落地
 relatedService: consulting
 ctaVariant: consulting
@@ -23,6 +26,8 @@ import noteFig from './media/grok-bot-x-brand-monitoring-digest-fig.webp'
 Grok Bot 2026 年 10 月 11 日的更新日志写到：Bot 不用连你的 X 账号，就能搜 X、读帖子和主页。（来源：[Grok Bot 更新日志](https://x.ai/changelog/bot)）给它一份关键词和账号清单，当天就能开始查。
 
 已经有人做成了模板。Superpower Daily 9 月 5 日介绍过 X Brief：给它账号、话题或搜索词，它把上次运行之后的新帖按主题分组，每条带原帖链接；没什么事就只写一行；报过的链接记在单独的文件里，下次不重复报。它默认只起草，不发帖、不回复、不点赞、不发私信。（来源：[Superpower Daily](https://superpowerdaily.com/posts/x-brief-turns-x-watch-lists-into-linked-daily-briefs)）
+
+除了 X Brief，截至 2026 年 12 月，SpaceXSI 官方入门文档也在 Bot 市场列出了同类品牌监控模板 [Overheard](https://x.ai/bot/marketplace/bots/overheard)：自动巡检 Reddit、Hacker News、新闻站与 X 上关于品牌名、域名和关键词的第三方提及，只在有值得处理的动态时推送简短工作日摘要，无新动态保持静默，且默认绝不替用户发帖或回复。
 
 ## 日报写什么
 

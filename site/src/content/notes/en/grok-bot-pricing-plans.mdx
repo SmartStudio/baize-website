@@ -1,66 +1,77 @@
 ---
-title: "Grok Bot Pricing: Which Plans Include the Bot?"
-description: To assess Grok Bot pricing, first check which plans include Bot access. On The X Subscription, the Premium, Super, and Ultra tiers include Grok Bot, and usage is shared weekly between Grok and Cursor. Past the allowance you can top up with prepaid credits and set a monthly spending cap.
+title: 'Grok Bot Pricing: Which Plans Include the Bot?'
+seoTitle: 'Grok Bot Pricing (2026): Free Tier, Plans, Credits & Top-Up'
+description: 'Grok Bot has no permanent free tier. On The X Subscription, Premium ($30/mo), Super ($100/mo), and Ultra ($200/mo) include Grok Bot, sharing one weekly first-party pool across Grok and Cursor. Extra usage uses prepaid top-up credits with an optional monthly spending cap.'
+seoDescription: 'Is Grok Bot free? No, Free and Plus exclude it. Compare 2026 X Subscription tiers ($30 Premium, $100 Super, $200 Ultra, Teams), weekly usage limits, top-ups, and xAI API billing.'
 lang: en
 pubDate: 2026-11-01
+updatedDate: 2026-12-07
 category: AI编程
 relatedService: consulting
 ctaVariant: consulting
 author: Baize AI
 draft: false
 cover: ../media/grok-bot-pricing-plans-cover.webp
-coverAlt: A glowing light grey storage tank linked by a thin emerald green tube to three rising steps, with a small robot and an open padlock on the top step, on a dark green background
-sourceHash: '3f7e58497200'
+coverAlt: 'A glowing light grey storage tank linked by a thin emerald green tube to three rising steps, with a small robot and an open padlock on the top step, on a dark green background'
+sourceHash: 'd2c682197f31'
 ---
 
-To assess Grok Bot pricing, first separate what each tier includes from how it is billed. On The X Subscription, the Premium, Super, and Ultra tiers include Grok Bot. Free and Plus do not. Usage refreshes weekly, and Grok and Cursor share one allowance pool. After it runs out, you top up with prepaid credits, and you can set a monthly cap on extra usage in the dashboard. For exact prices, check the [x.ai pricing page](https://x.ai/pricing) on the day.
+Grok Bot is not free and is not sold as a standalone add-on. On The X Subscription, Premium ($30/mo), Super ($100/mo), and Ultra ($200/mo) include Grok Bot. Free ($0) and Plus ($8/mo) do not. Usage refreshes weekly and draws from one shared first-party pool across Grok, Grok Bot, and Cursor. Past the weekly pool, extra usage draws from prepaid top-up credits, and you can set a monthly cap in the dashboard. Prices below come from [The X Subscription pricing docs](https://docs.grok.com/x-subscription/pricing) and [SpaceXSI developer pricing docs](https://docs.grok.com/developers/pricing) as checked on 2026-12-07.
 
 import noteFig from '../media/grok-bot-pricing-plans-fig-en.webp'
+import NoteTable from '../../../components/notes/NoteTable.astro'
 
 <Figure src={noteFig} alt="Left: three rising blocks for plan tiers. Middle: a shared water tank feeding two taps, with a circular refresh dial above. Right: a top-up canister and a cap gate, each with an English label plate" caption="Figure: Grok Bot Pricing | X Subscription Plans" width="wide" border />
 
-## Which plans include Grok Bot
+## Which plans include Grok Bot (2026 pricing table)
 
-According to the [x.ai pricing page](https://x.ai/pricing), there are five tiers: Free, Plus, Premium, Super, and Ultra. Grok Bot is listed from the Premium tier up. Listed prices exclude taxes, third-party models called inside Cursor are billed separately, and prices may change. If you are not yet clear on what Grok Bot is for, start with <NoteLink slug="grok-bot-persistent-ai-teammates">What Is Grok Bot? An AI Agent Guide to Persistent Teammates</NoteLink>.
+According to [The X Subscription pricing docs](https://docs.grok.com/x-subscription/pricing) (checked 2026-12-07), individual plans come in five tiers: Free, Plus, Premium, Super, and Ultra. Teams plans offer Premium, Super, and Ultra per seat, while Plus is not available for teams. List prices exclude sales tax. If you are still deciding what Grok Bot is for, read <NoteLink slug="grok-bot-persistent-ai-teammates">What Is Grok Bot? An AI Agent Guide to Persistent Teammates</NoteLink>.
 
-On The X Subscription, Premium, Super, and Ultra include Grok Bot for both individual and team seats. Plus and Free do not, and you need to upgrade to Premium or above. When choosing an X Subscription plan, first check whether that tier includes the Bot.
+<NoteTable
+  caption="The X Subscription pricing tiers and Grok Bot access (checked 2026-12-07)"
+  columns={['Plan tier', 'Monthly', 'Annual', 'Weekly included usage', 'Grok Bot included']}
+  rows={[
+    ['Free', '$0', '$0', 'Limited', 'No'],
+    ['Plus (individual only)', '$8/mo', '$80/yr ($7/mo)', 'Base', 'No'],
+    ['Premium', '$30/mo', '$300/yr ($25/mo)', '4x base', 'Yes'],
+    ['Super', '$100/mo', '$1,000/yr ($84/mo)', '15x base', 'Yes'],
+    ['Ultra', '$200/mo', '$2,000/yr ($167/mo)', '50x base', 'Yes'],
+    ['Teams (per seat)', '$30 / $100 / $200 per seat', 'Matches seat tier', 'Per-seat weekly pool; mixable tiers', 'Yes on all seats'],
+  ]}
+/>
 
-The official recommendation is Premium for people new to AI, Super for daily Agent use, and Ultra for heavy users. Plus suits social creators who use AI lightly. Collaborating teams choose Teams, and large organizations look at Enterprise. Subscriptions are sold directly by X Subscription Corp. No third parties are authorized, and a subscription bought elsewhere may be deactivated.
+Members on the same Teams workspace can hold different seat tiers, such as three Premium seats and one Super seat. Teams plans add centralized billing, administration, usage analytics, and one shared workspace prepaid balance for extra usage. Large organizations that need pooled usage across seats, SCIM provisioning, audit logs, and invoice billing use Enterprise. Subscriptions are sold directly by the official provider. Unauthorized third-party resellers risk account deactivation.
 
-## How the weekly pool is shared and refreshed
+## How the weekly usage pool is shared and refreshed
 
-According to the [x.ai pricing page](https://x.ai/pricing), each tier comes with one AI usage pool shared between Grok and Cursor. In Grok, the pool covers Chat, Imagine, Voice, and Bot. Higher tiers have larger pools, and different products use it at different rates. Under one X Subscription plan, Grok and Cursor usage comes out of the same pool.
+According to [The X Subscription usage limits docs](https://docs.grok.com/x-subscription/usage-limits) (checked 2026-12-07), each paid seat gets one weekly pool covering eligible first-party usage only across Grok, Grok Bot, and Cursor or Grok Build. Usage is not split into separate per-product quotas.
 
-According to the [Cursor plans and billing docs](https://cursor.com/help/grok-bot/plans), Grok Bot has no separate metering. It draws from the same weekly pool as Cursor and Grok. Super and Ultra have larger weekly pools than Premium. The allowance refreshes weekly. Check remaining usage in Settings or under `Usage` at `grok.com/dashboard`. When it runs out, wait for the refresh or top up.
+Different products and workloads draw from the pool at different rates. Daily automated routines, such as competitor monitoring or weekly reports, consume usage based on the steps and effort each run requires. Accounts on The X Subscription check remaining usage and the next reset date under `Usage` at [grok.com/dashboard](https://grok.com/dashboard). Legacy accounts that have not switched check [cursor.com/dashboard](https://cursor.com/dashboard).
 
-## Topping up and setting a cap after the pool runs out
+## How top-up credits, Auto Top-up, and spending caps work
 
-According to the [Cursor plans and billing docs](https://cursor.com/help/grok-bot/plans), once the weekly pool is used up, extra usage comes out of prepaid credits. You can buy credits or turn on Auto Top-up.
+According to [the extra usage and top-ups docs](https://docs.grok.com/x-subscription/extra-usage) (checked 2026-12-07), once a seat uses up its weekly pool, continued first-party work counts as Additional Usage and bills against prepaid credits. Calling third-party models inside Cursor or Grok Build is never part of the weekly pool and draws from prepaid credits from the first request.
 
-To control spending, set a monthly cap on extra usage under `Additional usage credits` at `grok.com/dashboard/billing`. To stop all charges after the pool runs out, leave Auto Top-up off or set a cap. See the [Cursor FAQ](https://cursor.com/help/grok-bot/faqs).
+Two controls stay separate. Your prepaid balance sets how much credit is available on the account, while your monthly additional usage limit (spending cap) sets the maximum paid Additional Usage allowed in a calendar month. Adding prepaid credit does not raise the monthly cap, and Additional Usage stops at the cap even if balance remains. Auto Top-up is off by default and charges your saved card only after you turn it on and balance drops below your chosen threshold. For planning annual IT spend around weekly resets and top-ups, see <NoteLink slug="ai-usage-pricing-budget">Can an Annual IT Budget Handle Usage-Based AI Pricing?</NoteLink>.
 
-According to the [Cursor plans and billing docs](https://cursor.com/help/grok-bot/plans), the Grok Bot trial is a single usage allowance with a separate seven-day limit. It is charged by Agent steps and tokens, not by message count. One large task can use it all at once, and used allowance is not refunded or replaced.
+According to [the Cursor plans and billing docs](https://cursor.com/help/grok-bot/plans), any Grok Bot trial offered is a single usage allowance with a separate seven-day limit. It meters by Agent steps and tokens rather than message count, so one heavy task can consume the full trial, and used trial allowance is not refunded or replaced.
 
-Put weekly refreshes plus top-ups into the annual budget calculation. To work out the budget, see <NoteLink slug="ai-usage-pricing-budget">Can an Annual IT Budget Handle Usage-Based AI Pricing?</NoteLink>.
+## Is Grok Bot billed separately from xAI API billing and legacy plans?
 
-## How legacy plans and SuperGrok count
+Yes, developer API billing is completely separate. [SpaceXSI API pricing (`api.x.ai`)](https://docs.grok.com/developers/pricing) charges per million tokens (for example, `grok-4.7` under 200k prompt tokens is $2.00 per million input tokens and $6.00 per million output tokens). API credits and invoices never share a balance with The X Subscription or Grok Bot.
 
-According to the [Cursor plans and billing docs](https://cursor.com/help/grok-bot/plans), the legacy plans Pro, Pro+, Ultra, and Cursor Teams include Grok Bot. Weekly usage is highest on Ultra, then Pro+, then Pro. Older accounts can link a personal SuperGrok, SuperGrok Plus, SuperGrok Heavy, or X Premium+ subscription for usage. SuperGrok Lite is not included.
-
-Linking is a usage grant. It is not a Cursor plan, and it cannot be unlinked and moved to another account. Usage from the two sides does not stack. The side with more weekly usage applies. Users on The X Subscription do not need to link.
-
-According to the [Cursor mobile guide](https://cursor.com/help/grok-bot/mobile), if your account already includes Grok Bot, sign in on the phone with the same Cursor account. Do not buy a second subscription in the app store.
+Existing subscribers on legacy plans do not have to switch, and switching to The X Subscription is permanent once completed. Under [the Grok Bot subscription docs](https://docs.grok.com/x-subscription/grok-bot) and [legacy pricing docs](https://docs.grok.com/build/agents-window/help/account-and-billing/pricing), legacy Cursor paid plans (Pro $20/mo, Pro+ $60/mo, Ultra $200/mo) and self-serve Cursor Teams include Grok Bot. Older accounts can also link a personal SuperGrok, SuperGrok Plus, SuperGrok Heavy, or X Premium+ subscription for usage (SuperGrok Lite is excluded). Linked allowances do not stack; the higher weekly allowance applies. If your desktop account already includes Grok Bot, sign in with that same account on mobile instead of buying a second app store subscription.
 
 ## Grok Bot pricing: FAQ
 
-### Can Plus use Grok Bot?
+### Is Grok Bot free to use, or does it offer a free trial?
 
-No. According to the Cursor plans and billing docs, Plus and Free do not include Bot access. You need to upgrade to the Premium, Super, or Ultra tier.
+No permanent free tier includes Grok Bot. Both Free ($0) and Plus ($8/mo) exclude Bot access, so you need Premium ($30/mo), Super ($100/mo), or Ultra ($200/mo). Where a trial is offered, it is a one-time usage allowance with a seven-day cap metered by Agent steps and tokens, and spent trial usage is not replaced.
 
-### One task used up the trial allowance. Can it be replaced?
+### How much does Grok Bot cost across individual, Team, and Ultra plans?
 
-No. The trial is a single usage allowance with a separate seven-day limit. Used allowance is not refunded or replaced. To keep using Grok Bot, upgrade to Premium, Super, or Ultra.
+Individual and Teams plans cost the same per seat: $30/mo for Premium (4x weekly base pool), $100/mo for Super (15x), and $200/mo for Ultra (50x), with annual billing at $300, $1,000, and $2,000 per year. Teams adds centralized billing, admin controls, mixable seat tiers, and a shared prepaid balance for extra usage, while Enterprise adds organization-wide pooled usage and invoicing.
 
-### If a team buys an X Subscription plan, can everyone use Grok Bot?
+### How do Grok Bot top-ups work, and is billing separate from xAI API?
 
-When a team buys The X Subscription, every paid seat (Premium, Super, Ultra) includes Grok Bot, and usage comes out of that seat's weekly pool. Large organizations that need invoices, a shared usage pool, or advanced security look at Enterprise.
+When your weekly pool runs out, buy prepaid credits or turn on Auto Top-up at `grok.com/dashboard` and set a monthly additional usage cap to limit spend. Both The X Subscription and its prepaid top-up balance are billed separately from `api.x.ai` token-based API billing, and credits cannot move between the two.

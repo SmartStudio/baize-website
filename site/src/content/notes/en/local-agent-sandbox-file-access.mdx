@@ -1,17 +1,19 @@
 ---
-title: "Local Agent Sandboxes: Which Directories Can It Read and Write?"
-seoTitle: "Local Agent Sandbox: What Can It Read and Write?"
-description: Developers who run coding agents locally rely on a local agent sandbox to limit file system access. Write access defaults to the project directory and temp paths. Read access is broader, so credential files need a separate block. Outbound requests pass through a domain allowlist. Before rollout, verify the isolation by running a command the sandbox should block.
+title: 'Local Agent Sandboxes: Which Directories Can It Read and Write?'
+seoTitle: 'Local Agent Sandbox: Restrict File Reads & Writes Outside Working Dir'
+description: 'Local coding agent sandboxes restrict writes to the working directory and temp paths, but read access stays broad by default so credentials need denyRead rules. IP or domain allowlists alone cannot stop credential exfiltration or MCP bypasses.'
+seoDescription: 'How do local coding agent sandboxes restrict file reads and writes outside the working directory? Compare Claude Code and Codex sandbox modes, denyRead credential blocks, and why IP allowlists are not enough.'
 lang: en
 pubDate: 2026-11-01
+updatedDate: 2026-12-07
 category: 安全可信
 relatedService: consulting
 ctaVariant: consulting
 author: Baize AI
 draft: false
 cover: ../media/local-agent-sandbox-file-access-cover.webp
-coverAlt: A robot at a desk inside a glass box leafing through a green folder, while a key outside the box is held back by a wall, on a dark green background
-sourceHash: 'a07d8bf33421'
+coverAlt: 'A robot at a desk inside a glass box leafing through a green folder, while a key outside the box is held back by a wall, on a dark green background'
+sourceHash: '20a5031f4ede'
 ---
 
 According to a [Google Cloud blog post](https://cloud.google.com/blog/topics/ai-infrastructure/introducing-agent-compute-engine-and-expanded-agent-governance) published on October 22, 2026, Google announced Agent Compute Engine. It gives each agent a hardware-isolated virtual machine with its own kernel. Credentials are injected from outside the VM, and a preview is expected in the coming months. The cloud handles isolation at the infrastructure layer. When developers run coding agents on their own computers, they rely on a local agent sandbox to set what the agent can read and where it can write. Writes default to the project and temp directories only. Reads default to broad access, so credentials need a separate block. The network has no direct outbound route by default. The sandbox only constrains the processes it wraps.
@@ -32,11 +34,11 @@ By default, sandboxed processes can read most ordinary directories on the machin
 
 To control sensitive directories, enable a `denyRead` rule or the `credentials` setting in the configuration and add key paths to the deny-read list. Companies opening up model-driven coding should do it in stages. For the path, see <NoteLink slug="agent-tool-permission-ladder">Agent Permission Management: How to Set Tool Access Levels and What to Grant First</NoteLink>. First make sure read-only and limited writes are under control, then open system-level execution step by step.
 
-## Network limits and execution blind spots outside the sandbox
+## Network limits, why IP allowlists alone are not enough, and blind spots
 
 Inside the sandbox there is no direct route to the public internet. Outbound requests go through a local proxy and pass only for allowed domains, and the allowlist starts empty. For a domain not on the list, the agent either asks for confirmation or refuses, depending on the current permission mode.
 
-The sandbox wraps only shell commands. Claude's built-in file tools, MCP servers, and hooks run outside it. The official docs state that the sandbox lowers risk but is not a complete isolation boundary. The mechanism is built on the open-source [sandbox-runtime repository](https://github.com/anthropics/sandbox-runtime), which is labeled Beta Research Preview. For what to check on connected MCP servers, see <NoteLink slug="mcp-server-security-review">MCP Security Risks: Which 4 Items Should You Review Before Connecting?</NoteLink>. If an MCP server has uncontrolled read and write access, a command-line sandbox alone cannot stop data leaks.
+In a shared or local sandbox, **IP and domain allowlists alone do not stop data exfiltration**. Once an allowlist permits GitHub, package registries, object storage, or an internal API, a process with broad read access can embed secrets from `~/.ssh`, `.env`, or sibling repositories into outbound requests to those allowed hosts. On top of that, the sandbox wraps only shell commands; Claude's built-in file tools, MCP servers, and hooks run outside it. The official docs state that the sandbox lowers risk but is not a complete isolation boundary (for container or VM isolation vs process sandboxes, see <NoteLink slug="opensandbox-vs-sandbox-runtime-selection">Agent Sandbox Selection: OpenSandbox or sandbox-runtime?</NoteLink>). The mechanism builds on the open-source [sandbox-runtime repository](https://github.com/anthropics/sandbox-runtime), labeled Beta Research Preview. For what to check on connected MCP servers, see <NoteLink slug="mcp-server-security-review">MCP Security Risks: Which 4 Items Should You Review Before Connecting?</NoteLink>. If an MCP server has uncontrolled read and write access, a command-line sandbox or IP allowlist cannot stop leaks.
 
 ## Run a command that should be denied before real use
 
