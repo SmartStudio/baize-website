@@ -1,36 +1,58 @@
 ---
-title: "Stripe Hong Kong Individual Account: Who Can Open One Without a Company?"
-seoTitle: "Stripe Hong Kong Individual Account: Who Qualifies?"
-description: The rule that you can open a Stripe Hong Kong individual account without a company holds only for Hong Kong residents with an HKID. A merchant with no HKID but a Business Registration Certificate registers a sole proprietorship account. A mainland China seller with neither cannot open one through the individual route, and can consider a company account or another payment method.
+title: 'Stripe Hong Kong Individual Account: Who Can Open One Without a Company?'
+seoTitle: 'Stripe Hong Kong: Individual vs Business Account & Bank Requirements'
+description: 'Opening a Stripe Hong Kong individual account without a company applies only to Hong Kong residents with an HKID. Non-HK founders without an HKID or local residence need a Hong Kong company business account, and all payouts require a local Hong Kong bank account.'
+seoDescription: 'Compare Stripe Hong Kong individual, sole proprietorship, and HK business accounts: BRC and CI verification documents, overseas founder rules, HK bank payouts, and 3.4% card fees.'
 lang: en
 pubDate: 2026-11-01
+updatedDate: 2026-12-07
 category: 企业落地
 relatedService: consulting
 ctaVariant: consulting
 author: Baize AI
 draft: false
 cover: ../media/stripe-hk-individual-account-global-payments-cover.webp
-coverAlt: A row of blank coins travels along a green band of light through a turnstile and drops into a pillared bank building model on the right, on a dark green background
-sourceHash: '96e28f06a005'
+coverAlt: 'A row of blank coins travels along a green band of light through a turnstile and drops into a pillared bank building model on the right, on a dark green background'
+sourceHash: 'a0fbc24cde67'
 ---
 
-"You can open a Stripe Hong Kong individual account without a company" holds only for residents who hold an HKID and live in Hong Kong. People with no HKID but a Hong Kong Business Registration Number (BRN) open a Sole Proprietorship account. Mainland China residents with neither cannot open one. They can consider opening an account under a company, or use another payment method.
+"You can open a Stripe Hong Kong individual account without a company" holds only for residents who hold an HKID and live in Hong Kong. People with no HKID who hold a Hong Kong Business Registration Number (BRN) and live in Hong Kong open a Sole Proprietorship account. Mainland China or overseas founders with neither cannot use the individual route and must open a Hong Kong company business account or choose another payment processor.
 
 import noteFig from '../media/stripe-hk-individual-account-global-payments-fig-en.webp'
+import NoteTable from '../../../components/notes/NoteTable.astro'
 
 <Figure src={noteFig} alt="Four steps left to right, joined by green arrows: a magnifier over a blank card, a small house with a green pin in its roof, a globe with a green pin and a padlock, and a blank card dropping a coin into a bank building, each with an English label plate" caption="Figure: Stripe Hong Kong Individual Account | Hong Kong Bank Payouts" width="wide" border />
 
-This note starts from [a post by nemo](https://x.com/i/status/2015804404004438366). Several points in the post do not match Stripe's current rules. The official pages take precedence.
+This note starts from [a post by nemo](https://x.com/i/status/2015804404004438366). Several points in that post do not match Stripe's current rules. Official Stripe documentation takes precedence below.
 
-## First, find which case you are
+## Stripe Hong Kong individual vs business account: which entity applies
 
-Check your documents before you sign up. Each type of entity has its own entry point and its own document requirements.
+Check your entity type, identity document, and country of residence before activating an account. Stripe Hong Kong individual, sole proprietorship, and company accounts enforce different residency and verification rules.
+
+<NoteTable
+  caption="Stripe Hong Kong individual, sole proprietorship, and company account comparison"
+  columns={['Account type', 'Identity document', 'Business registry docs', 'Can owners live overseas?', 'Payout bank account']}
+  rows={[
+    ['Individual', 'HKID front and back scan', 'No company required', 'No, must live in Hong Kong', 'Matching Hong Kong local bank account'],
+    ['Sole Proprietorship', 'Accepted government ID', 'Hong Kong Business Registration Number (BRN)', 'No, must live in Hong Kong', 'Matching Hong Kong local bank account'],
+    ['Business (HK Company)', 'Valid passport for overseas representatives', 'Business Registration Certificate (BRC) and Certificate of Incorporation (CI)', 'Yes, directors and reps may live overseas', 'Hong Kong bank account in company legal name'],
+  ]}
+/>
 
 Case one is a resident who holds an HKID and lives in Hong Kong. An individual account does not need a company. For identity, submit front and back scans of the Hong Kong Identity Card. For proof of address, use the HKID or a bank statement from the last 6 months. (Sources: [Requirements for Hong Kong businesses](https://support.stripe.com/questions/requirements-for-hong-kong-based-businesses), [Hong Kong proof of address page](https://docs.stripe.com/acceptable-verification-documents?country=HK&document-type=address), checked 2026-10-26)
 
-Case two is a person with no HKID but a Hong Kong Business Registration Number (BRN). Stripe individual accounts do not accept non-Hong Kong identity numbers. With no HKID but a business registration number, choose Sole Proprietorship at activation. A sole proprietorship account also requires the person to live in Hong Kong. Hong Kong law requires any business operating in Hong Kong, whether a sole proprietorship, partnership, or limited company, to apply for business registration with the Inland Revenue Department within 1 month of starting. (Sources: [Requirements for Hong Kong businesses](https://support.stripe.com/questions/requirements-for-hong-kong-based-businesses), [CLIC, Hong Kong's Community Legal Information Centre](https://www.clic.org.hk/en/topics/businessAndCommerce/setting_up_business_in_Hong_Kong/types_of_business_organisation/q2), checked 2026-10-26)
+Case two is a person with no HKID but a Hong Kong Business Registration Number (BRN). Stripe individual accounts do not accept non-Hong Kong identity numbers. With no HKID and an active BRN, choose Sole Proprietorship at activation. A sole proprietorship account also requires the person to live in Hong Kong. Hong Kong law requires any business operating in Hong Kong, whether a sole proprietorship, partnership, or limited company, to apply for business registration with the Inland Revenue Department within 1 month of starting. (Sources: [Requirements for Hong Kong businesses](https://support.stripe.com/questions/requirements-for-hong-kong-based-businesses), [CLIC, Hong Kong's Community Legal Information Centre](https://www.clic.org.hk/en/topics/businessAndCommerce/setting_up_business_in_Hong_Kong/types_of_business_organisation/q2), checked 2026-10-26)
 
-Case three is a mainland China resident with neither. Per the official pages, they can open neither an individual nor a sole proprietorship account. Company accounts follow different rules. A person representing a Hong Kong company who has no HKID can use another government-issued document, and the company's owners or representatives can be overseas. (Sources: [Requirements for Hong Kong businesses](https://support.stripe.com/questions/requirements-for-hong-kong-based-businesses), [Hong Kong proof of address page](https://docs.stripe.com/acceptable-verification-documents?country=HK&document-type=address), checked 2026-10-26)
+Case three is a mainland China or overseas founder with neither. Per the official pages, they can open neither an individual nor a sole proprietorship account and must apply through a Hong Kong company business account. (Sources: [Requirements for Hong Kong businesses](https://support.stripe.com/questions/requirements-for-hong-kong-based-businesses), [Hong Kong proof of address page](https://docs.stripe.com/acceptable-verification-documents?country=HK&document-type=address), checked 2026-10-26)
+
+## What documents are required for a Stripe Hong Kong business account?
+
+When onboarding a Hong Kong limited company, Stripe checks four KYC document groups (Sources: [Acceptable verification documents for Hong Kong](https://docs.stripe.com/acceptable-verification-documents?country=HK&document-type=company), [Requirements for Hong Kong businesses](https://support.stripe.com/questions/requirements-for-hong-kong-based-businesses), checked 2026-12-07):
+
+1. **Legal entity registration**: a valid Business Registration Certificate (BRC) issued by Hong Kong's Inland Revenue Department and the Certificate of Incorporation (CI), clearly showing the legal company name, registered address, and registration number without expiration or cropping.
+2. **Account representative and beneficial owners**: identity verification for the representative setting up the account and any beneficial owner who ultimately owns or controls 25% or more of the company. When a linked person lives outside Hong Kong, Stripe requires a valid passport captured directly as an original photo or PDF scan, not a screenshot.
+3. **No single-document reuse**: under Stripe's common verification rules, one document cannot satisfy two separate checks at the same time. If both identity and address verification are requested, submit two distinct documents.
+4. **Hong Kong bank account ownership**: the linked Hong Kong bank account must match the legal business name in your Stripe Dashboard. When verification is requested, upload a bank statement or bank verification letter listing the bank name, branch, legal holder name, and matching account number.
 
 ## Three risks to check before you sign up
 
@@ -64,16 +86,16 @@ Stripe can suspend service immediately if it reasonably believes there is a lega
 
 Once payments on your own export site work, orders need to trace back to the source of the inquiry. For the method, see <NoteLink slug="export-site-geo-lead-attribution">GEO for B2B Export Websites: How to Attribute AI-Sourced Inquiries</NoteLink>. Customer leads collected in chat tools also need records. For details, see <NoteLink slug="export-inquiry-whatsapp-email-attribution">How to Record Lead Source When AI Sorts WhatsApp and Email Inquiries</NoteLink>. Only when payment records and inquiry records match do you know which channel brought the paid orders.
 
-## Stripe Hong Kong individual account: FAQ
+## Stripe Hong Kong individual and business accounts: FAQ
 
-### A customer pays in euros. With a US dollar account added, is the payment still converted?
+### Can a mainland China founder or non-HK resident open a Stripe Hong Kong account?
 
-Yes. For each settlement currency Stripe needs a separate Hong Kong bank account in that currency. With only Hong Kong dollar and US dollar accounts linked, a euro payment is converted to the default currency automatically, with a 2% conversion fee. (Sources: [Stripe Hong Kong pricing page](https://stripe.com/en-hk/pricing), [Multi-currency settlement docs](https://docs.stripe.com/payouts/multi-currency-settlement), checked 2026-10-26)
+Not as an individual or sole proprietor, because both routes require living in Hong Kong. A non-HK resident opens a Stripe Hong Kong business account through a registered Hong Kong company using its Business Registration Certificate (BRC), Certificate of Incorporation (CI), valid passports for overseas representatives and 25%+ beneficial owners, and a matching Hong Kong corporate bank account.
 
-### How much does one customer chargeback cost?
+### How much do currency conversion and chargebacks cost on Stripe Hong Kong?
 
-Each dispute received has an HK$85 handling fee. Contesting it by hand costs another HK$85, which is returned if you win and kept if you lose. On a refund, the original transaction fee and conversion fee are not returned either. (Source: [Stripe Hong Kong pricing page](https://stripe.com/en-hk/pricing), checked 2026-10-26)
+Each settlement currency requires a separate Hong Kong bank account in that currency; payments in unconfigured currencies convert automatically at a 2% fee. Each dispute received costs HK$85, and contesting it manually costs another HK$85 (returned if you win, kept if you lose), while original transaction and conversion fees are not refunded. (Sources: [Stripe Hong Kong pricing page](https://stripe.com/en-hk/pricing), [Multi-currency settlement docs](https://docs.stripe.com/payouts/multi-currency-settlement), checked 2026-10-26)
 
-### Can a Stripe Hong Kong individual account only pay out to a Hong Kong bank card?
+### Can a Stripe Hong Kong account only pay out to a Hong Kong bank account?
 
-US dollar payouts cost 1%, minimum US$5, and can only go to a bank account in Hong Kong. Hong Kong dollars can also only be paid out in Hong Kong. Whether Hong Kong dollars or US dollars, funds can only go to a local Hong Kong bank account. They cannot be paid out directly to a mainland China bank card. (Sources: [Stripe Hong Kong pricing page](https://stripe.com/en-hk/pricing), [Multi-currency settlement docs](https://docs.stripe.com/payouts/multi-currency-settlement), [Stripe payouts docs](https://docs.stripe.com/payouts), checked 2026-10-26)
+Yes. For both individual and company accounts, HKD and USD funds can only pay out to a local Hong Kong bank account matching the account holder's legal name, never directly to a mainland China bank card. USD payouts charge 1% (minimum US$5), with a US$20 manual minimum and US$100 automatic minimum. (Sources: [Stripe Hong Kong pricing page](https://stripe.com/en-hk/pricing), [Multi-currency settlement docs](https://docs.stripe.com/payouts/multi-currency-settlement), [Stripe payouts docs](https://docs.stripe.com/payouts), checked 2026-10-26)

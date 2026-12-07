@@ -1,7 +1,10 @@
 ---
 title: Stripe 香港个人账户：谁能开，没有公司怎么收款？
-description: 开设 Stripe 香港个人账户，没有公司也能开的规则只对持有 HKID 的香港居民成立。没有香港身份证但有商业登记证的商户需要注册独资账户，两样都没有的内地卖家无法通过个人通道开户收款，可以考虑公司主体开户或换别的收款方式。
+seoTitle: 'Stripe 香港个人账户 vs 企业账户：开户材料、香港银行户口与费率'
+description: 开设 Stripe 香港个人账户，没有公司也能开的规则只对持有 HKID 且住在香港的居民成立。没有香港身份证但有商业登记证的商户需要注册独资账户，两样都没有的内地或海外创始人需通过香港有限公司（企业账户）开户，资金均须提现至香港本地银行账户。
+seoDescription: '对比 Stripe 香港个人账户（個人戶口）、独资账户与香港企业账户的资格、居住地规则、商业登记证与公司注册证材料、香港銀行戶口绑定及 3.4% 刷卡与 1% 美元出款费率。'
 pubDate: 2026-10-27
+updatedDate: 2026-12-07
 category: 企业落地
 relatedService: consulting
 ctaVariant: consulting
@@ -11,23 +14,43 @@ cover: ./media/stripe-hk-individual-account-global-payments-cover.webp
 coverAlt: 深墨绿底上，一排空白硬币沿绿色光带穿过一道闸机，落进右侧一座带立柱的银行建筑模型
 ---
 
-Stripe 香港个人账户「没有公司也能开」，只对持有 HKID、住在香港的居民成立。没有 HKID、只有香港商业登记号（BRN）的，开独资（Sole Proprietorship）账户。两样都没有的内地居民开不了，可以考虑用公司主体开户，或者换别的收款方式。
+Stripe 香港个人账户「没有公司也能开」，只对持有 HKID、住在香港的居民成立。没有 HKID、只有香港商业登记号（BRN）且住在香港的，开独资（Sole Proprietorship）账户。两样都没有的内地居民或非香港居民开不了个人户，需要通过香港有限公司注册企业账户（Business Account），或者换别的收款方式。
 
 import noteFig from './media/stripe-hk-individual-account-global-payments-fig.webp'
+import NoteTable from '../../components/notes/NoteTable.astro'
 
 <Figure src={noteFig} alt="从左到右四步，绿色箭头相连：放大镜照着一块空白卡片、屋顶插着绿色定位针的小房子、插着一枚绿色定位针并挂着锁的地球仪、一张空白卡片把硬币投进银行建筑" caption="图：「Stripe 香港个人账户」｜「港卡提现」" width="wide" border />
 
-这篇从 [nemo 的帖子](https://x.com/i/status/2015804404004438366)出发。帖子里有几处和 Stripe 现行规则对不上，以官方页面为准。
+这篇从 [nemo 的帖子](https://x.com/i/status/2015804404004438366)出发。帖子里有几处和 Stripe 现行规则对不上，以下全部以 Stripe 官方页面为准。
 
-## 先对号入座：你属于哪一种
+## Stripe 香港个人账户 vs 企业账户：三类主体怎么选
 
-开户前先核对证件。不同主体入口不同，提交材料也不同。
+开户前先核对主体类型、证件和居住地。Stripe 香港个人户（個人戶口）、独资户和有限公司企业户的入口、审核文件与海外负责人规则完全不同。
+
+<NoteTable
+  caption="Stripe 香港三类账户资格与材料对比"
+  columns={['账户类型', '证件要求', '公司/登记文件', '负责人能否住海外', '收款提现账户']}
+  rows={[
+    ['个人账户（Individual）', '香港身份证（HKID）正反面', '不需要公司', '不能，必须住在香港', '同名香港本地银行户口'],
+    ['独资账户（Sole Proprietorship）', '有效身份证明（无 HKID 可按指引交政府签发证件）', '香港商业登记证（BRN）', '不能，必须住在香港', '同名香港本地银行户口'],
+    ['企业账户（Hong Kong Company）', '无 HKID 的海外代表须交有效护照', '商业登记证（BRC）+ 公司注册证明书（CI）', '可以，企业代表与董事可在海外', '与公司法定名称一致的香港银行户口'],
+  ]}
+/>
 
 第一种是持 HKID、住在香港的居民。开个人户不需要公司，身份证件交香港身份证正反面扫描，地址证明可以用 HKID 或 6 个月内的银行月结单。（来源：[香港商户要求](https://support.stripe.com/questions/requirements-for-hong-kong-based-businesses)、[香港地址证明页](https://docs.stripe.com/acceptable-verification-documents?country=HK&document-type=address)，2026-10-26 查）
 
 第二种是没有 HKID、但有香港商业登记号（BRN）的人。Stripe 个人账户不收非香港身份证号；没有 HKID 但有商业登记号，激活时选独资（Sole Proprietorship）。独资账户同样要求本人住在香港。香港本地法规规定，在香港经营业务不论独资、合伙或有限公司，开业 1 个月内要向税务局办商业登记。（来源：[香港商户要求](https://support.stripe.com/questions/requirements-for-hong-kong-based-businesses)、[香港社区法网](https://www.clic.org.hk/en/topics/businessAndCommerce/setting_up_business_in_Hong_Kong/types_of_business_organisation/q2)，2026-10-26 查）
 
-第三种是两样都没有的内地居民。按官方页面，个人户和独资户都开不了。公司账户的规则不同：代表香港企业、没有 HKID 的人可以用其他政府签发的证件，公司的负责人或代表也可以在海外。（来源：[香港商户要求](https://support.stripe.com/questions/requirements-for-hong-kong-based-businesses)、[香港地址证明页](https://docs.stripe.com/acceptable-verification-documents?country=HK&document-type=address)，2026-10-26 查）
+第三种是两样都没有的内地或海外创始人。按官方页面，个人户和独资户都开不了，只能走香港公司企业账户。（来源：[香港商户要求](https://support.stripe.com/questions/requirements-for-hong-kong-based-businesses)、[香港地址证明页](https://docs.stripe.com/acceptable-verification-documents?country=HK&document-type=address)，2026-10-26 查）
+
+## 香港企业账户（Business Account）开户要交哪些材料？
+
+代表香港有限公司开通企业账户时，Stripe 按了解你的客户（KYC）规则核验四组信息（来源：[香港可接受验证文件](https://docs.stripe.com/acceptable-verification-documents?country=HK&document-type=company)、[香港商户要求](https://support.stripe.com/questions/requirements-for-hong-kong-based-businesses)，2026-12-07 查）：
+
+1. **法律实体文件**：香港税务局签发的有效商业登记证（Business Registration Certificate, BRC）与公司注册证明书（Certificate of Incorporation, CI），文件上必须清晰显示公司法定名称、注册地址与登记编号，且未过期。
+2. **账户代表与最终受益人（UBO）**：提交账户代表的身份证明，若代表或董事居住在海外，须交有效护照原件照片或直接扫描的 PDF（不收截图、不收裁剪件）。持股或控制权达 25% 及以上的最终受益人同样需要登记并配合身份核验。
+3. **文件复用限制**：根据 Stripe 通用验证规则，同一份文件不能同时拿来顶替两项验证要求，例如需要同时验证身份和地址时，必须提交两份不同的文件。
+4. **香港银行户口核验**：绑定的香港银行户口户名必须与 Stripe 后台填写的公司法定名称一致，风控触发时需提供列明银行名称、分行、户名与账号的银行月结单或开户确认函。
 
 ## 开户前先看三个风险
 
@@ -39,13 +62,13 @@ import noteFig from './media/stripe-hk-individual-account-global-payments-fig.we
 
 3. **账户上线后国家改不了**：正式账户激活后，不能更改业务国家；想换国家只能新建。对个人来说，账户国家指开展业务的国家或地区。（来源：[账户设置文档](https://docs.stripe.com/get-started/account/set-up)、[Stripe 服务协议](https://stripe.com/en-hk/legal/ssa)，2026-10-26 查）
 
-## 费用和港卡提现怎么算
+## 费用和香港银行户口（港卡）提现怎么算
 
 收款成本分两块：刷卡时扣的交易费，出款时扣的费用。费率按卡种、币种分别算。
 
 买家刷香港本地卡，每笔收 3.4% + HK$2.35；以美元结算刷卡每笔收 3.4% + US$0.30。境外卡加收 0.5%；需要换汇再加收 2%。支付宝和微信支付收 2.2% + HK$2.00。账户没有开户费、月费和关户费。退款时原交易手续费和换汇费不退。收到一笔争议收 HK$85；人工应诉再收 HK$85，赢了退回，输了不退。（来源：[Stripe 香港定价页](https://stripe.com/en-hk/pricing)，2026-10-26 查）
 
-资金回流主要通过港卡提现。香港账户的港币只能出到香港的银行；美元也只能出到香港的银行，收出款金额 1%，最低 US$5。手动出款最低 US$20，自动出款最低 US$100。每配置一种结算币种，要单独绑一个同币种的香港银行账户。（来源：[Stripe 香港定价页](https://stripe.com/en-hk/pricing)、[多币种结算文档](https://docs.stripe.com/payouts/multi-currency-settlement)，2026-10-26 查）
+资金回流主要通过香港银行户口提现。香港账户的港币只能出到香港的银行；美元也只能出到香港的银行，收出款金额 1%，最低 US$5。手动出款最低 US$20，自动出款最低 US$100。每配置一种结算币种，要单独绑一个同币种的香港银行账户。（来源：[Stripe 香港定价页](https://stripe.com/en-hk/pricing)、[多币种结算文档](https://docs.stripe.com/payouts/multi-currency-settlement)，2026-10-26 查）
 
 首笔真实付款后，首次出款通常 7 到 14 天完成，视行业、国家和风险等级而定。手动出款通常 1 到 4 个工作日到账。新用户不能马上用即时出款。港卡提现时，客户付美元且绑了香港美元账户，避开 2% 换汇费；付未配置币种会自动换成默认币种并收 2% 换汇费；小额美元出款扣最低 US$5。（来源：[Stripe 香港定价页](https://stripe.com/en-hk/pricing)、[多币种结算文档](https://docs.stripe.com/payouts/multi-currency-settlement)、[Stripe 出款文档](https://docs.stripe.com/payouts)，2026-10-26 查）
 
@@ -61,16 +84,16 @@ Stripe 合理认为违法或违约可立即暂停服务，也可设保证金扣�
 
 独立站收款跑通以后，订单要能对回询盘来源，分析方法见 <NoteLink slug="export-site-geo-lead-attribution">外贸独立站做 GEO，询盘从哪归因</NoteLink>。聊天工具沉淀的客户线索也要记录，处理细节见 <NoteLink slug="export-inquiry-whatsapp-email-attribution">询盘来源怎么记：AI 分拣 WhatsApp 询盘后</NoteLink>。收款记录和询盘记录对上，才知道哪个渠道带来了付款订单。
 
-## Stripe 香港个人账户：常见问题
+## Stripe 香港个人账户与企业账户：常见问题
 
-### 客户用欧元付款，加了美元账户还会换汇吗？
+### 内地居民或非香港居民，能开 Stripe 香港个人账户（個人戶口）还是必须用香港公司？
 
-会换汇。Stripe 每配置一种结算币种，要单独绑一个同币种的香港银行账户。只绑港币和美元账户时，客户用欧元付款，会自动换成默认币种入账，并收 2% 换汇费。（来源：[Stripe 香港定价页](https://stripe.com/en-hk/pricing)、[多币种结算文档](https://docs.stripe.com/payouts/multi-currency-settlement)，2026-10-26 查）
+非香港居民且没有 HKID 时，不能开个人账户或独资账户，因为这两类账户要求本人住在香港。需要用香港注册的有限公司开设企业账户，由海外负责人用有效护照配合商业登记证（BRC）、公司注册证明书（CI）及 25% 以上受益人信息完成审核。
 
-### 被客户拒付一次要花多少钱？
+### 客户用欧元付款，加了美元账户还会换汇吗？被拒付一次要花多少钱？
 
-收到一笔争议收 HK$85 处理费。人工应诉再收 HK$85，赢了退回，输了不退。退款时，原交易的手续费和换汇费也不退。（来源：[Stripe 香港定价页](https://stripe.com/en-hk/pricing)，2026-10-26 查）
+会换汇。Stripe 每配置一种结算币种，要单独绑一个同币种的香港银行账户，未配置币种会自动换成默认币种并收 2% 换汇费。收到一笔争议收 HK$85 处理费，人工应诉再收 HK$85（赢了退回，输了不退），退款时原手续费和换汇费不退。（来源：[Stripe 香港定价页](https://stripe.com/en-hk/pricing)、[多币种结算文档](https://docs.stripe.com/payouts/multi-currency-settlement)，2026-10-26 查）
 
-### Stripe 香港个人账户只能提现到港卡吗？
+### Stripe 香港账户只能提现到香港銀行戶口吗？美元提现怎么收费？
 
-美元出款收 1%，最低 US$5，只能出到香港的银行账户；港币也只能出到香港。无论港币还是美元，资金都只能汇入香港本地银行账户，不能直接出款到内地银行卡。（来源：[Stripe 香港定价页](https://stripe.com/en-hk/pricing)、[多币种结算文档](https://docs.stripe.com/payouts/multi-currency-settlement)、[Stripe 出款文档](https://docs.stripe.com/payouts)，2026-10-26 查）
+是的，无论个人户还是公司户，港币和美元都只能出款到与账户主体同名的香港本地银行户口，不能直接汇入内地银行卡。美元出款收出款金额 1%，最低 US$5，手动出款最低 US$20，自动出款最低 US$100。（来源：[Stripe 香港定价页](https://stripe.com/en-hk/pricing)、[多币种结算文档](https://docs.stripe.com/payouts/multi-currency-settlement)、[Stripe 出款文档](https://docs.stripe.com/payouts)，2026-10-26 查）
