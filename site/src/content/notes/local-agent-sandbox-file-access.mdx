@@ -1,7 +1,10 @@
 ---
 title: Agent 本地沙箱：哪些目录能读、哪些能写？
-description: 研发人员在本地运行编码助手，需要依靠 Agent 本地沙箱限制文件系统访问。沙箱写权限默认限定在项目目录与临时路径，读权限相对宽泛且需要单独拦截凭据文件，外网请求通过域名白名单放行。上线前需通过阻断命令验证隔离效果。
+seoTitle: '本地 AI Agent 沙箱如何限制工作目录外的文件读写？（2026 实操）'
+description: 研发人员在本地运行编码助手，需要依靠 Agent 本地沙箱限制工作目录外的文件读写权限。写权限默认限定在项目目录与临时路径，读权限默认偏宽需用 denyRead 单独拦住凭据，且单靠 IP 白名单挡不住本机文件泄露。
+seoDescription: '本地编码 Agent 沙箱怎么限制工作目录之外的文件读写？对比 Claude Code（Seatbelt/bubblewrap）与 Codex 沙箱模式、denyRead 凭据隔离、为什么单靠网络白名单不够。'
 pubDate: 2026-10-26
+updatedDate: 2026-12-07
 category: 安全可信
 relatedService: consulting
 ctaVariant: consulting
@@ -29,11 +32,11 @@ import noteFig from './media/local-agent-sandbox-file-access-fig.webp'
 
 要把敏感目录管住，需在配置里启用 `denyRead` 规则或 `credentials` 项，把密钥路径加入拒读列表。企业开放大模型编码能力时分阶段推进，具体路径见 <NoteLink slug="agent-tool-permission-ladder">Agent 权限管理怎么分级：工具权限先开哪类</NoteLink>。先保障只读与受限写入受控，再逐步开放系统级执行能力。
 
-## 网络限制和沙箱外的执行盲区
+## 网络限制、IP 白名单为什么不够与沙箱盲区
 
 沙箱环境内部没有直连公网出口，外发请求经本机转发并按允许的域名列表放行，允许列表起始为空。不在名单里的域名，按当前权限模式弹出确认或直接拒绝。
 
-沙箱只包 shell 命令，Claude 自带的文件工具、MCP 服务器和 hooks 在沙箱外。官方文档写明沙箱能降低风险，但不是完整的隔离边界。机制基于开源的 [sandbox-runtime 仓库](https://github.com/anthropics/sandbox-runtime)，该仓库标为 Beta Research Preview（研究预览版）。对于挂载的 MCP 服务器，核查要点见 <NoteLink slug="mcp-server-security-review">MCP 安全风险怎么查：接入前先审哪 4 项</NoteLink>。若 MCP 服务器拥有未受控读写权限，单靠命令行沙箱无法堵住数据泄露。
+共享或本地沙箱里，**只配 IP 或域名白名单远远不够**：只要白名单放行了 GitHub、包管理器、对象存储或公司内部接口，拥有宽泛读权限的进程仍然可以把 `~/.ssh`、`.env` 或其他项目目录的凭据夹带进合法域名的请求体里发出去；而且沙箱只包 shell 命令，Claude 自带的文件工具、MCP 服务器和 hooks 都在沙箱外。官方文档写明沙箱能降低风险，但无法替代完整虚拟机隔离（容器与进程级沙箱选型见 <NoteLink slug="opensandbox-vs-sandbox-runtime-selection">Agent 沙箱选型：OpenSandbox 和 sandbox-runtime 各适合什么场景？</NoteLink>）。机制基于开源的 [sandbox-runtime 仓库](https://github.com/anthropics/sandbox-runtime)，该仓库标为 Beta Research Preview（研究预览版）。对于挂载的 MCP 服务器，核查要点见 <NoteLink slug="mcp-server-security-review">MCP 安全风险怎么查：接入前先审哪 4 项</NoteLink>。若 MCP 服务器拥有未受控读写权限，单靠命令行沙箱或网络白名单无法堵住数据泄露。
 
 ## 正式用之前先执行拒绝命令
 

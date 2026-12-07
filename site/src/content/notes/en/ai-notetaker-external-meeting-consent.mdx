@@ -1,23 +1,45 @@
 ---
 title: 'Bringing an AI Notetaker to External Meetings: Whose Consent Do You Need to Record?'
-description: Recording requirements for AI notetakers in external meetings vary by jurisdiction. US federal law and most states use one-party consent, while California and about a dozen states require all-party consent. Under China's Personal Information Protection Law, organizations must provide notice and establish a legal basis. Corporate policies typically require advance notice, stopping immediately if anyone objects, automated retention limits, and strict access controls for meeting minutes.
+seoTitle: 'AI Notetaker on Customer-Hosted Zoom/Teams Calls: Consent & Compliance'
+description: 'When an attendee brings an AI notetaker onto a customer-hosted Zoom or Teams call, the party introducing the tool bears responsibility for disclosure and consent. Compare US one-party vs all-party states, Canada PIPEDA, EU/UK GDPR, China PIPL, and regulated-industry controls.'
+seoDescription: 'Who is responsible for recording disclosure when bringing an AI notetaker to a customer-hosted Zoom or Teams call? Compare US two-party states, Canada PIPEDA, GDPR, and regulated-industry rules.'
 lang: en
 pubDate: 2026-11-17
+updatedDate: 2026-12-07
 category: 企业落地
 relatedService: consulting
 ctaVariant: consulting
 author: Baize AI
 draft: false
 cover: ../media/ai-notetaker-external-meeting-consent-cover.webp
-coverAlt: Top-down view of a white circular conference table with six white chairs on a pale mint background, each seat equipped with a white desktop microphone; one microphone is unplugged, rendered in solid jade green with its cable loose on the table
-sourceHash: '815340b820fe'
+coverAlt: 'Top-down view of a white circular conference table with six white chairs on a pale mint background, each seat equipped with a white desktop microphone; one microphone is unplugged, rendered in solid jade green with its cable loose on the table'
+sourceHash: 'fa29e1782edf'
 ---
 
-When employees bring an AI notetaker into meetings with external clients or vendors, recording rules depend on jurisdiction. US federal law and most states follow one-party consent. California and roughly a dozen other states require all-party consent. Under China's Personal Information Protection Law, data processors must provide notice and establish a lawful basis before processing personal information, with consent being one such basis. For cross-company calls, corporate policies typically enforce a standard rule: notify all participants before recording, and stop immediately if anyone objects. If an external participant objects, employees must turn off transcription or remove the bot from the call. Organizations need four operational controls for external meetings: advance written notice, an immediate right to opt out, scheduled deletion of audio and video recordings by legal and IT teams, and restricted access to generated meeting minutes.
+When an employee brings an AI notetaker into a meeting with clients or vendors, even on a Zoom or Microsoft Teams call hosted by the outside customer, the party introducing the tool and their organization carry the obligation to disclose recording and obtain consent, not the external host. Legal rules vary by jurisdiction: US federal law and most states apply one-party consent while California and roughly a dozen states require all-party consent; Canada's Criminal Code Section 184 is one-party, yet commercial recording and transcription remain governed by PIPEDA and provincial privacy laws such as Quebec's Law 25; the EU and UK require a GDPR Article 6 lawful basis plus Article 13 notice; and China's Personal Information Protection Law requires clear prior notice and a lawful basis. For cross-company calls, corporate policies converge on one operational rule: notify everyone before recording starts, and stop immediately if anyone objects.
 
 import noteFig from '../media/ai-notetaker-external-meeting-consent-fig-en.webp'
+import NoteTable from '../../../components/notes/NoteTable.astro'
 
 <Figure src={noteFig} alt="Four white objects from left to right: an envelope with a jade green seal in front of a desk calendar; a microphone with its base switch toggled to off; an audio archive box under an hourglass; and a folder secured with a lock and two tags, each labeled with an English callout" caption="Figure: AI notetaker | recording consent" width="wide" border />
+
+## Who is responsible on a customer-hosted call? Cross-jurisdiction consent table
+
+Sales and delivery teams often assume that if an outside customer sends the Zoom or Teams invite, the customer host owns recording compliance. In practice, whoever triggers audio capture and sends attendees' voices and statements to a third-party AI vendor acts as the collecting party and must secure approval first.
+
+<NoteTable
+  caption="AI meeting notetaker consent requirements across major jurisdictions"
+  columns={['Jurisdiction / Law', 'Recording & data consent rule', 'Common external-meeting trap']}
+  rows={[
+    ['US federal & majority states', 'One-party consent under federal wiretap law', 'If even one caller sits in an all-party state, the stricter state rule applies'],
+    ['California & ~dozen all-party US states', 'All-party consent required before recording', 'Silent auto-join bots and hidden desktop audio capture have triggered class-action suits'],
+    ['Canada (Criminal Code s. 184 + PIPEDA)', 'Criminal law is one-party, but commercial collection under PIPEDA & provincial PIPA/Law 25 requires meaningful consent', 'Assuming criminal one-party consent exempts business calls from PIPEDA notice'],
+    ['EU / UK (GDPR)', 'Requires Article 6 lawful basis (typically explicit consent for external calls), Articles 13/14 notice, and Article 28 DPA', 'Treating silence after a silent bot joins as valid consent fails GDPR transparency'],
+    ['China (PIPL)', 'Articles 13, 14, 17, and 19 require prominent notice, voluntary informed consent, and minimum retention', 'Asking "can we record?" without disclosing third-party AI processing and retention'],
+  ]}
+/>
+
+In regulated industries such as finance, healthcare, legal services, and public-sector procurement, compliance teams typically require three extra items before allowing an AI notetaker on external calls: a signed Data Processing Agreement (DPA) with explicit no-training commitments, proof that silent auto-join and automatic transcript emailing are disabled, and explicit approval from the customer host or compliance contact before the bot enters the call.
 
 ## Advance written notice before recording starts
 
@@ -57,7 +79,7 @@ When procuring and configuring AI notetakers, organizations must enforce technic
 
 ## Access controls for meeting minutes and blocking post-call chatter
 
-Uncontrolled distribution of transcripts introduces security risks alongside consent and training concerns. eWeek reported in August 2025 that in October 2024, an investment transaction collapsed after an AI transcription tool automatically sent a transcript containing sensitive post-meeting private discussions—recorded after the formal session had ended—to unintended recipients.
+Uncontrolled distribution of transcripts introduces security risks alongside consent and training concerns. eWeek reported in August 2025 that in October 2024, an investment transaction collapsed after an AI transcription tool automatically sent a transcript containing sensitive post-meeting private discussions (recorded after the formal session had ended) to unintended recipients.
 
 To prevent leaks from external meeting records, organizations must restrict access and distribution:
 
@@ -84,3 +106,5 @@ Verbal consent is valid only when the individual is fully informed and the organ
 - [eWeek: Otter.ai Accused of Recording Meeting Participants Without Their Knowledge](https://www.eweek.com/news/otter-transcription-ai-training-lawsuit/)
 - [Laxis: AI Notetakers in Court: What the Granola and Otter Lawsuits Mean for Your Meetings](https://www.laxis.com/blog/ai-notetakers-in-court-granola-otter-lawsuits/)
 - [National People's Congress: Personal Information Protection Law of the People's Republic of China](http://www.npc.gov.cn/npc/c30834/202108/a8c4e3672c74491a80b53a172bb753fe.shtml)
+- [Office of the Privacy Commissioner of Canada: PIPEDA Fair Information Principles](https://www.priv.gc.ca/en/privacy-topics/privacy-laws-in-canada/the-personal-information-protection-and-electronic-documents-act-pipeda/)
+- [EUR-Lex: General Data Protection Regulation (GDPR, Regulation (EU) 2016/679)](https://eur-lex.europa.eu/eli/reg/2016/679/oj)

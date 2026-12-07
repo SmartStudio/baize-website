@@ -1,17 +1,19 @@
 ---
-title: "Brand Monitoring on X with Grok Bot: What the Daily Digest Should Say and When to Escalate"
-seoTitle: "Brand Monitoring on X With Grok Bot: Digest and Escalation"
-description: "Hand X brand monitoring to a Bot. Each digest item gets a link, why it matters, and whether a person must decide. Write escalation rules before it starts."
+title: 'Brand Monitoring on X with Grok Bot: What the Daily Digest Should Say and When to Escalate'
+seoTitle: 'X Brand Sentiment Monitoring & Daily Digests with Grok Bot'
+description: 'Set up automated X/Twitter brand sentiment monitoring and weekday digests with Grok Bot. Keep each item to source link, impact, and whether a human must decide, with read-only drafting and no connected X account needed for public posts.'
+seoDescription: 'How to track brand mentions and sentiment on X with Grok Bot: Overheard and X Brief templates, watch-list files, deduplication, five escalation triggers, and routine queue timing.'
 lang: en
 pubDate: 2026-10-23
+updatedDate: 2026-12-07
 category: 企业落地
 relatedService: consulting
 ctaVariant: consulting
 author: Baize AI
 draft: false
 cover: ../media/grok-bot-x-brand-monitoring-digest-cover.webp
-coverAlt: A column of linked post cards on a screen, one card highlighted in orange, with a hand picking up a phone beside it
-sourceHash: '87f11bd0d30e'
+coverAlt: 'A column of linked post cards on a screen, one card highlighted in orange, with a hand picking up a phone beside it'
+sourceHash: '255e27e414a8'
 ---
 
 If a Bot handles your brand monitoring, the daily digest can be short. Each item needs three things: the link to the original post, why it matters, and whether a person needs to decide. If nothing new came in, the digest is one line: "Nothing to act on today." Write the escalation conditions into the Bot's instructions before it starts. Do not leave the Bot to decide them each day.
@@ -26,6 +28,8 @@ import noteFig from '../media/grok-bot-x-brand-monitoring-digest-fig-en.webp'
 The Grok Bot changelog entry for October 11, 2026 says a Bot can search X and read posts and profiles without connecting your X account. (Source: [Grok Bot changelog](https://x.ai/changelog/bot)) Give it a list of keywords and accounts and it can start the same day.
 
 A template for this already exists. On September 5, Superpower Daily covered X Brief. You give it accounts, topics, or search terms. It groups posts made since the last run by topic, and each item carries a link to the original post. When there is little to report, it writes one line. Links it has already reported are kept in a separate file, so they are not reported again. By default it only drafts: it does not post, reply, like, or send direct messages. (Source: [Superpower Daily](https://superpowerdaily.com/posts/x-brief-turns-x-watch-lists-into-linked-daily-briefs))
+
+Alongside X Brief, SpaceXSI's official Bot marketplace also lists [Overheard](https://x.ai/bot/marketplace/bots/overheard) as a starter template (checked December 2026): it monitors Reddit, Hacker News, news sites, and X for third-party mentions of your brand, name, and URLs, sends a short weekday digest only when items clear your threshold, stays quiet on empty days, and never posts on your behalf.
 
 ## What goes in the digest
 

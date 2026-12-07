@@ -1,7 +1,10 @@
 ---
 title: 多个 Bot 共用云电脑，文件怎么隔离
-description: 同一 Cursor 账号下，多个 Bot 共用云电脑：机器上的文件是共用的，登录态也是。每只 Bot 有自己的桌面（屏幕），那是工作面，不是安全边界。想按岗位分工可以多开 Bot；想按权限隔离文件和凭据，不能指望多开 Bot。
+seoTitle: 'Grok Bot 多人共享与文件隔离：共用云电脑怎么防凭据泄露？'
+description: 同一 Cursor 账号下，多个 Bot 共用一台云电脑、/workspace 文件与浏览器登录态。每只 Bot 独立的屏幕只是工作面，不是安全边界。需要权限与凭据隔离时必须拆成独立用户，团队共享则走 Team Bots 机制。
+seoDescription: '同一账号下多只 Grok Bot 会互看文件吗？团队怎么安全共享 Grok Bot 工作流而不泄露登录凭据？拆解用户级 Firecracker 隔离、/workspace 共享边界与团队共享清单。'
 pubDate: 2026-09-30
+updatedDate: 2026-12-07
 category: 安全可信
 relatedService: consulting
 ctaVariant: consulting
@@ -45,7 +48,7 @@ import noteFig from './media/grok-bot-shared-computer-isolation-fig.webp'
 
 官方 Work 文档写得很直：screens are work surfaces, not security boundaries。不要把「看得见各自的桌面」理解成「文件和登录已按 Bot 切开」。
 
-共享工作区在 `/workspace`。持久项目文件放这里；临时目录和未提交状态当可替换。一只 Bot 写下的文件，另一只 Bot 能接着用——这是交接能少做一遍设置的原因，也是敏感文件不能堆在机器上的原因。
+共享工作区在 `/workspace`。持久项目文件放这里；临时目录和未提交状态当可替换。一只 Bot 写下的文件，另一只 Bot 能接着用，这是交接能少做一遍设置的原因，也是敏感文件不能堆在机器上的原因。
 
 ## 删 Bot 清不掉机器
 
@@ -54,6 +57,14 @@ import noteFig from './media/grok-bot-shared-computer-isolation-fig.webp'
 连接器（插件）是账号级的：装好后，你名下每只 Bot 都能用。OAuth token 留在 Cursor 连接器后端，不落在云电脑磁盘上。浏览器里你亲手登过的网站会话，则仍在那台共用电脑上，所有 Bot 都能碰到。
 
 接入第三方 MCP 服务器之前要查的安全项，见 <NoteLink slug="mcp-server-security-review">MCP 安全风险怎么查：接入前先审哪 4 项</NoteLink>。
+
+## 团队共享 Bot 工作流，怎么不泄露个人凭据？
+
+| 共享方式 | 文件与登录态边界 | 适用场景 | 风险提醒 |
+| --- | --- | --- | --- |
+| 同一账号下多开 Bot | 共用同一台云电脑、`/workspace` 与浏览器会话 | 个人按岗位分工 | 不能拿来隔绝敏感文件或不同项目密钥 |
+| 共享同一 Cursor 账号给多人 | 所有成员混用同一台云电脑与登录会话 | 不推荐 | 无法审计个人操作，离职改密成本极高 |
+| 官方 Team Bots 共享 Bot | 按团队机制共享 Bot 配置与 Slack 协作入口，成员各自保有独立用户虚拟机 | 团队共享成熟工作流 | 管理员需在后台核对是否开启 `Allow Shared Logins` |
 
 ## 实际怎么管
 

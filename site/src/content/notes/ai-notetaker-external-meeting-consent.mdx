@@ -1,7 +1,10 @@
 ---
 title: AI 会议助手进外部会议，录音要谁同意？
-description: AI 会议助手进入外部会议，录音要求因法域而异：美国联邦法和多数州实行一方同意，加州等约十几个州要求全体同意；中国《个人信息保护法》要求告知并具备合法性基础。企业制度通常要求外部会议一律先告知、有人反对就不录，并由法务和 IT 设定保存天数与纪要调阅权限。
+seoTitle: '外部客户会议带 AI 录音纪要（Zoom/Teams）：由谁告知与各国合规对照'
+description: AI 会议助手进入外部会议（包括客户主持的 Zoom/Teams 会议），由带入工具的一方承担告知与征求许可责任。美国联邦与多数州实行一方同意、加州等州要求全体同意，加拿大商业场景受 PIPEDA 约束，欧盟受 GDPR 第六条与第十三条约束，中国《个人信息保护法》要求知情同意。
+seoDescription: '客户主持的 Zoom/Teams 会议里我方带了 AI Notetaker，由谁负责告知和审批？一表对比美国、加拿大 PIPEDA、欧盟 GDPR、中国个保法与受监管行业合规清单。'
 pubDate: 2026-11-17
+updatedDate: 2026-12-07
 category: 企业落地
 relatedService: consulting
 ctaVariant: consulting
@@ -11,11 +14,30 @@ cover: ./media/ai-notetaker-external-meeting-consent-cover.webp
 coverAlt: 浅薄荷底上俯视一张白色圆会议桌和六把白椅，每个座位前一支白色桌面麦克风；其中一支拔掉了插头，整支是翡翠绿，线缆散在桌上
 ---
 
-员工把 AI 会议助手带进包含客户或供应商的外部会议时，录音的法律要求因法域而异。美国联邦法及多数州实行一方同意（one-party consent），加州等约十几个州要求全体同意（all-party consent）；中国《个人信息保护法》要求处理个人信息前履行告知义务并具备合法性基础，同意是其中一种。在跨企业的外部沟通中，企业通常制定明确制度：外部会议一律先告知、有人反对就不录。外部参会人一旦提出异议，员工必须立即关闭 AI 会议助手的转录功能，或将助手移出会议室。企业对外部会议需落实四项规定：入会前书面告知、参会人可随时拒绝、由法务和 IT 定期删除音视频、收紧纪要的分发调阅权限。
+员工把 AI 会议助手带进包含客户或供应商的外部会议时，即便会议由外部客户主持，告知参会人并取得许可的责任仍落在把工具带入会的一方及其所属企业，而不是推给会议主持人。录音与数据处理的法律要求因法域而异：美国联邦法及多数州实行一方同意，加州等约十几个州要求全体同意；加拿大刑法第 184 条虽属一方同意，但商业组织收集语音与转录文字仍受联邦 PIPEDA 及魁北克 25 号法案等隐私法约束；欧盟与英国受 GDPR 第 6 条合法性基础和第 13 条透明度要求约束；中国《个人信息保护法》要求处理前告知并具备合法性基础。在跨企业沟通中，企业制度通常统一按最严口径执行：外部会议一律先告知、有人反对就不录。
 
 import noteFig from './media/ai-notetaker-external-meeting-consent-fig.webp'
+import NoteTable from '../../components/notes/NoteTable.astro'
 
 <Figure src={noteFig} alt="从左到右四个白色物体：台历前一只翡翠绿封口的信封；底座开关拨到关的麦克风；沙漏下的录音文件盒；挂着锁和两块吊牌的文件夹，各配中文标注板" caption="图：「AI 会议助手」｜「录音同意」" width="wide" border />
+
+## 客户主持的 Zoom/Teams 会议由谁告知？跨法域合规对照
+
+很多销售或交付团队容易误判一种场景：会议链接是客户发来的，我方只是参会嘉宾，顺手带了一个 AI Notetaker 进场，以为应该由客户主持人操心合规。实际上，谁触发录音并把外部参会人的语音与言论送往第三方 AI 服务商，谁就是法律上的数据收集方与责任方。
+
+<NoteTable
+  caption="主要法域外部会议使用 AI 会议助手的合规口径对照"
+  columns={['法域 / 法规', '录音与数据许可要求', '商业会议常见误区']}
+  rows={[
+    ['美国联邦及多数州', '刑法层面实行一方同意（one-party consent）', '跨州连线时若有一位参会人在全体同意州，仍按更严法域受约束'],
+    ['美国加州等约十几个州', '实行全体同意（all-party consent）', '未告知静默录屏或后台抓取系统音频已触发集体诉讼'],
+    ['加拿大（刑法第 184 条 + PIPEDA）', '刑法为一方同意，但商业活动受 PIPEDA 及省级隐私法约束，需知情有效同意', '误把刑法一方同意当成商业会议免告知依据'],
+    ['欧盟 / 英国（GDPR）', '须具备第 6 条合法性基础（外部会议通常为明确同意）并满足第 13/14 条告知与第 28 条 DPA', '让机器人静默入会把“没人说话”当默认同意不符合透明度要求'],
+    ['中国（《个人信息保护法》）', '第 13/14/17/19 条要求处理前显著告知、自愿明确同意、最短必要保存期限', '只口头问“能录吗”却不告知第三方 AI 转录与保存用途'],
+  ]}
+/>
+
+在金融、医疗、法律及政府采购等受监管行业，客户合规团队通常还会额外要求三项审批材料：与 AI 供应商签署的数据处理协议（DPA）与不用于模型训练的书面承诺、会前关闭自动入会与全员自动发纪要开关的设置证明，以及客户主持人或法务侧的明确书面许可；未拿到许可前，嘉宾侧一律不得把 AI 机器人带入对方主持的会议室。
 
 ## 入会前书面告知，全员知情才开录
 
@@ -82,4 +104,6 @@ import noteFig from './media/ai-notetaker-external-meeting-consent-fig.webp'
 - [eWeek: Otter.ai Accused of Recording Meeting Participants Without Their Knowledge](https://www.eweek.com/news/otter-transcription-ai-training-lawsuit/)
 - [Laxis: AI Notetakers in Court: What the Granola and Otter Lawsuits Mean for Your Meetings](https://www.laxis.com/blog/ai-notetakers-in-court-granola-otter-lawsuits/)
 - [全国人民代表大会：中华人民共和国个人信息保护法](http://www.npc.gov.cn/npc/c30834/202108/a8c4e3672c74491a80b53a172bb753fe.shtml)
+- [Office of the Privacy Commissioner of Canada: PIPEDA Fair Information Principles](https://www.priv.gc.ca/en/privacy-topics/privacy-laws-in-canada/the-personal-information-protection-and-electronic-documents-act-pipeda/)
+- [EUR-Lex: General Data Protection Regulation (GDPR, Regulation (EU) 2016/679)](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
 
