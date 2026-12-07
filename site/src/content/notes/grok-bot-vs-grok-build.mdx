@@ -1,0 +1,100 @@
+---
+title: Grok Bot 和 Grok Build 有什么区别，分别适合谁？
+seoTitle: 'Grok Bot 和 Grok Build 区别（2026）：定位、收费与额度共用对照'
+description: Grok Build 是面向代码仓库的开发环境（由 Cursor 桌面端、终端 TUI 与 Cloud Agents 组成），Grok Bot 是面向跨应用重复事务的云端代理同事。两者同属 The X Subscription 体系，但 Free 和 Plus 仅含 Grok Build，Premium（$30/月）起才同时包含 Grok Bot 并共享每周第一方额度池。
+seoDescription: '2026 年 Grok Bot 与 Grok Build 完整对比：一表看清定位、运行形态、适用人群、$0-$200 套餐收费差异、周额度池互通规则与模型权限边界。'
+pubDate: 2026-12-07
+category: AI编程
+relatedService: consulting
+ctaVariant: consulting
+author: 白泽明理
+draft: false
+cover: ./media/grok-bot-vs-grok-build-cover.webp
+coverAlt: 浅薄荷底上，左侧摊开的白色活页代码本放着白色折叠尺，右侧带翡翠绿圆形定时旋钮的白色云电脑方块，前方一只白色圆柱电池罐用两根深绿线缆连向左右两者
+---
+
+Grok Build 和 Grok Bot 是 SpaceXSI（xAI）旗下两条定位完全不同的产品线。Grok Build 面向代码仓库与软件工程，提供桌面端开发环境、终端 TUI、Cloud Agents 与代码评审，直接读写本地代码、看 diff 和跑测试。Grok Bot 面向知识工作与跨应用重复事务，为每个账号配一台常驻云电脑，用来在浏览器、邮件、Slack、Microsoft Teams 与 X 上持续执行定时任务。在 The X Subscription 下，Free（$0）和 Plus（$8/月）已经包含 Grok Build，但 Grok Bot 从 Premium（$30/月）档起才纳入，且 Premium 及以上档位共用同一个每周第一方额度池。
+
+import noteFig from './media/grok-bot-vs-grok-build-fig.webp'
+import NoteTable from '../../components/notes/NoteTable.astro'
+
+<Figure src={noteFig} alt="从左到右四站：带翡翠绿扳手的白色文件夹叠、顶部带翡翠绿旋钮的白色云方块、带翡翠绿液位条的白色额度罐、带翡翠绿拨杆的白色双向选择开关，各配中文标注板" caption="图：「Grok Bot 和 Grok Build 区别」｜「Grok Build 收费」" width="wide" border />
+
+## Grok Bot 和 Grok Build 核心差异对照
+
+2026 年 12 月 7 日核查 SpaceXSI 官方文档（The X Subscription 定价页、Grok Build 快速上手文档、Grok Bot 官方常见问题），两者在运行形态、订阅门槛、模型选择与企业控制上的分界线如下。
+
+<NoteTable
+  caption="Grok Build 与 Grok Bot 核心差异对照（2026-12-07 核查）"
+  columns={['对比维度', 'Grok Build（工程开发）', 'Grok Bot（云端代理同事）']}
+  rows={[
+    ['产品定位', '面向代码仓库的 AI 开发平台（含原 Cursor 桌面端、终端 TUI、Cloud Agents、SDK）', '面向跨应用办公与运营流程的常驻 AI 同事'],
+    ['运行形态', '在本地项目目录或 Git 仓库内改代码、审 diff、跑测试，支持 Plan Mode', '每账号一台独立托管的 Linux 云电脑，带浏览器、文件系统与终端，合上电脑也继续跑'],
+    ['主要场景', '读懂陌生仓库、改功能、批量重构、自动化 PR 评审与测试验证', '定时巡检、竞品追踪、舆情摘要、收件箱整理、表单与后台审批流'],
+    ['套餐与计费', 'Free（$0）与 Plus（$8/月）可用受限版；Premium（$30/月）起开放完整功能', 'Free 与 Plus 不含；Premium（$30/月）、Super（$100/月）、Ultra（$200/月）起包含'],
+    ['模型选择与控制', '提供模型选择器与 Auto（Cost/Balance/Intelligence），支持第三方模型，受团队白名单约束', '没有模型选择器，按任务自动调度模型，不受团队 Cursor 模型白名单限制'],
+  ]}
+/>
+
+如果还不清楚 Grok Bot 和普通 Grok 聊天应用的区别，可以先看 <NoteLink slug="grok-bot-vs-grok-app">Grok Bot 和 Grok 的区别：重复活给谁</NoteLink>。简单划分，Grok 聊天解决一次性的问答与出图，Grok Build 解决代码库里的研发交付，Grok Bot 解决跨系统、按周期反复发生的业务动作。
+
+## Grok Build 是什么，和 Grok Bot 各自干什么活？
+
+按 2026 年 12 月 7 日核查的 [Grok Build 快速上手文档](https://docs.grok.com/build/agents-window/get-started/quickstart)，Grok Build 覆盖 macOS 12 及以上（Apple Silicon 与 Intel）、Windows 10 及以上、Linux（`.deb` / `.rpm` 官方仓库与 AppImage）以及 iOS 端。研发人员打开本地项目目录后，按 `Cmd I` 或 `Ctrl I` 调起 Agent，可以在真实代码树里检索入口、解释模块关系、修改文件、打开 diff 视图人工审查并直接触发单测、类型检查与本地构建。处理跨文件大改动时，按 `Shift+Tab` 切进 Plan Mode，先调研仓库并生成方案，等人确认后再动手改代码。
+
+Grok Build 还面向工程团队提供命令行入口、Cloud Agents、Bugbot 代码评审、Rules 仓库规范以及 SDK。对软件团队来说，它的工作对象始终是代码仓库、分支、提交记录和构建流水线。
+
+Grok Bot 的设计目标指向另一类高频痛点。按 [Grok Bot 入门文档](https://docs.grok.com/grok-bot/get-started) 与 [Grok Bot 常见问题](https://docs.grok.com/grok-bot/faq)，每位用户的账号背后绑定一台托管 Linux 云电脑。用户在桌面端、手机端、Slack、Microsoft Teams 或 X Chat 里给一只命名的 Bot 布置岗位职责，例如每天早间汇总收件箱与日历变更、每周跟踪竞品上新与调价，或在 Reddit、Hacker News、新闻站与 X 上盯着品牌提及。Bot 在云电脑的真实浏览器和文件环境里操作，走顺一次流程后存成 Skill 并挂上 Routine 定时执行；需要输入单点登录、验证码或执行发送邮件、花预算、删数据等高影响动作时，弹窗发审批卡片等人点头。
+
+## Grok Build 怎么收费？和 Grok Bot 额度通用吗？
+
+两者都归入 The X Subscription 统一订阅体系，新自助用户不再需要分别购买两份主套餐。根据 2026 年 12 月 7 日核查的 [The X Subscription 定价文档](https://docs.grok.com/x-subscription/pricing) 与 [Grok Build 计费说明](https://docs.grok.com/build/agents-window/help/account-and-billing/pricing)，各档标价（不含税）与包含能力如下：
+
+1. **Free（$0）**：包含有限额度的 Grok Build 核心功能（Agent、Chat、Tab 补全，限第一方 Grok 与 Composer 模型）及标准 X 功能，不包含 Grok Bot。
+2. **Plus（$8/月，年付 $80/年）**：包含基准（Base）第一方周额度池，可在 Grok Chat、Voice、Imagine 以及受限版 Grok Build 中使用。该档位的 Grok Build 锁定固定设置（关闭 Fast、中等推理档），不含 Auto 路由、Cloud Agents、Automations、Bugbot、Origin 与第三方模型，且不包含 Grok Bot；Plus 仅面向个人，不向团队发售。
+3. **Premium（$30/月，年付 $300/年，4x 基准）、Super（$100/月，年付 $1,000/年，15x 基准）、Ultra（$200/月，年付 $2,000/年，50x 基准）**：这三档同时包含完整版 Grok Build 与 Grok Bot。团队版（Teams）同样按座位收取 $30、$100 或 $200 每月，同一工作区内允许混配不同档位座位。
+
+在额度互通上要盯住两条规则。第一，Premium 及以上档位里，Grok Build、Grok Bot 与 Grok 聊天共用该座位的同一个每周第一方额度池，不拆成独立配额；某天在 Grok Build 里跑了大量第一方模型重构，同一周留给 Grok Bot 定时任务的余量会同步减少。第二，在 Grok Build 里调用第三方模型（例如 Opus 5）从来不走每周第一方额度池，从第一次调用起直接扣预付的 Additional Usage 余额；而 Grok Bot 不开放模型选择器，即便后端按任务自动调度了子处理商列表里的第三方模型，账单仍统一计入 Grok Bot 用量。完整的档位刷新与封顶配置，见 <NoteLink slug="grok-bot-pricing-plans">Grok Bot 价格：哪几档套餐能用 Bot？</NoteLink>。
+
+仍在老 Cursor 付费套餐（Pro $20/月、Pro+ $60/月、Ultra $200/月或自助 Cursor Teams）上的老用户，如果不主动切换到 The X Subscription，原有套餐会继续保留并同时拥有 Grok Build 与 Grok Bot 权限；一旦点击合并切换到 The X Subscription，变更不可撤销。
+
+## 权限、工作区与安全边界通用吗？
+
+账号体系打通了，但两者的运行环境与治理边界是分开的，上线团队前必须逐项核对。
+
+第一，工作区与文件不共用。Grok Build 读写的是开发者本机项目目录或受控 Git 仓库；Grok Bot 读写的是云端托管 Linux 虚拟机里的文件系统与浏览器会话。同一个用户账号下的所有 Grok Bot 共用同一台云电脑、文件与登录态，官方明确提醒不要把多个 Bot 当作安全隔离边界。
+
+第二，模型策略不互通。按 [Grok Bot 常见问题](https://docs.grok.com/grok-bot/faq)，团队在 Grok Build（Cursor）后台配置的模型白名单或黑名单不会作用于 Grok Bot；开启 Grok Bot 时管理员会看到专门提示。此外，Grok Bot 需要云端数据存储，如果团队或个人账号仍停留在 Privacy Mode (Legacy)，必须先切换到受支持的隐私模式才能启用。
+
+第三，登录与审批方式不同。两者都支持走企业既有 Cursor SSO，但 Grok Build 的核心风控围绕代码仓权限、规则文件与终端执行审批；Grok Bot 的核心风控围绕云电脑里的业务系统登录态（通过 Vault、密码管理器或 Secure Form 隔离明文密码）以及发送、发布、采购、删除类动作的 Ask first 审批规则。
+
+## 团队和个人怎么分工选型？
+
+个人开发者或运营人员可以按当前手头最耗时的事直接做决定：
+
+- 只写代码、改本地仓库、预算敏感且不需要定时巡检和跨软件自动化：先用 Grok Build 的 Free 或 Plus 档，不需要为 Grok Bot 付 Premium 差价。
+- 既要高频写代码，又要把竞品周报、工单分拣、社媒舆情或日程汇总交出去在后台自动跑：直接开 Premium（$30/月）或 Super（$100/月），一套账号同时管齐 Grok Build 和 Grok Bot，在 `grok.com/dashboard` 的 `Usage` 页一起盯周额度与月度支出封顶。
+- 非研发岗位（销售、运营、财务、法务）：不需要安装 Grok Build 编辑器，直接给对应成员配 Teams 的 Premium 座位，只部署 Grok Bot 客户端并由管理员收口共享登录与审批策略即可。
+
+## Grok Bot 和 Grok Build 区别：常见问题
+
+### 已经在用 Grok Bot 了，还需要单独开通 Grok Build 吗？
+
+不需要单独买第二份订阅。只要账号在 The X Subscription 的 Premium（$30/月）、Super（$100/月）或 Ultra（$200/月）档位，或者在兼容的老 Cursor 付费套餐上，套餐已经同时包含 Grok Bot 和 Grok Build，下载 Grok Build 客户端并用同一个账号登录即可使用。
+
+### Grok Bot 和 Grok Build 能共用工作区、本地文件或模型白名单吗？
+
+不能直接共用。Grok Build 在本地代码目录或 Git 仓库里工作，且遵守团队的模型白名单和黑名单；Grok Bot 在每用户一台的云端电脑里运行，没有模型选择器，也不受团队 Cursor 模型白名单限制。两者共用的是同一账号的登录体系与每周第一方额度池。
+
+### Grok Build 收费标准是什么？和 Grok Bot 用同一个额度池吗？
+
+按 2026 年 12 月 7 日官方文档，The X Subscription 上 Grok Build 在 Free（$0）和 Plus（$8/月）档提供受限能力，Premium（$30/月）、Super（$100/月）、Ultra（$200/月）及同价位 Teams 座位提供完整功能。在 Premium 及以上档位，Grok Build 的第一方模型消耗与 Grok Bot 共用同一个每周额度池，在 Grok Build 里调用第三方模型则另从预付余额扣除。
+
+## 来源
+
+- [The X Subscription 定价文档（SpaceXSI 官方）](https://docs.grok.com/x-subscription/pricing)
+- [The X Subscription 用量限制文档（SpaceXSI 官方）](https://docs.grok.com/x-subscription/usage-limits)
+- [Grok Build 快速上手文档（SpaceXSI 官方）](https://docs.grok.com/build/agents-window/get-started/quickstart)
+- [Grok Build 计费与套餐说明（SpaceXSI 官方）](https://docs.grok.com/build/agents-window/help/account-and-billing/pricing)
+- [Grok Bot 入门指南（SpaceXSI 官方）](https://docs.grok.com/grok-bot/get-started)
+- [Grok Bot 官方常见问题（SpaceXSI 官方）](https://docs.grok.com/grok-bot/faq)

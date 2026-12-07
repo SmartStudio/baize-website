@@ -1,0 +1,126 @@
+---
+title: 'Fix "Grok Bot Is Not Supported on This Mac" on Intel and Apple Silicon'
+seoTitle: 'Fix "Grok Bot Is Not Supported on This Mac" (Intel x64, arm64 & Brew)'
+description: 'Seeing "You can''t open the application Grok Bot because this application is not supported on this Mac" almost always means an Intel Mac downloaded the arm64 DMG or runs macOS older than 12 (Monterey). Grok Bot ships both Intel x64 and Apple Silicon arm64 builds plus a Homebrew Cask.'
+seoDescription: 'Why does macOS say Grok Bot is not supported on this Mac? Run two terminal commands to check x64 vs arm64 and macOS 12+, install via Homebrew Cask, or use cloud fallbacks.'
+lang: en
+pubDate: 2026-12-07
+category: AI编程
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/grok-bot-mac-intel-not-supported-cover.webp
+coverAlt: 'Low isometric view on pale mint backdrop of a matte white laptop base with a deep green notched chip socket, an angled incompatible jade green processor block hovering above it, and a matching white chip resting beside the laptop'
+howto:
+  name: Fix Grok Bot not supported on this Mac error
+  steps:
+    - name: Check your Mac architecture and macOS version
+      text: Run uname -m and sw_vers -productVersion in Terminal to confirm whether the Mac is arm64 or x86_64 and at least macOS 12 (Monterey).
+    - name: Inspect the installed app binary architecture
+      text: Run file "/Applications/Grok Bot.app/Contents/MacOS/"* to verify whether an arm64 binary was installed on an Intel x86_64 Mac.
+    - name: Reinstall the matching DMG or use Homebrew Cask
+      text: Download the matching Intel (_x64.dmg) or Apple Silicon build from cursor.com/download/bot, or run brew install --cask grok-bot to match architecture automatically.
+    - name: Use mobile or chat fallbacks on older Intel Macs
+      text: If an older Intel Mac cannot upgrade to macOS 12, manage your cloud Bots from iOS 18+, Android 9+, Slack, Microsoft Teams, or X Chat.
+sourceHash: '0c95ef7b24fa'
+---
+
+When macOS blocks launch with `You can't open the application "Grok Bot" because this application is not supported on this Mac.`, it does not mean Intel Macs were dropped. Per [SpaceXSI's official deployment guide](https://docs.grok.com/grok-bot/deployment) and [Homebrew Cask metadata](https://formulae.brew.sh/api/cask/grok-bot.json) checked on 2026-12-07, Grok Bot publishes native builds for both Apple Silicon (`darwin-arm64`) and Intel (`darwin-x64`). This error almost always comes from installing the Apple Silicon DMG on an Intel Mac, or running a macOS release older than macOS 12 (Monterey).
+
+import noteFig from '../media/grok-bot-mac-intel-not-supported-fig-en.webp'
+import NoteTable from '../../../components/notes/NoteTable.astro'
+
+<Figure src={noteFig} alt="Four matte white stations joined by deep green arrows: a microchip under a jade magnifying glass, stacked OS layer cards with a jade dial, a disk box with a jade plug, and a phone beside a cloud cube with jade signal waves, labeled in English" caption="Figure: Grok Bot Mac Intel Error | Homebrew Install" width="wide" border />
+
+## Why macOS says "You can't open the application Grok Bot because this application is not supported on this Mac"
+
+macOS raises this kernel-level dialog whenever the executable binary cannot run on the local CPU or OS version. For Grok Bot, check three causes first:
+
+1. **Wrong architecture DMG (most common).** Intel Macs run `x86_64` (`Intel` / `x64`), while M-series Macs run `arm64` (`Apple silicon`). Rosetta 2 translates Intel apps on Apple Silicon, never `arm64` apps on Intel. Downloading the default DMG without `_x64` onto an Intel Mac triggers the unsupported error immediately on launch.
+2. **macOS older than 12 (Monterey).** Per [Homebrew Cask `grok-bot`](https://formulae.brew.sh/api/cask/grok-bot.json) (v1.7.0, checked 2026-12-07), the desktop build requires `macos >= 12`. An Intel Mac stuck on macOS 11 (Big Sur) or earlier rejects even the correct `_x64.dmg`.
+3. **Corrupted mirror download or expired build.** Per [Grok Bot troubleshooting](https://docs.grok.com/grok-bot/troubleshooting), builds more than 14 days behind a newer release are locked behind an `Update required` screen, and incomplete third-party mirror downloads can fail signature or launch checks.
+
+<NoteTable
+  caption="Official Grok Bot macOS builds by chip architecture (checked 2026-12-07)"
+  columns={['Mac chip', 'uname -m output', 'Official platform key', 'DMG filename pattern', 'Minimum macOS']}
+  rows={[
+    ['Apple Silicon (M1-M4)', 'arm64', 'darwin-arm64', 'Grok_Bot_{version}.dmg (no _x64 suffix)', 'macOS 12 (Monterey) or later'],
+    ['Intel Mac', 'x86_64', 'darwin-x64', 'Grok_Bot_{version}_x64.dmg (_x64 suffix)', 'macOS 12 (Monterey) or later'],
+  ]}
+/>
+
+## Two terminal commands to verify your Mac and DMG in 10 seconds
+
+Open Terminal and check both CPU architecture and OS version directly:
+
+```bash
+uname -m && sw_vers -productVersion
+```
+
+`x86_64` means Intel; `arm64` means Apple Silicon. Verify the second line starts at `12` or higher. If you already dragged the app into `/Applications`, inspect the binary architecture inside the bundle:
+
+```bash
+file "/Applications/Grok Bot.app/Contents/MacOS/"*
+```
+
+If `uname -m` prints `x86_64` while `file` prints `Mach-O 64-bit executable arm64`, you installed the Apple Silicon build on an Intel Mac. Choose `Quit` from the top menu bar (not just closing the window) and move `/Applications/Grok Bot.app` to Trash before reinstalling.
+
+If stale local config causes repeated launch loops after reinstalling, [Homebrew's `grok-bot` zap list](https://formulae.brew.sh/api/cask/grok-bot.json) documents the local Mac cache locations: `~/Library/Application Support/Grok Bot`, `~/Library/Application Support/com.anysphere.sand`, `~/Library/Caches/com.anysphere.sand`, `~/Library/Preferences/com.anysphere.sand.plist`, and `~/Library/Logs/Grok Bot`. Your Bots, conversations, and cloud computer files live in the cloud under your account, so cleaning local app caches does not wipe them (keep your own backups for files stored only on your Mac).
+
+## Download the right Intel x64 DMG or install via Homebrew
+
+Per [SpaceXSI's deployment docs](https://docs.grok.com/grok-bot/deployment) (checked 2026-12-07), two official installation paths keep architecture exact:
+
+**Option 1: Official download page or release JSON feed.** Download from [cursor.com/download/bot](https://cursor.com/download/bot), [x.ai/bot](https://x.ai/bot), or the **Download Grok Bot** row in [grok.com/dashboard/grok-bot](https://grok.com/dashboard/grok-bot). For exact versioned links or IT scripting, query the official stable release feed:
+
+```bash
+# Intel Mac (x64) latest stable release feed
+curl -s https://api2.cursor.sh/updates/api/download/stable/darwin-x64/sand
+
+# Apple Silicon Mac (arm64) latest stable release feed
+curl -s https://api2.cursor.sh/updates/api/download/stable/darwin-arm64/sand
+```
+
+Use the `downloadUrl` field returned by the feed (`_x64.dmg` for Intel). For complete cross-platform setup and login prerequisites, see <NoteLink slug="grok-bot-install-desktop-mobile">How to Install Grok Bot on Desktop and Mobile</NoteLink>. Enterprise IT teams deploying via Jamf Pro, Kandji, or Microsoft Intune should package both architectures separately and note that desktop update checks cannot be disabled via MDM policy, even when individual members switch off Automatic updates.
+
+**Option 2: Install with Homebrew Cask (`brew install`).** As checked on 2026-12-07, Homebrew's official `homebrew/cask` tap ships `grok-bot` (v1.7.0, `auto_updates: true`). Running one command automatically picks `darwin-arm64` or `darwin-x64`, verifies SHA-256, and checks macOS 12+:
+
+```bash
+brew install --cask grok-bot
+```
+
+Delete any mismatched `/Applications/Grok Bot.app` first, then run the command above. Afterward, let the app's built-in updater handle releases.
+
+## Still won't open, blocked on corporate proxy, or stuck below macOS 12?
+
+When architecture and OS version check out but Grok Bot still fails to connect, verify four items from [Grok Bot troubleshooting](https://docs.grok.com/grok-bot/troubleshooting) and [deployment docs](https://docs.grok.com/grok-bot/deployment):
+
+- **Legacy Privacy Mode or sign-in loops:** Grok Bot requires cloud data storage and blocks accounts on Privacy Mode (Legacy) until switched. For browser auth loops, clear cookies for `cursor.com` and `x.ai` and sign in at `x.ai/bot` in an incognito window.
+- **TLS-inspecting proxies:** Corporate networks must allow `cursor.com`, `downloads.cursor.com`, and documented hosted-computer patterns including `*.*.cursorvm.com`, exempted from TLS inspection.
+- **Service incidents and feedback data:** Quit fully from the menu bar, check `status.cursor.com` before touching Reset, and use `Support → About → Copy version info` plus `Help → Send Feedback` if crashes persist. For scheduled workflow issues, see <NoteLink slug="grok-bot-routine-not-firing">Grok Bot Routine Not Firing? How to Troubleshoot It</NoteLink>.
+- **Stuck on old version after update:** Check `Support → About`, fully quit and reopen, or install the latest DMG from `grok.com/dashboard/grok-bot` over the existing app.
+
+If an older Intel Mac hardware model cannot upgrade to macOS 12, your Bots still run on their cloud computer. Access them through the official iOS 18+ / iPadOS 18+ or Android 9+ mobile app, or work with Bots directly inside Slack, Microsoft Teams, and X Chat per [the Grok Bot FAQ](https://docs.grok.com/grok-bot/faq).
+
+## Grok Bot Mac Intel: FAQ
+
+### Does Grok Bot support Intel Macs (x64), or only Apple Silicon (arm64)?
+
+It supports both, provided the Mac runs macOS 12 (Monterey) or later. As checked on 2026-12-07 in SpaceXSI deployment docs and Homebrew Cask, `darwin-x64` (`_x64.dmg`) and `darwin-arm64` builds are published side by side.
+
+### How do I check whether I downloaded the right Grok Bot DMG (arm64 vs x64)?
+
+Run `uname -m` in Terminal (`arm64` for Apple Silicon, `x86_64` for Intel) and inspect `/Applications/Grok Bot.app/Contents/MacOS/*` with `file`. You can also open Apple menu → About This Mac: a Chip row indicates Apple Silicon, while a Processor row indicates Intel.
+
+### Can you install Grok Bot on macOS with Homebrew (`brew install`)?
+
+Yes. Run `brew install --cask grok-bot`. Homebrew's official cask automatically selects the matching Apple Silicon or Intel DMG, verifies its SHA-256 checksum, and enforces the macOS 12+ requirement.
+
+## Sources
+
+- [Deploy Grok Bot to Your Organization (SpaceXSI Docs)](https://docs.grok.com/grok-bot/deployment)
+- [Grok Bot Get Started (SpaceXSI Docs)](https://docs.grok.com/grok-bot/get-started)
+- [Grok Bot Troubleshooting (SpaceXSI Docs)](https://docs.grok.com/grok-bot/troubleshooting)
+- [Grok Bot FAQ (SpaceXSI Docs)](https://docs.grok.com/grok-bot/faq)
+- [Homebrew Cask `grok-bot` Formula JSON (checked 2026-12-07)](https://formulae.brew.sh/api/cask/grok-bot.json)

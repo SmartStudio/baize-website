@@ -1,7 +1,10 @@
 ---
 title: Grok Bot 安装：电脑和手机各怎么装
+seoTitle: 'Grok Bot 全平台安装总览（macOS / Windows / Linux / 手机）'
 description: 进行 Grok Bot 安装前，需先确认账号套餐包含权限且账号没用 Legacy Privacy Mode。电脑端依系统与芯片架构下载对应安装包并用 Cursor 账号登录；手机端通过官方应用商店安装，两端同步使用同一批 Bot 和云电脑。
+seoDescription: 'Grok Bot 电脑和手机端怎么装？汇总 macOS、Windows、Linux、iOS 与 Android 官方入口及前置检查，并链接 Mac Intel 报错、Fedora/Ubuntu 安装与 Windows/安卓下载专篇。'
 pubDate: 2026-10-27
+updatedDate: 2026-12-07
 category: AI编程
 relatedService: consulting
 ctaVariant: consulting
@@ -25,11 +28,11 @@ Grok Bot 需要云端数据存储。账号处于 Legacy Privacy Mode 的，要�
 
 ## 电脑端按芯片架构安装
 
-根据 [Grok Bot 上手指南](https://docs.x.ai/grok-bot/get-started)，macOS 选 Apple silicon 或 Intel 下载并拖进 Applications，确认选 Open。查芯片：Apple 菜单 → About This Mac，Chip 是 Apple 芯片，Processor 是 Intel。Grok Bot 下载前先看清是 Apple 芯片还是 Intel，Windows 是 x64 还是 ARM。
+根据 [Grok Bot 上手指南](https://docs.x.ai/grok-bot/get-started)，macOS 选 Apple silicon 或 Intel 下载并拖进 Applications，确认选 Open。查芯片：Apple 菜单 → About This Mac，Chip 是 Apple 芯片，Processor 是 Intel。如果在 Intel Mac 上遇到「此 Mac 不支持该应用程序」报错或想用 Homebrew 安装，见专篇 <NoteLink slug="grok-bot-mac-intel-not-supported">Mac 打开 Grok Bot 提示此 Mac 不支持，怎么排查？</NoteLink>。
 
-Windows 选 x64 或 Arm64 运行安装程序。查架构：Settings → System → About → System type。
+Windows 选 x64 或 Arm64 运行安装程序。查架构：Settings → System → About → System type。完整的 Windows 电脑版、防假包与安卓 Google Play 渠道核验，见专篇 <NoteLink slug="grok-bot-windows-android-download">Grok Bot Windows 电脑版和安卓安装包怎么下载？</NoteLink>。
 
-Linux 稳定版在 `x.ai/bot` 的 More downloads 下，Debian、Ubuntu 用 `.deb`，Fedora、RHEL 用 `.rpm`，其它用 AppImage；终端跑 `uname -m`，`x86_64` 选 x64，`aarch64` 选 Arm64。Grok Bot 自动检查更新，也可在「Settings → Updates」手动「Check for Updates」。
+Linux 稳定版提供 `.deb`（Debian/Ubuntu）、`.rpm`（Fedora/RHEL）与 AppImage，终端跑 `uname -m` 核对 `x86_64` 与 `aarch64`。各发行版安装、软件源更新与 AppImage 的 FUSE 排错见专篇 <NoteLink slug="grok-bot-install-linux-fedora-ubuntu">Fedora 和 Ubuntu 怎么安装 Grok Bot（含 AppImage 排错）？</NoteLink>。
 
 ## 手机端安装与查看云端任务
 

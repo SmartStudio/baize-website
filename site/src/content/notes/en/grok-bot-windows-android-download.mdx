@@ -1,0 +1,109 @@
+---
+title: 'Grok Bot Download for Windows & Android: Official Installers and APK Safety'
+seoTitle: 'Grok Bot Download for Windows & Android (2026 Official Installer & APK Guide)'
+description: 'Official Grok Bot Windows installers ship as x64 and Arm64 Setup .exe files installed per user, while Android distributes exclusively through Google Play (Android 9+, package ai.x.grok.bot) with no official third-party APK download.'
+seoDescription: 'Where to safely download the official Grok Bot Windows desktop app (x64/Arm64) and Android app: Google Play package verification, avoiding fake APKs, and desktop-to-mobile sync limits.'
+lang: en
+pubDate: 2026-12-07
+category: AI编程
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/grok-bot-windows-android-download-cover.webp
+coverAlt: 'Front three-quarter view on pale mint backdrop of a matte white desktop monitor on the left and a matte white upright smartphone on the right connected by a solid jade green arched bridge carrying one white sealed parcel box'
+howto:
+  name: Safely download and install Grok Bot on Windows and Android
+  steps:
+    - name: Check your Windows processor architecture
+      text: Open Settings -> System -> About and check System type to confirm x64 vs ARM-based (Arm64) processor.
+    - name: Download Windows Setup .exe only from official domains
+      text: Fetch the installer from cursor.com/download/bot, x.ai/bot, or grok.com/dashboard/grok-bot and confirm files originate from downloads.cursor.com.
+    - name: Install Android exclusively from Google Play
+      text: On Android 9 or later, install package ai.x.grok.bot from Google Play or Managed Google Play rather than sideloading third-party APKs.
+    - name: Sign in with one account to sync desktop and mobile
+      text: Use your existing Cursor account across Windows and Android without buying a second in-app subscription.
+sourceHash: '1c8067774edc'
+---
+
+To download Grok Bot safely on Windows and Android, stick to two official boundaries verified on 2026-12-07 in [SpaceXSI's deployment guide](https://docs.grok.com/grok-bot/deployment) and [mobile documentation](https://docs.grok.com/grok-bot/mobile). On Windows, fetch the `x64` or `Arm64` `Setup.exe` exclusively from `cursor.com/download/bot`, `x.ai/bot`, or `grok.com/dashboard/grok-bot`. On Android, install exclusively from Google Play (`ai.x.grok.bot`, Android 9 or later); official docs publish no standalone sideloaded APK.
+
+import noteFig from '../media/grok-bot-windows-android-download-fig-en.webp'
+import NoteTable from '../../../components/notes/NoteTable.astro'
+
+<Figure src={noteFig} alt="Four matte white stations joined by deep green arrows: a shield badge with a jade seal, a PC tower beside a jade dual toggle, a smartphone beside a store awning with jade stripes, and a laptop and phone under a cloud with a jade sync ring, labeled in English" caption="Figure: Grok Bot Windows & Android Download | Official Channels" width="wide" border />
+
+## Official download channels and system requirements matrix
+
+Search results for desktop installers and Android APKs frequently mix in mirror sites and fake downloaders. Because Grok Bot connects to live sessions, approvals, and work accounts, verify every platform against the official distribution matrix checked on 2026-12-07:
+
+<NoteTable
+  caption="Grok Bot official download channels and minimum OS matrix (checked 2026-12-07)"
+  columns={['Platform', 'Minimum OS', 'Architecture / format', 'Official source', 'Safety note']}
+  rows={[
+    ['Windows desktop', 'Windows 10 or later', 'x64, Arm64 (Setup .exe)', 'cursor.com/download/bot or x.ai/bot', 'Verify downloads.cursor.com origin'],
+    ['Android mobile', 'Android 9 or later', 'Google Play (ai.x.grok.bot)', 'Google Play / Managed Google Play', 'No official standalone APK; avoid third-party APKs'],
+    ['iOS / iPadOS', 'iOS 18 / iPadOS 18+', 'App Store (id6794501026)', 'Apple App Store', 'Do not buy a duplicate store subscription'],
+    ['macOS desktop', 'macOS 12 (Monterey)+', 'Apple Silicon, Intel (.dmg)', 'cursor.com/download/bot or Homebrew Cask', 'Match arm64 vs _x64 build to CPU'],
+    ['Linux desktop', 'Debian/Ubuntu, Fedora/RHEL, etc.', 'x64, Arm64 (.deb / .rpm / AppImage)', 'x.ai/bot or official release feed', '.deb/.rpm update through apt/dnf'],
+  ]}
+/>
+
+## Windows desktop app: choosing x64 vs Arm64 and deploying cleanly
+
+Most Intel and AMD PCs use `x64`, while Snapdragon-based Windows laptops use `Arm64`. Verify under Windows `Settings → System → About → System type`, then download `Grok_Bot_{version}_Setup.exe` from [cursor.com/download/bot](https://cursor.com/download/bot) or [grok.com/dashboard/grok-bot](https://grok.com/dashboard/grok-bot).
+
+Three deployment details from [SpaceXSI's deployment docs](https://docs.grok.com/grok-bot/deployment) matter on Windows:
+
+1. **Per-user install under `%LOCALAPPDATA%\Programs`.** IT teams pushing via Microsoft Intune or Configuration Manager use silent flag `Grok_Bot_{version}_Setup.exe /S` in **user context**, never as `SYSTEM`.
+2. **Automatic updates and 14-day enforcement.** Windows desktop checks for updates automatically and installs while idle when Automatic updates stay on. Versions more than 14 days behind a newer release show an **Update required** overlay while cloud Bots keep working uninterrupted.
+3. **Scripted verification against fake downloaders.** Automated setups can query `https://api2.cursor.sh/updates/api/download/stable/win32-x64-user/sand` (or `win32-arm64-user`) and verify `downloadUrl` points to `downloads.cursor.com`. Reject any mirror bundling wrapper download managers.
+
+## Android download: Google Play only, no official standalone APK
+
+Per [Grok Bot for mobile](https://docs.grok.com/grok-bot/mobile) (checked 2026-12-07), the official Android app is published on [Google Play under package ID `ai.x.grok.bot`](https://play.google.com/store/apps/details?id=ai.x.grok.bot) and requires **Android 9 or later**. Managed corporate Android fleets distribute it via Managed Google Play.
+
+Before searching for an Android APK mirror, note three rules:
+
+1. **No official direct APK link exists.** Official docs list Google Play only. Unofficial APK mirrors expose your sign-in session and quickly lock out under mandatory version checks.
+2. **Browser-based sign-in and SuperGrok linking.** Open the app, choose **Log In or Sign Up**, finish Cursor sign-in in the browser, and return to the app. If access comes from SuperGrok or X Premium+, tap **Link Grok Account**, sign in, and tap **Finished Linking? Refresh My Status**.
+3. **Never buy a duplicate Google Play subscription.** Android offers no in-app free trial and sells monthly individual plans only (annual, Teams, and Enterprise billing happen at `grok.com/dashboard/billing`). If your desktop account already includes Grok Bot, sign in with the same account instead of purchasing again in Google Play.
+
+## What syncs between Windows and Android, and what stays desktop-only
+
+Desktop and mobile connect to the exact same Bots, conversations, Routines, connected apps, and shared cloud computer, and cloud tasks continue after closing either app. For file boundaries across multiple Bots on that shared machine, see <NoteLink slug="grok-bot-shared-computer-isolation">Do Grok Bots Share Files? Isolating Bots on One Cloud Computer</NoteLink>.
+
+- **Works well on Android and iPhone:** messaging, voice dictation (`Start dictation`), live voice chat, photo/file attachments, approval cards, taking over the cloud screen for logins or CAPTCHAs, pausing or resuming Routines, and triggering a `Usage limit reset` once your weekly pool reaches 100%.
+- **Notifications and phone-app access:** Per [Grok Bot for mobile](https://docs.grok.com/grok-bot/mobile), alerts route to your active Windows or Mac desktop first; muting **Notifications** on one Bot mutes it everywhere, while silencing only the phone is done in OS Settings. To let a Bot interact with phone apps, enable **Android** (or **iPhone**) under `Settings → Connect apps` and keep Grok Bot open while it works.
+- **Requires the Windows/Mac desktop app:** per [troubleshooting](https://docs.grok.com/grok-bot/troubleshooting) and mobile docs, rebuilding or recovering the cloud computer (**Update Bot's computer** / **Recover computer**), editing routine schedules or testing complex instructions, enabling local desktop execution (`Settings → Computer → Your computer → Execution on this computer`), turning on `Route traffic through this computer`, and using hardware security keys all require desktop. Note that local Windows Hello, biometrics, and device passkeys do not pass through to the cloud VM; complete SSO via takeover with password + code, push approval, or a supported hardware security key.
+
+## Managing mobile store subscriptions cleanly
+
+If you subscribed inside the mobile app rather than on the web ([Grok Bot for mobile](https://docs.grok.com/grok-bot/mobile), checked 2026-12-07):
+
+1. **Store billing stays in the store:** Cancel or manage Android plans in Google Play (`Payments & subscriptions → Subscriptions`) and iOS plans in `Apple ID → Subscriptions`. Support cannot cancel or refund app-store plans directly.
+2. **Account binding on Google Play:** A Google Play subscription belongs to the Grok Bot account signed in at checkout; changing plans while signed into a different account fails with a general error until you switch back.
+3. **Annual, Teams, and on-demand usage:** Subscribe or enable on-demand usage on the web at `grok.com/dashboard/billing`.
+
+For first-run onboarding and Legacy Privacy Mode troubleshooting, read <NoteLink slug="grok-bot-install-desktop-mobile">How to Install Grok Bot on Desktop and Mobile</NoteLink>.
+
+## Grok Bot Windows and Android download: FAQ
+
+### Where is the official download link for Grok Bot on Windows?
+
+Use [cursor.com/download/bot](https://cursor.com/download/bot), [x.ai/bot](https://x.ai/bot), or `grok.com/dashboard/grok-bot` to download the official `x64` or `Arm64` `Setup.exe` served from `downloads.cursor.com`.
+
+### Do the Windows desktop app and Android app sync data, or need two subscriptions?
+
+They sync the same Bots, chats, Routines, and cloud computer under one account and share one weekly usage pool. If your account already includes Grok Bot, sign in on mobile without buying a second subscription in Google Play or the App Store.
+
+### Does Grok Bot have an official Android APK, or do you need Google Play?
+
+As checked on 2026-12-07, Google Play (`ai.x.grok.bot`, Android 9+) is the only official Android channel, and no standalone APK is published. Devices without Google Play should avoid third-party APK mirrors and access Bots via the Windows/macOS/Linux desktop app, Slack, Microsoft Teams, or X Chat.
+
+## Sources
+
+- [Deploy Grok Bot to Your Organization (SpaceXSI Docs)](https://docs.grok.com/grok-bot/deployment)
+- [Grok Bot for Mobile (SpaceXSI Docs)](https://docs.grok.com/grok-bot/mobile)
+- [Grok Bot Get Started (SpaceXSI Docs)](https://docs.grok.com/grok-bot/get-started)
+- [Grok Bot Troubleshooting (SpaceXSI Docs)](https://docs.grok.com/grok-bot/troubleshooting)

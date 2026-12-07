@@ -1,0 +1,157 @@
+---
+title: 'How to Install Grok Bot on Fedora, Ubuntu, and Linux (DEB, RPM & AppImage)'
+seoTitle: 'Install Grok Bot on Fedora & Ubuntu (2026 DEB, RPM & AppImage Guide)'
+description: 'Grok Bot ships official Linux x64 and Arm64 builds in .deb, .rpm, and AppImage formats. Installing .deb on Ubuntu/Debian or .rpm on Fedora registers a signed apt or dnf repo for updates, while AppImage needs execute permissions and FUSE 2 libraries.'
+seoDescription: 'Step-by-step Linux setup for Grok Bot on Fedora, Ubuntu 24.04, Debian, and Arch: official release feed URLs, apt and dnf upgrade commands, libfuse2t64/fuse-libs fixes, and proxy rules.'
+lang: en
+pubDate: 2026-12-07
+category: AI编程
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/grok-bot-install-linux-fedora-ubuntu-cover.webp
+coverAlt: 'High three-quarter view on pale mint backdrop of three matte white modular software crates in a diagonal row with round, rectangular, and raised jade green carry handle latches beside thin deep green guide rails'
+howto:
+  name: Install and update Grok Bot on Fedora, Ubuntu, or generic Linux
+  steps:
+    - name: Verify CPU architecture
+      text: Run uname -m in Terminal; x86_64 maps to Linux x64 packages and aarch64 maps to Linux Arm64 packages.
+    - name: Fetch the official package format from x.ai/bot or the release feed
+      text: Query api2.cursor.sh/updates/api/download/stable/linux-x64/sand (or linux-arm64) for exact debUrl, rpmUrl, and AppImage downloadUrl values.
+    - name: Install via apt, dnf, or AppImage with FUSE 2 support
+      text: Install .deb on Ubuntu/Debian or .rpm on Fedora; for AppImage run chmod +x and install libfuse2t64 (Ubuntu 24.04) or fuse-libs (Fedora), or pass --appimage-extract-and-run.
+    - name: Upgrade via your package manager before builds expire
+      text: Native .deb and .rpm installs do not self-update; run apt or dnf upgrade commands regularly so builds do not hit the Update required lock screen.
+sourceHash: 'b1d03e4574a7'
+---
+
+Grok Bot supports Linux natively across both `x64` (`x86_64`) and `Arm64` (`aarch64`) in three official formats: `.deb` for Debian and Ubuntu, `.rpm` for Fedora and RHEL, and portable `AppImage` for other distributions. Per [SpaceXSI's official deployment guide](https://docs.grok.com/grok-bot/deployment) checked on 2026-12-07, Ubuntu and Fedora users should prefer `.deb` or `.rpm` over AppImage: installing either native package automatically registers a signed repository so desktop entries, dependencies, and upgrades run cleanly through `apt` or `dnf`.
+
+import noteFig from '../media/grok-bot-install-linux-fedora-ubuntu-fig-en.webp'
+import NoteTable from '../../../components/notes/NoteTable.astro'
+
+<Figure src={noteFig} alt="Four matte white stations joined by deep green arrows: a terminal cube with a jade corner block, stacked white package boxes with a jade lid, a gear socket with a jade locking pin, and a circular refresh ring with a jade arrow, labeled in English" caption="Figure: Grok Bot Linux Install | AppImage Troubleshooting" width="wide" border />
+
+## Step 1: Check CPU architecture and official Linux download feeds
+
+Confirm your CPU architecture first so you download the matching `x64` or `Arm64` package:
+
+```bash
+uname -m
+```
+
+`x86_64` requires `x64` packages; `aarch64` requires `Arm64`. Besides downloading interactively from [cursor.com/download/bot](https://cursor.com/download/bot) or **More downloads** at [x.ai/bot](https://x.ai/bot), [SpaceXSI's deployment docs](https://docs.grok.com/grok-bot/deployment) expose official stable JSON feeds returning exact `debUrl`, `rpmUrl`, and AppImage `downloadUrl` links:
+
+```bash
+# Linux x64 stable feed (returns version, commitSha, downloadUrl, debUrl, rpmUrl)
+curl -s https://api2.cursor.sh/updates/api/download/stable/linux-x64/sand
+
+# Linux Arm64 stable feed
+curl -s https://api2.cursor.sh/updates/api/download/stable/linux-arm64/sand
+```
+
+Because Linux package URLs embed the release's `commitSha`, teams archiving vetted builds internally should store the exact URL alongside the version string.
+
+<NoteTable
+  caption="Official Grok Bot Linux package formats and update paths (checked 2026-12-07)"
+  columns={['Format', 'Target distros', 'Signed repo file created', 'Update mechanism']}
+  rows={[
+    ['.deb', 'Ubuntu, Debian, and derivatives', '/etc/apt/sources.list.d/grok-bot.sources', 'Package manager only (apt), no in-app overwrite'],
+    ['.rpm', 'Fedora, RHEL, Rocky, openSUSE', '/etc/yum.repos.d/grok-bot.repo', 'Package manager only (dnf), no in-app overwrite'],
+    ['AppImage', 'Arch and generic distros or no-root setups', 'None', 'App auto-checks and prompts Restart to Update'],
+  ]}
+/>
+
+## How to install and update Grok Bot on Ubuntu or Debian (`.deb`)
+
+Install the downloaded `.deb` with `apt` so system dependencies resolve cleanly:
+
+```bash
+sudo apt update
+sudo apt install ./grok-bot_*.deb
+```
+
+Per [SpaceXSI's deployment docs](https://docs.grok.com/grok-bot/deployment), installing the `.deb` registers a signed apt source at `/etc/apt/sources.list.d/grok-bot.sources`. Clicking `Settings → Updates → Check for Updates` inside a `.deb` install only alerts you that a newer release exists; it never overwrites the package automatically. Upgrade using the official troubleshooting command and restart Grok Bot:
+
+```bash
+sudo apt update && sudo apt install --only-upgrade grok-bot
+```
+
+Fleet admins who stage releases before rolling out can hold upgrades via `sudo apt-mark hold grok-bot` or set `Enabled: no` in `/etc/apt/sources.list.d/grok-bot.sources` (the package preserves that choice across upgrades). Note that per [Grok Bot troubleshooting](https://docs.grok.com/grok-bot/troubleshooting), builds more than 14 days old when a newer release exists trigger a full-window **Update required** screen even when held.
+
+## How to install and update Grok Bot on Fedora or RHEL (`.rpm`)
+
+Install the matching `x64` or `Arm64` `.rpm` file with `dnf`:
+
+```bash
+sudo dnf install ./grok-bot*.rpm
+```
+
+The installer writes `/etc/yum.repos.d/grok-bot.repo` automatically. When upgrades arrive or **Update required** appears, run the official upgrade command and restart the app:
+
+```bash
+sudo dnf upgrade --refresh grok-bot
+```
+
+Managed fleets using Ansible, Puppet, or Chef can set `enabled=0` inside `/etc/yum.repos.d/grok-bot.repo` and push vetted RPMs from an internal artifact store. Make sure your account plan includes Grok Bot before deploying; see <NoteLink slug="grok-bot-pricing-plans">Grok Bot Pricing: Which Plans Include the Bot?</NoteLink>.
+
+## Running the Grok Bot AppImage: FUSE 2, sandbox permissions, and desktop entries
+
+On Arch Linux or environments without root package access, download the `.AppImage` from `downloadUrl`, mark it executable, and run it:
+
+```bash
+chmod +x Grok_Bot*.AppImage
+./Grok_Bot*.AppImage
+```
+
+When an AppImage refuses to launch on Ubuntu 24.04 or Fedora, three issues account for almost every failure:
+
+1. **Missing FUSE 2 library (`dlopen(): error loading libfuse.so.2`).** Modern distros ship FUSE 3 by default while AppImages expect FUSE 2. Per [AppImage FUSE troubleshooting](https://docs.appimage.org/user-guide/troubleshooting/fuse.html):
+   - **Ubuntu 24.04 LTS:** enable `universe` and install `libfuse2t64` (avoid installing legacy `fuse`, which conflicts with modern desktop packages):
+     ```bash
+     sudo add-apt-repository universe
+     sudo apt update && sudo apt install libfuse2t64
+     ```
+   - **Fedora:** install `fuse` and `fuse-libs`:
+     ```bash
+     sudo dnf install fuse fuse-libs
+     ```
+   - **No-FUSE fallback:** run without installing FUSE by extracting on launch:
+     ```bash
+     ./Grok_Bot*.AppImage --appimage-extract-and-run
+     ```
+2. **Chromium/Electron sandbox permission errors.** On Ubuntu 24.04 with AppArmor restricting unprivileged user namespaces, AppImage builds may exit during sandbox startup. The cleanest permanent fix on Ubuntu or Fedora is switching from AppImage to the official `.deb` or `.rpm` package rather than running daily work without sandboxing.
+3. **Desktop entry and update differences.** AppImages do not register application menu shortcuts automatically; store the binary in a stable path such as `~/Applications/Grok_Bot.AppImage` and create `~/.local/share/applications/grok-bot.desktop` if needed. Unlike `.deb` and `.rpm`, AppImage checks for updates in-app.
+
+## Post-install rollout checks: privacy mode, proxies, and two update layers
+
+Per [SpaceXSI deployment](https://docs.grok.com/grok-bot/deployment) and [troubleshooting docs](https://docs.grok.com/grok-bot/troubleshooting), verify four items before rolling out across Linux workstations:
+
+- **Exit Privacy Mode (Legacy) and assign SSO:** Accounts on Privacy Mode (Legacy) cannot start Grok Bot until moved to a supported Cursor data setting. Organizations using Okta or Entra ID assign the Cursor app because Grok Bot shares Cursor SSO.
+- **Desktop app vs hosted cloud computer updates:** Upgrading via `apt` or `dnf` updates only the local desktop client and never resets your cloud computer. Hosted cloud Linux VMs update automatically in the background or manually under `Settings → Computer → Update Bot's computer`.
+- **Corporate proxy allowlist:** Allow `cursor.com`, `downloads.cursor.com`, and documented cloud-computer patterns including `*.*.cursorvm.com`, exempted from TLS inspection.
+- **Pilot first and capture diagnostics:** Pilot on one Ubuntu and one Fedora machine before fleet push. If an error occurs, open `Support → About → Copy version info`, copy any failing message's request ID via `Copy request ID`, and submit via `Support → Send Feedback` without pasting secrets.
+
+For general sign-in and mobile sync steps, see <NoteLink slug="grok-bot-install-desktop-mobile">How to Install Grok Bot on Desktop and Mobile</NoteLink>.
+
+## Grok Bot Linux install: FAQ
+
+### Is there an official `.rpm` or `.deb` package for Grok Bot, or only AppImage?
+
+All three formats are officially published for both `x64` and `Arm64`. Ubuntu and Debian should use `.deb`, Fedora and RHEL should use `.rpm` for signed repository updates, and other distros can use `AppImage`.
+
+### How do I update Grok Bot on Fedora or Ubuntu after installing `.rpm` or `.deb`?
+
+Native packages do not self-update in-app. Run `sudo apt update && sudo apt install --only-upgrade grok-bot` on Ubuntu/Debian or `sudo dnf upgrade --refresh grok-bot` on Fedora, then fully restart Grok Bot.
+
+### Why won't the Grok Bot AppImage launch on Ubuntu 24.04 or Fedora?
+
+Confirm execute permission (`chmod +x`), then check for missing FUSE 2 (`sudo apt install libfuse2t64` on Ubuntu 24.04, `sudo dnf install fuse fuse-libs` on Fedora, or `--appimage-extract-and-run`). If AppArmor blocks the sandbox on Ubuntu or Fedora, switch to the official `.deb` or `.rpm` package.
+
+## Sources
+
+- [Deploy Grok Bot to Your Organization (SpaceXSI Docs)](https://docs.grok.com/grok-bot/deployment)
+- [Grok Bot Get Started (SpaceXSI Docs)](https://docs.grok.com/grok-bot/get-started)
+- [Grok Bot Troubleshooting (SpaceXSI Docs)](https://docs.grok.com/grok-bot/troubleshooting)
+- [AppImage FUSE Troubleshooting Guide](https://docs.appimage.org/user-guide/troubleshooting/fuse.html)
