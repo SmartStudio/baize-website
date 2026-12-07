@@ -1,0 +1,133 @@
+---
+title: GPTBot 爬了但 ChatGPT 和 Perplexity 不引用网站，怎么排查？
+seoTitle: 'Perplexity 和 ChatGPT 不引用网站怎么排查？6 步排错清单（2026）'
+description: 服务器日志里看到 GPTBot 或 Google 有排名，不代表 ChatGPT 和 Perplexity 会引用你的网站。排错按固定顺序查六关：分清 OAI-SearchBot 与 GPTBot、核查 WAF 误杀官方 IP、验证未登录 curl 可读纯文本、消除登录墙与 JS 渲染空壳、补齐首段短答块与一手日期事实。
+seoDescription: 'Perplexity AI 不引用我的网站怎么办？为什么服务器看到 GPTBot 抓取却没有 ChatGPT 引用？按爬虫分工、robots.txt 24 小时生效、WAF 拦截、SSR 纯文本与 GEO 事实块逐关排查。'
+pubDate: 2026-12-07
+category: AI普及
+relatedService: consulting
+ctaVariant: consulting
+author: 白泽明理
+draft: false
+cover: ./media/perplexity-chatgpt-not-citing-checklist-cover.webp
+coverAlt: 浅薄荷底上排成一列的四道白色极简拱门沿深绿地线延伸，第二道门落下一根翡翠绿横杆挡住地面上的白色文稿卡片，其余三道敞开
+howto:
+  name: 排查 ChatGPT 与 Perplexity 不引用网站的六个步骤
+  steps:
+    - name: 核对 robots.txt 是否误拦搜索爬虫
+      text: 确认 OAI-SearchBot 与 PerplexityBot 未被 Disallow；只拒训练时单独拦截 GPTBot，改动后至少等 24 小时生效。
+    - name: 检查 CDN 与 WAF 拦截日志
+      text: 对照 OpenAI 与 Perplexity 官方公布的 IP 列表检查 403、429 与验证码拦截记录，将搜索爬虫 IP 加入放行名单。
+    - name: 用 curl 验证无 JS 原始 HTML 可读性
+      text: 在未登录状态下直接用 curl 拉取目标页，确认核心结论、参数表与日期已直接输出在 HTML 正文中。
+    - name: 核查是否被第三方摘要抢走引用位
+      text: 用固定提问集对比提及率与引用率，为官网补齐带核查日期的一手事实块、对比表与直答小节，两周后复测。
+---
+
+服务器访问日志里频繁看到 `GPTBot`，或者网页在 Google 搜索已经排在首页，却在 ChatGPT 搜索和 Perplexity 回答里怎么也看不到自家域名链接，是站长做 GEO（生成式引擎优化）时最常碰到的现象。核心原因很直接：`GPTBot` 只管模型训练，和搜索引用毫无关系；Google 排名好也不代表 OpenAI 和 Perplexity 的搜索爬虫过了你站点的 `robots.txt`、WAF 防火墙与纯文本抽取门槛。按下面六个检查点从外到内逐关排查，可以在一天内定位卡死点。
+
+import noteFig from './media/perplexity-chatgpt-not-citing-checklist-fig.webp'
+import NoteTable from '../../components/notes/NoteTable.astro'
+
+<Figure src={noteFig} alt="从左到右四站：带翡翠绿隔页的白色文件夹、带翡翠绿门闩的白色盾牌闸门、顶部带翡翠绿高亮条的白色文档页、带翡翠绿对勾章的白色清单夹，各配中文标注板" caption="图：「Perplexity 不引用网站排查」｜「GPTBot 抓取不等于引用」" width="wide" border />
+
+## 第一关：分清四类 AI 爬虫，别把训练和搜索混在一起
+
+按 2026 年 12 月 7 日核查的 [OpenAI 官方爬虫文档](https://platform.openai.com/docs/bots) 与 [Perplexity 官方爬虫文档](https://docs.perplexity.ai/guides/bots)，两家都把「训练/索引」与「用户实时取页」拆成了独立 User-Agent。很多站点日志里只看到了 `GPTBot`，就误以为放行了 ChatGPT 搜索；或者为了防爬虫全局写了通配规则，把真正负责引用的搜索爬虫一并拦在门外。
+
+<NoteTable
+  caption="OpenAI 与 Perplexity 四类官方爬虫职责与 robots.txt 行为对照"
+  columns={['User-Agent', '所属平台', '实际职责', 'robots.txt 遵守与生效周期']}
+  rows={[
+    ['GPTBot', 'OpenAI', '抓取公开网页用于基础模型训练', '遵守 robots.txt；封禁不影响 ChatGPT 搜索引用'],
+    ['OAI-SearchBot', 'OpenAI', '为 ChatGPT 搜索建立来源索引并产出引用链接', '遵守 robots.txt，改动约 24 小时生效；屏蔽后退出搜索引用'],
+    ['ChatGPT-User', 'OpenAI', '用户提问或 Custom GPT 实时拉取指定网页', '由用户直接触发，robots.txt 规则未必拦截'],
+    ['PerplexityBot', 'Perplexity', '为 Perplexity 回答建立搜索索引与链接，不用于训练模型', '遵守 robots.txt，改动约 24 小时生效'],
+    ['Perplexity-User', 'Perplexity', '用户直接提问需要现场查页时实时抓取', '由用户直接触发，通常忽略 robots.txt'],
+  ]}
+/>
+
+如果业务要求禁止原创内容进入模型训练，同时又要争取 ChatGPT 与 Perplexity 引用，根目录 `robots.txt` 必须分开写，避免一句 `User-agent: *` 误伤搜索爬虫：
+
+```text
+User-agent: GPTBot
+Disallow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+```
+
+改完 `robots.txt` 后先核对公开地址返回 `200 OK` 且无语法拼写错误，再至少等待 **24 小时**再下结论。基础建站配置与一周复测流程可先看 <NoteLink slug="chatgpt-perplexity-cite-your-site">怎么让 ChatGPT / Perplexity 引用你的网站</NoteLink>。
+
+## 第二关：查 CDN、WAF 与托管防火墙有没有静默返回 403
+
+`robots.txt` 放行了，不代表请求真正到了源站。生产环境里最隐蔽的拦截发生在 CDN 和 WAF 边缘层：许多云防护面板默认勾选了「拦截所有已知 AI 爬虫」或「开启托管质询（Managed Challenge）」，结果 `OAI-SearchBot`、`PerplexityBot` 与 `Perplexity-User` 刚碰边缘节点就收到 `403 Forbidden`、`429 Too Many Requests` 或整页验证码挑战，根本看不到你的正文。
+
+排查方法分两步：
+
+1. **检索边缘拦截日志**：在 CDN / WAF 日志里按 User-Agent 搜索 `OAI-SearchBot`、`PerplexityBot`、`Perplexity-User` 与 `ChatGPT-User`，单独过滤状态码 `403`、`429` 和 `503`，看是不是被通用防爬策略或速率限制误杀。
+2. **核对官方 IP 段放行**：OpenAI 在 `searchbot.json` 公布 `OAI-SearchBot` 的官方 IP 列表，Perplexity 也在官方文档公布对应爬虫 IP JSON。确认安全组或 WAF 仅放行来自官方公布 IP 段的对应 User-Agent，既避免误封，也防止恶意爬虫伪造请求头绕过防护。
+
+## 第三关：用 `curl` 验未登录 HTML，排除 JS 空壳与登录墙
+
+Googlebot 具备较强的无头浏览器渲染能力，所以很多单页前端应用（SPA）在 Google 搜得到排名，却在 Perplexity 和 ChatGPT 回答里彻底隐身。AI 搜索爬虫与实时取页器为了控制延迟，通常优先读取首包 HTML 文本；一旦核心正文、价格表、参数清单必须靠前端 JavaScript 异步拉取接口才渲染出来，或者页面套了强制登录跳转、地区弹窗遮罩、无限滚动懒加载，爬虫抓到的就是一份空壳。
+
+在本机终端直接跑一条命令，30 秒就能测出爬虫到底看到了什么：
+
+```bash
+curl -sL "https://你的域名/目标页面/" | grep -i "核心结论关键词"
+```
+
+如果 `curl` 拉回来的原始 HTML 里搜不到你的首段结论、核心参数数字或表格文字，就必须把目标落地页、文档页和文章页改成服务端渲染（SSR）或静态预渲染（SSG），把核心结论、规格表与定价口径直接输出在首包 HTML 文本里，且不要把关键参数只做成图片。
+
+## 第四关：查规范网址（Canonical）、重定向链与软 404
+
+即使源站能正常返回 HTML，三类技术细节依然会让搜索索引放弃引用你的页面：
+
+1. **Canonical 指偏**：页面 `<link rel="canonical">` 错指到了首页、列表页、测试域名或带查询参数的旧地址，引擎会把权重合并到错误目标，自然不引用当前正文页。
+2. **多余重定向与尾斜杠漂移**：一个页面连续跳两三次 301/302，或者移动端、多语言版互相跳死循环，实时取页器在超时前会直接放弃抓取。
+3. **带 `noindex` 响应头**：部分站点在测试环境加了 `X-Robots-Tag: noindex` 或 `<meta name="robots" content="noindex">`，上线后忘记撤掉，导致即便爬虫来访也不会进入公开索引。
+
+用 `curl -sI "https://你的域名/目标页面/"` 确认终态 URL 一次返回 `200`，响应头里没有 `X-Robots-Tag: noindex`，并且 HTML 里的 `canonical` 与当前页面完全一致。
+
+## 第五关：为什么 Google 排首页，AI 却只引用第三方站？
+
+把前四关技术门槛都排清之后，如果 Perplexity 和 ChatGPT 仍然在回答里提到了你的品牌，却把来源链接挂给了第三方测评站、媒体报道或社区帖子，问题出在「可抽取事实密度」而不是爬虫权限。
+
+对比被引用页面与自己官网时，重点查四处结构缺口：
+
+- **标题与小标题是否直击真实提问**：用泛泛的品牌口号当 H2，模型很难把整节和用户的具体问题对齐；把高频问句直接写成 H2，并在小标题后第一段给出 40 到 60 字的完整事实结论，写法细则见 <NoteLink slug="answer-first-for-answer-engines">内容先给答案，答案引擎才抽得走</NoteLink>。
+- **有没有可核验的时间与出处**：缺乏发布或更新日期、口径模糊的营销形容词（例如“大幅提升”“业内领先”）会被检索重排阶段跳过；写清具体核查日期、版本范围、适用前提与参数对比表，模型才敢把它当一手出处引用。
+- **单页是否混杂多个不相干主题**：把产品介绍、故障排查、定价与公司新闻全堆在一个长页里，片段切分后噪声太高；坚持一页聚焦解决一个明确搜索意图。
+- **权威度是否低于站外二手总结**：如果你的官方页面对价格、限制条件或适用边界避而不谈，只写一句“请联系销售”或“请自行查看后台”，AI 引擎就会被迫引用把细节写全的第三方测评。
+
+## 第六关：建立固定提问集与唯一事实回归验证
+
+排查和改版完成后，不要凭一两次随机提问判断成败。按以下固定口径验证，同时把「品牌提及率」和「官网引用率」分开记录：
+
+1. **埋入带日期的唯一事实**：在改造后的核心页面首段或对比表里，写入一条带有最新核查日期且全网仅你官网发布的真实口径。
+2. **等待 24 小时后跑首轮基线**：收集 10 到 20 条客户会直接问 ChatGPT 和 Perplexity 的真实问题，开启搜索功能逐条提问，记录回答是否出现品牌名（提及率）、是否出现自家域名链接（引用率），以及是否引出了刚更新的日期事实。
+3. **两周后原样复测**：用完全相同的问题清单在相同引擎再测一遍，对比链接覆盖率与被引用段落变化；对仍未被抓取的页面回查服务器日志里的 `OAI-SearchBot` 与 `PerplexityBot` 状态码，避免遗漏边缘规则变动。
+
+## Perplexity 不引用网站排查：常见问题
+
+### 为什么我的网站在 Google 排在前面，Perplexity AI 却不引用？
+
+Google Search Central 说明 Google 的 AI 功能沿用常规 Googlebot 与标准渲染抓取，而 Perplexity 依赖独立的 `PerplexityBot` 与 `Perplexity-User`。常见差距集中在四处：CDN 或 WAF 误拦了 Perplexity 官方 IP、`robots.txt` 规则挡住了 `PerplexityBot`、页面依赖前端 JS 渲染导致首包 HTML 无正文，或页面缺少可直接抽取的直答短句与日期事实。
+
+### 怎么快速验证 Perplexity 和 ChatGPT 到底有没有引用我的网站？
+
+先用 `curl -sL` 确认未登录首包 HTML 能看到正文，并核查 `robots.txt` 已放行 `OAI-SearchBot` 与 `PerplexityBot` 且满 24 小时。然后准备 10 到 20 条业务真实提问，在开启搜索的 ChatGPT 与 Perplexity 里逐条测试，分开统计出现品牌名的比例（提及率）与附带官网链接的比例（引用率），两周后原样复测对比。
+
+### 服务器日志里看到 GPTBot 来抓了，就代表 ChatGPT 会引用我的页面吗？
+
+不代表。按 OpenAI 官方爬虫文档，`GPTBot` 仅用于抓取公开网页训练基础模型，不负责 ChatGPT 搜索引用；真正决定能否在 ChatGPT 搜索回答里作为来源链接出现的是 `OAI-SearchBot`。即便日志里满是 `GPTBot`，只要 `OAI-SearchBot` 被 `robots.txt` 或 WAF 拦住，页面依然不会成为 ChatGPT 搜索的引用来源。
+
+## 来源
+
+- [OpenAI Developers，《Overview of OpenAI Crawlers》](https://platform.openai.com/docs/bots)
+- [Perplexity Docs，《Perplexity Crawlers》](https://docs.perplexity.ai/guides/bots)
+- [Google Search Central，《AI features and your website》](https://developers.google.com/search/docs/appearance/ai-features)

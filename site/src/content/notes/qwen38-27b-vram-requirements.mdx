@@ -1,7 +1,10 @@
 ---
 title: Qwen3.8 显存要求：27B 用哪个量化档
-description: 对照 Unsloth 官方硬件门槛表评估 Qwen3.8-27B 显存与内存需求：4-bit 需 16-19GB，1-bit 至 3-bit 需 7-14GB，高精度档位需 23-56GB。按总内存选择匹配量化档位。
+seoTitle: 'Qwen3.8 27B 显存与 Mac 内存要求（硬體需求）：1-bit 到 BF16 门槛表'
+description: 对照 Unsloth 官方硬件门槛表评估 Qwen3.8-27B 显存与统一内存需求（硬體需求）：4-bit 需 16-19GB，1-bit 至 3-bit 需 7-14GB，6-bit/8-bit/BF16 需 23-56GB。按总内存选择匹配量化档位。
+seoDescription: '跑 Qwen 3.8 27B 至少要多大显存或 Mac 统一内存（硬體需求）？对照 Unsloth Dynamic GGUF 1-bit 到 BF16 官方内存门槛表，说明 24GB/32GB/48GB 怎么选量化档与 MTP 余量。'
 pubDate: 2026-10-26
+updatedDate: 2026-12-07
 category: AI编程
 relatedService: gateway
 ctaVariant: api
@@ -52,11 +55,11 @@ import noteFig from './media/qwen38-27b-vram-requirements-fig.webp'
 
 若计划采购高显存硬件在本地部署 27B 开展垂直业务微调，在配置硬件前，需先核对业务事实是否需要频繁更新，并评估知识库检索方案，见 <NoteLink slug="vertical-model-finetune-vs-enterprise-kb">垂直行业模型微调之前，为什么先接企业知识库</NoteLink>。
 
-## Qwen3.8 显存：常见问题
+## Qwen3.8 显存与硬體需求：常见问题
 
-### 运行 Qwen3.8-27B 时，显存门槛的统计口径是独立显存还是包含系统内存？
+### 跑 Qwen3.8-27B 的显存要求（硬體需求），统计口径是独立显存还是 Mac 统一内存？
 
-Unsloth 官方硬件门槛表以总内存（RAM+VRAM 或 Apple Silicon 的统一内存）为口径。在独立显卡环境下，若模型权重完全加载进 GPU 运行，16-19GB 门槛对应独立显存；若采用 CPU 与 GPU 混合分层卸载，则对应系统内存与显存之和。统一内存架构下，整个系统共享同一块内存空间，系统自身与常驻进程仍需占用基础空间。
+Unsloth 官方硬件门槛表以总内存（RAM+VRAM 或 Apple Silicon 的统一内存）为口径。在独立显卡环境下，若模型权重完全加载进 GPU 运行，16-19GB 门槛对应独立显存；若采用 CPU 与 GPU 混合分层卸载，则对应系统内存与显存之和。在 Apple Silicon 统一内存架构下，整个系统与日常应用共享同一块内存空间，跑 4-bit 档（16-19GB）至少看 24GB 统一内存，要兼顾开发工具与长上下文更建议选 32GB 及以上，机型对比见 <NoteLink slug="mac-mini-local-llm-memory">Mac mini 内存选多大：跑本地大模型</NoteLink>。
 
 ### 在 16-19GB 显存档位开启长上下文或 MTP 时，会不会超出显存限制？
 

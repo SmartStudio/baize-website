@@ -1,0 +1,129 @@
+---
+title: 'Why Are ChatGPT and Perplexity Not Citing My Website? 6-Step Fix Checklist'
+seoTitle: 'Perplexity & ChatGPT Not Citing Your Website? 6-Step Fix Checklist'
+description: 'Seeing GPTBot in server logs or ranking on Google does not mean ChatGPT or Perplexity will cite your site. Diagnose six gates in order: separate OAI-SearchBot from GPTBot, check WAF 403 blocks, verify raw curl HTML, inspect canonicals, raise answer-block density, and run a 2-week prompt test.'
+seoDescription: 'Perplexity AI not citing your website even though it ranks on Google? Does GPTBot crawling mean ChatGPT will cite you? Walk through this 6-gate crawler, WAF, SSR, and GEO fix checklist.'
+lang: en
+pubDate: 2026-12-07
+category: AI普及
+relatedService: consulting
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/perplexity-chatgpt-not-citing-checklist-cover.webp
+coverAlt: 'Elevated three-quarter view on pale mint backdrop of four matte white archway gates along thin deep green floor guides, where a solid jade green bar drops across the second gate blocking a white paper card'
+howto:
+  name: Troubleshoot why ChatGPT and Perplexity are not citing your website
+  steps:
+    - name: Separate search crawlers from training bots in robots.txt
+      text: Allow OAI-SearchBot and PerplexityBot explicitly; block only GPTBot if opting out of training, and wait ~24 hours for propagation.
+    - name: Audit CDN and WAF block logs for 403 or challenge pages
+      text: Search firewall logs for OAI-SearchBot, PerplexityBot, Perplexity-User, and ChatGPT-User and allowlist published official IP ranges.
+    - name: Confirm raw HTML readability with curl
+      text: Run curl -sL against your target URL without cookies to confirm key facts, tables, and dates appear without client-side JS rendering.
+    - name: Close the mention-citation gap and retest over two weeks
+      text: Place dated 40-60 word answer blocks under question headings, then track Mention Rate and Citation Rate across 10-20 fixed prompts over two weeks.
+sourceHash: '31c98fb99a85'
+---
+
+Seeing `GPTBot` hits in server logs or holding page-one Google rankings does not guarantee citations in ChatGPT Search or Perplexity. Two separate gates sit in the way: `GPTBot` only collects training data rather than powering search citations, and strong Googlebot indexing does not mean OpenAI and Perplexity's own search crawlers cleared your `robots.txt`, WAF, and raw HTML extraction checks. Walk through the six gates below in order to pinpoint the block in one day.
+
+import noteFig from '../media/perplexity-chatgpt-not-citing-checklist-fig-en.webp'
+import NoteTable from '../../../components/notes/NoteTable.astro'
+
+<Figure src={noteFig} alt="Four matte white stations joined by deep green arrows: folders with a jade divider tab, a firewall shield with a jade latch, a page with a jade top highlight bar, and a clipboard with a jade check seal, labeled in English" caption="Figure: Perplexity Not Citing Checklist | GPTBot vs Search Citation" width="wide" border />
+
+## Gate 1: Separate training crawlers from search crawlers in `robots.txt`
+
+Per [OpenAI's crawler docs](https://platform.openai.com/docs/bots) and [Perplexity's crawler docs](https://docs.perplexity.ai/guides/bots) (checked 2026-12-07), both companies split indexing/training from live user retrieval across distinct user agents. A blanket rule or mistaking `GPTBot` logs for search access is the top misconfiguration.
+
+<NoteTable
+  caption="OpenAI and Perplexity crawler roles and robots.txt behavior"
+  columns={['User-Agent', 'Platform', 'Purpose', 'robots.txt compliance & propagation']}
+  rows={[
+    ['GPTBot', 'OpenAI', 'Crawls public pages for foundation model training', 'Respects robots.txt; blocking does not drop ChatGPT Search citations'],
+    ['OAI-SearchBot', 'OpenAI', 'Indexes and surfaces links in ChatGPT Search answers', 'Respects robots.txt (~24h propagation); blocking removes search citations'],
+    ['ChatGPT-User', 'OpenAI', 'Fetches pages live when a user asks ChatGPT or a Custom GPT', 'User-triggered; robots.txt rules may not apply'],
+    ['PerplexityBot', 'Perplexity', 'Builds search index and source links; not used for model training', 'Respects robots.txt (~24h propagation)'],
+    ['Perplexity-User', 'Perplexity', 'Live fetch triggered directly by a user question', 'User-triggered; generally ignores robots.txt'],
+  ]}
+/>
+
+To opt out of model training while staying eligible for citations, declare each bot explicitly in `robots.txt`:
+
+```text
+User-agent: GPTBot
+Disallow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+```
+
+Confirm `/robots.txt` returns `200 OK` and wait at least **24 hours** before judging crawl changes. For baseline setup, read <NoteLink slug="chatgpt-perplexity-cite-your-site">How to Get ChatGPT and Perplexity to Cite Your Website</NoteLink>.
+
+## Gate 2: Check CDN and WAF logs for silent 403 or challenge blocks
+
+An open `robots.txt` means nothing if your CDN or firewall rejects AI crawlers at the edge. Many managed WAF rulesets block "all known AI bots" or serve JavaScript challenges by default, handing `OAI-SearchBot`, `PerplexityBot`, and `Perplexity-User` a `403 Forbidden`, `429`, or CAPTCHA page.
+
+1. **Filter edge logs by user agent:** Query CDN/WAF logs for `OAI-SearchBot`, `PerplexityBot`, `Perplexity-User`, and `ChatGPT-User` filtered to status `403`, `429`, and `503`.
+2. **Allowlist published IP ranges:** OpenAI publishes official IPs in `searchbot.json` and Perplexity publishes its crawler IPs in official docs. Match both user agent and official IP range so genuine search bots pass while spoofed scrapers stay blocked.
+
+## Gate 3: Verify raw HTML with `curl` to rule out JS shells and login walls
+
+Googlebot renders client-side JavaScript aggressively, so a client-rendered SPA can rank on Google yet look completely blank to fast AI fetchers. Whenever core specs, pricing tables, or steps load only via client-side API calls, or sit behind login walls, region gates, or infinite scroll, crawlers extract an empty shell.
+
+Run a 10-second verification from your terminal:
+
+```bash
+curl -sL "https://your-domain.com/target-page/" | grep -i "key-fact-phrase"
+```
+
+If your opening conclusion, numbers, or table rows do not appear in the raw `curl` HTML output, move key landing, docs, and article routes to SSR or static pre-rendering (SSG), publish specs as real HTML text and tables rather than images, and strip unconditional gates.
+
+## Gate 4: Audit canonicals, redirect chains, and stray `noindex` headers
+
+Three technical bugs quietly suppress citations even when crawlers receive valid HTML:
+
+1. **Mispointed canonical tags:** `<link rel="canonical">` pointing to a homepage, category page, staging host, or query-parameter URL shifts attribution away from the article.
+2. **Multi-hop redirect chains:** Chained 301/302 redirects or locale redirect loops make live user fetchers time out before reading the body.
+3. **Leftover `noindex` directives:** Staging `X-Robots-Tag: noindex` headers or meta tags carried into production stop pages from entering search indexes.
+
+Verify with `curl -sI "https://your-domain.com/target-page/"` that the final URL resolves in one `200` response with no `noindex` header and a self-referencing canonical.
+
+## Gate 5: Why AI cites third-party reviews instead of your own page
+
+Once Gates 1 through 4 are clean, if ChatGPT or Perplexity names your brand in prose yet links to a review blog or Reddit thread instead of your domain, you have an extractability gap rather than a crawl block:
+
+- **Question-matched headings and lead answers:** Write real user questions as H2s and answer in 40 to 60 factual words immediately underneath; see <NoteLink slug="answer-first-for-answer-engines">How to Write Answer-First Content That Answer Engines Can Quote</NoteLink>.
+- **Dated, verifiable primary facts:** Replace vague marketing adjectives with dated spec tables, exact tier limits, and concrete scope boundaries so engines prefer your page as the primary source.
+- **One clear intent per URL:** Mixing product marketing, pricing, troubleshooting, and news on one page dilutes passage scoring.
+- **No missing essentials:** Pages that hide prices, limits, or edge cases behind "contact sales" push answer engines to cite third-party articles that publish the details.
+
+## Gate 6: Measure Mention Rate and Citation Rate with a dated-fact retest
+
+1. **Insert one dated unique fact:** Add a clearly dated spec or table row on the revised page that appears nowhere else online.
+2. **Log baseline after 24 hours:** Test 10 to 20 real customer prompts in ChatGPT Search and Perplexity, recording Mention Rate (brand named) and Citation Rate (your URL linked) in two separate columns.
+3. **Retest identically two weeks later:** Run the exact same prompts again and cross-check server logs for `OAI-SearchBot` and `PerplexityBot` status codes on pages still missing citations.
+
+## Perplexity and ChatGPT citation troubleshooting: FAQ
+
+### Why is Perplexity AI not citing my website even though it ranks on Google?
+
+Google AI features rely on standard Googlebot crawling and rendering, whereas Perplexity uses independent `PerplexityBot` and `Perplexity-User` agents. The usual gaps are edge WAF 403/CAPTCHA blocks on Perplexity IPs, `robots.txt` exclusions, client-side JS rendering hiding body text from raw HTML, or weak answer-block structure compared with third-party sources.
+
+### How do I check if Perplexity or ChatGPT is actually citing my site?
+
+First verify raw HTML via `curl -sL` and confirm `robots.txt` has allowed `OAI-SearchBot` and `PerplexityBot` for at least 24 hours. Then run 10 to 20 fixed customer prompts with search enabled on both engines, tracking Mention Rate and Citation Rate separately, and repeat the exact prompt list two weeks later.
+
+### Does GPTBot crawling my server logs guarantee that ChatGPT will cite my pages?
+
+No. Per OpenAI's official crawler documentation, `GPTBot` crawls solely for model training, while `OAI-SearchBot` controls eligibility for ChatGPT Search citations. Heavy `GPTBot` traffic in logs does not confirm `OAI-SearchBot` passed your `robots.txt`, WAF, and extraction checks.
+
+## Sources
+
+- [OpenAI Developers, "Overview of OpenAI Crawlers"](https://platform.openai.com/docs/bots)
+- [Perplexity Docs, "Perplexity Crawlers"](https://docs.perplexity.ai/guides/bots)
+- [Google Search Central, "AI features and your website"](https://developers.google.com/search/docs/appearance/ai-features)

@@ -1,17 +1,18 @@
 ---
-title: How to Get ChatGPT and Perplexity to Cite Your Website
-description: To get cited by ChatGPT and Perplexity, allow OAI-SearchBot, PerplexityBot, and Perplexity-User, then give key pages a short answer that crawlers can extract.
-seoTitle: "How Long Until ChatGPT or Perplexity Cites an Updated Page?"
-seoDescription: "Allow OAI-SearchBot and PerplexityBot, then add a short answer block. robots.txt changes take about 24 hours; re-check answers over several days with a fixed prompt list."
+title: 'How to Get ChatGPT and Perplexity to Cite Your Website'
+description: 'To get cited by ChatGPT and Perplexity, allow OAI-SearchBot, PerplexityBot, and Perplexity-User, then give key pages a short answer that crawlers can extract.'
+seoTitle: 'How Long Until ChatGPT or Perplexity Cites an Updated Page?'
+seoDescription: 'Allow OAI-SearchBot and PerplexityBot (robots.txt takes ~24h). Compare live fetch vs index refresh delays, GEO mention rate vs citation rate, and a repeatable test method.'
 lang: en
 pubDate: 2026-10-23
+updatedDate: 2026-12-07
 category: AI普及
 relatedService: consulting
 ctaVariant: consulting
 author: Baize AI
 draft: false
 cover: ../media/chatgpt-perplexity-cite-your-site-cover.webp
-coverAlt: A small robot rolls toward an open gate next to an answer panel with orange accents and a location pin
+coverAlt: 'A small robot rolls toward an open gate next to an answer panel with orange accents and a location pin'
 howto:
   name: Check citation readiness in three steps over one week
   steps:
@@ -21,14 +22,24 @@ howto:
       text: Add a 40- to 60-word answer under the H1, put specs in tables, and confirm curl returns the full HTML without logging in.
     - name: Measure citation rate with real questions
       text: Wait at least 24 hours after the changes, test 10 to 20 real questions in ChatGPT and Perplexity, then retest two weeks later and compare.
-sourceHash: 'e28d9f5bcec0'
+sourceHash: '1c0b252ad094'
 ---
 
 import noteFig from '../media/chatgpt-perplexity-cite-your-site-fig-en.webp'
+import NoteTable from '../../../components/notes/NoteTable.astro'
 
 To get ChatGPT or Perplexity to cite your website in their answers, check crawler access first, then page text. OpenAI documents two separate crawlers: OAI-SearchBot, which powers citations in ChatGPT search, and GPTBot, which collects data for model training. Perplexity uses PerplexityBot to build the links shown in answers and Perplexity-User to fetch pages live when a user asks a question. Each company says robots.txt changes take about 24 hours to apply. The model also needs text to extract: crawlers must be able to read the full body of the page, and the page should give a direct answer of 40 to 60 words right under the H1.
 
 <Figure src={noteFig} alt="Two models: an open gate labeled Allow Search Bots and an answer board with a check mark labeled Citable Answers" caption="Figure: Allow Search Bots | Citable Answers" width="wide" border />
+
+## How long does it take for ChatGPT or Perplexity to cite an updated web page?
+
+Update latency depends on whether an answer pulls your page through a live user fetch or a search index refresh.
+
+1. **Live fetch (minutes to hours).** When a user pastes a URL or triggers a real-time web lookup, OpenAI sends `ChatGPT-User` and Perplexity sends `Perplexity-User` to fetch the live HTML. As long as your WAF lets the request through and the content does not require client-side JavaScript rendering, updated text can surface quickly.
+2. **Search index refresh (days and up).** Routine search citations depend on `OAI-SearchBot` and `PerplexityBot` recrawling the site. Both companies state that `robots.txt` rule updates alone take about **24 hours** to take effect, and updated copy entering regular search citations typically requires checking over several days with a fixed prompt list.
+
+To verify whether a fresh edit has entered citations, run a **dated unique-fact test**. Place one clearly dated figure, spec, or table row in the opening section that exists nowhere else, wait 24 hours, test 10 to 20 fixed customer prompts in ChatGPT Search and Perplexity, and retest the exact same prompts two weeks later.
 
 ## Allow both companies' search crawlers
 
@@ -36,11 +47,24 @@ Many sites block training crawlers by adding `User-agent: GPTBot` and `Disallow:
 
 According to OpenAI's developer documentation, GPTBot crawls public web pages to train foundation models. The crawler that cites pages in ChatGPT search results and answers is OAI-SearchBot. The two crawlers are independent. Blocking GPTBot does not remove a site from ChatGPT search citations. If robots.txt blocks OAI-SearchBot, the site's pages will not appear as sources in ChatGPT search answers; they can still appear as plain navigational links. OpenAI publishes the crawler's IP ranges in searchbot.json. robots.txt changes take about 24 hours to apply.
 
-Perplexity's documentation splits the work the same way. PerplexityBot indexes pages and surfaces results and links in answers; it is not used to train foundation models. Perplexity-User fetches page content live when a user asks a question directly. Both companies say rule changes take about 24 hours to apply. If the site sits behind a CDN or WAF, the firewall may block these crawlers by mistake. Allowlist them using the IP JSON files each company publishes.
+Perplexity's documentation splits the work the same way. PerplexityBot indexes pages and surfaces results and links in answers; it is not used to train foundation models and respects robots.txt. Perplexity-User fetches page content live when a user asks a question directly and generally bypasses robots.txt because a user initiated the request. Both companies say rule changes take about 24 hours to apply. If the site sits behind a CDN or WAF, the firewall may block these crawlers by mistake. Allowlist them using the IP JSON files each company publishes.
 
-Google Search Central gives different guidance for AI Overviews and similar features. Google has no separate AI crawler and no dedicated schema. If regular Googlebot can crawl and index the page and the text follows standard SEO practice, nothing else is required. ChatGPT and Perplexity each require their own search crawler to be allowed at the server and firewall level. Setting up llms.txt at the site root will be covered in a separate note.
+Google Search Central gives different guidance for AI Overviews and similar features. Google has no separate AI crawler and no dedicated schema. If regular Googlebot can crawl and index the page and the text follows standard SEO practice, nothing else is required. ChatGPT and Perplexity each require their own search crawler to be allowed at the server and firewall level. For how to write llms.txt, see the dedicated note <NoteLink slug="llms-txt-how-to-write-useful">How to Write a Useful llms.txt File</NoteLink>.
 
-For how to write llms.txt, see the dedicated note <NoteLink slug="llms-txt-how-to-write-useful">How to Write a Useful llms.txt File</NoteLink>.
+## What is the difference between Mention Rate and Citation Rate in GEO?
+
+Teams measuring GEO (Generative Engine Optimization) often lump brand name drops and clickable source links into one score. They measure two separate layers of visibility and require different fixes.
+
+<NoteTable
+  caption="Mention Rate vs Citation Rate in GEO"
+  columns={['Metric', 'What it measures', 'How it appears in answers', 'Primary driver']}
+  rows={[
+    ['Mention Rate', 'How often a brand or product is named or recommended', 'Brand name appears in text, with or without a link to your site', 'Off-site consensus: reviews, community threads, PR, and brand demand'],
+    ['Citation Rate', 'How often your own web pages are linked as a source', 'Footnotes, source cards, or inline links pointing to your domain', 'On-site extractability: crawler access, plain HTML, answer blocks, and dated primary facts'],
+  ]}
+/>
+
+A common gap is high mention rate paired with low citation rate: an engine recommends your brand by name, yet links to a third-party review site or forum thread instead of your domain. Closing that gap requires publishing clearer primary specs, dates, and structured tables on your own site than third-party summaries provide.
 
 ## Give pages text that can be extracted directly
 
@@ -57,27 +81,27 @@ If your team publishes content with automation scripts, make a short answer unde
 A site owner can work through the citation requirements in three steps within a week.
 
 **Step 1: Check robots.txt and WAF rules**
-Open robots.txt at the site root and confirm it explicitly allows `OAI-SearchBot`, `PerplexityBot`, and `Perplexity-User`. To keep original data out of model training, a single `User-agent: GPTBot` block with `Disallow: /` is enough. Review the CDN or firewall block logs and confirm that neither company's published IPs are being blocked.
+Open robots.txt at the site root and confirm it explicitly allows `OAI-SearchBot`, `PerplexityBot`, and `Perplexity-User`. To keep original data out of model training, a single `User-agent: GPTBot` block with `Disallow: /` is enough. Review the CDN or firewall block logs and confirm that neither company's published IPs are being blocked. If logs already show `GPTBot` or your site ranks on Google yet Perplexity and ChatGPT still skip citations, follow the six-gate checklist in <NoteLink slug="perplexity-chatgpt-not-citing-checklist">Why Are ChatGPT and Perplexity Not Citing My Website? 6-Step Fix Checklist</NoteLink>.
 
 **Step 2: Rework the body text of 3 to 5 core pages**
 Pick 3 to 5 product or technical pages that answer a clear question. Check whether each has a direct answer under the H1. List core specs in a table, number the steps, and add an updated date. Confirm that the full HTML text loads in a browser incognito window or through curl without logging in.
 
 **Step 3: Run a baseline test with 10 to 20 questions**
-Wait at least 24 hours after changing the configuration. Collect 10 to 20 real questions from customers and enter each one into ChatGPT and Perplexity with search turned on. Record whether your page link appears in each answer and calculate the current citation rate. Two weeks later, run the exact same questions again, record the results, and compare.
+Wait at least 24 hours after changing the configuration. Collect 10 to 20 real questions from customers and enter each one into ChatGPT and Perplexity with search turned on. Track both whether your brand name appears (mention rate) and whether your page URL is linked (citation rate). Two weeks later, run the exact same questions again and compare.
 
 ## Getting ChatGPT to cite your website: FAQ
 
-### How do I get ChatGPT to cite my website?
+### How long does it take for ChatGPT or Perplexity to cite an updated page?
 
-First, allow `OAI-SearchBot` in robots.txt and allow its published IP ranges in your WAF. Second, make sure the full page text can be crawled without logging in. Third, put a 40- to 60-word direct answer with an updated date under the H1 so the system can extract a complete fact.
+Both OpenAI and Perplexity state that `robots.txt` updates take about 24 hours to take effect. User-triggered live fetches (`ChatGPT-User` and `Perplexity-User`) can read fresh server-rendered HTML within minutes to hours, while routine search-index citations typically appear over several days and should be tracked across a two-week prompt retest.
 
-### If I block GPTBot, will ChatGPT still cite my site?
+### Does GPTBot crawling my server logs mean ChatGPT will cite my site?
 
-Yes. According to OpenAI's documentation, GPTBot only crawls pages for model training. OAI-SearchBot is the crawler used for ChatGPT search citations. Blocking GPTBot does not affect whether your site appears as a ChatGPT search source. Only blocking OAI-SearchBot removes it from ChatGPT search answers.
+No. According to OpenAI's crawler docs, `GPTBot` collects training data, while `OAI-SearchBot` controls whether pages appear as sources in ChatGPT Search. Seeing `GPTBot` hits does not guarantee `OAI-SearchBot` access, WAF clearance, or extractable answer blocks on your pages.
 
-### How do I measure citation rate?
+### How do I measure Mention Rate vs Citation Rate in GEO?
 
-Collect 10 to 20 customer questions related to your business and enter them into ChatGPT and Perplexity with search turned on. Count the questions whose answers include a link to your site and divide by the total number of questions. That gives the baseline citation rate for this question set. Two weeks after changing robots.txt and the answer text, run the same question set again and compare.
+Run 10 to 20 fixed customer prompts in ChatGPT Search and Perplexity and log two columns separately: the share of answers naming your brand or product is Mention Rate, while the share linking directly to your own domain URLs is Citation Rate. Retest the same prompt set two weeks after changes.
 
 ## Sources
 

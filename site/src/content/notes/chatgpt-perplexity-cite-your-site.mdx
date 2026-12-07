@@ -1,9 +1,10 @@
 ---
 title: 怎么让 ChatGPT / Perplexity 引用你的网站
 description: 想让 ChatGPT 和 Perplexity 引用你的网站，先放行搜索爬虫，再提供可直接抽取的文本。OpenAI 的 OAI-SearchBot 负责搜索露出，与训练爬虫 GPTBot 彼此独立；Perplexity 依赖 PerplexityBot 抓取和 Perplexity-User 实时取页。两家更新 robots.txt 约需 24 小时生效。配合 H1 下的短答块，挑 10 到 20 个提问复测引用即可落地。
-seoTitle: "网页更新后，ChatGPT 和 Perplexity 多久会引用？"
-seoDescription: "放行 OAI-SearchBot、PerplexityBot 后，robots.txt 大约 24 小时生效。答案侧要连续几天用同一批提示词复测。附短答块写法和复测清单。"
+seoTitle: '网页更新后，ChatGPT 和 Perplexity 多久会引用？（附 GEO 引用排查）'
+seoDescription: '放行 OAI-SearchBot 与 PerplexityBot 后，robots.txt 约 24 小时生效；区分实时抓取与索引刷新延迟、厘清 GEO 提及率与引用率差异，并附可复测清单。'
 pubDate: 2026-09-21
+updatedDate: 2026-12-07
 category: AI普及
 relatedService: consulting
 ctaVariant: consulting
@@ -25,8 +26,18 @@ howto:
 想让 ChatGPT 或 Perplexity 在生成答案时引用你的网站，先看爬虫权限，再看页面文本。OpenAI 官方把用于 ChatGPT 搜索引用的 OAI-SearchBot 与用于模型训练的 GPTBot 分开；Perplexity 依靠 PerplexityBot 生成链接，用户提问时用 Perplexity-User 实时取页。robots.txt 改动后各需约 24 小时生效。页面主体文本能被爬虫完整读取，并在 H1 下方提供 40 到 60 字直接回答，模型才有内容可抽。
 
 import noteFig from './media/chatgpt-perplexity-cite-your-site-fig.webp'
+import NoteTable from '../../components/notes/NoteTable.astro'
 
 <Figure src={noteFig} alt="放行搜索爬虫与答案块可引用：左侧开爬虫门，右侧短答可被引用" caption="图：放行搜索爬虫｜答案块可引用" width="wide" border />
+
+## 网页更新后，ChatGPT 和 Perplexity 多久会引用新版本？
+
+更新网页后多久能出现在回答里，取决于这次命中走的是「实时取页」还是「索引刷新」两条链路：
+
+1. **实时取页型（分钟到小时级）**：当用户直接抛出网址或触发实时搜索时，OpenAI 会派 `ChatGPT-User`、Perplexity 会派 `Perplexity-User` 现场拉取最新 HTML。只要页面没被 WAF 拦截且无需客户端 JS 二次渲染，改完发布后的新段落很快就能被读到。
+2. **索引刷新型（天级起步）**：依赖 `OAI-SearchBot` 与 `PerplexityBot` 周期性重抓并刷新搜索索引。按两家官方文档，仅 `robots.txt` 规则变更就需要约 **24 小时**才会生效；页面正文改版进入常规搜索引用池，通常要连续几天用固定提问集复测观察。
+
+判断新版本是否真的进了引用池，不要靠感觉刷新，用**带日期的唯一事实验证法**：在改版页面首段放入一条带有明确核查日期、全网只有你这页写过的具体口径或对照表，改完 24 小时后用 10 到 20 条固定提问同时测 ChatGPT 搜索与 Perplexity，记录回答里是否带出这条新日期或新口径，两周后用同一组问题再测一遍。
 
 ## 放行两家搜索爬虫
 
@@ -34,11 +45,24 @@ import noteFig from './media/chatgpt-perplexity-cite-your-site-fig.webp'
 
 根据 OpenAI Developers 官方文档，GPTBot 专门抓取公开网页用于训练基础模型。负责在 ChatGPT 搜索结果与答案中引用网页的爬虫叫 OAI-SearchBot。两套爬虫彼此独立。封禁 GPTBot，并不会取消网站被 ChatGPT 搜索引用的资格。如果在 robots.txt 中封禁了 OAI-SearchBot，网页将不会作为来源出现在 ChatGPT 的搜索回答中，只可能作为普通导航链接出现。OpenAI 提供了 searchbot.json 公布爬虫 IP 列表，改动 robots.txt 约需 24 小时生效。
 
-Perplexity Docs 同样说明了爬虫分工。PerplexityBot 用于建索引、在回答中展示结果与链接，不用于训练基础模型；Perplexity-User 则在用户直接发起提问时实时抓取网页内容。两家爬虫更新规则后均需约 24 小时生效。如果网站接入了 CDN 或 WAF，防火墙可能误拦截爬虫，需要根据官方发布的 IP json 文件加白。
+Perplexity Docs 同样说明了爬虫分工。PerplexityBot 用于建索引、在回答中展示结果与链接，不用于训练基础模型，且严格遵守 robots.txt；Perplexity-User 则在用户直接发起提问时实时抓取网页内容，属于用户主动触发，通常不受 robots.txt 限制。两家爬虫更新规则后均需约 24 小时生效。如果网站接入了 CDN 或 WAF，防火墙可能误拦截爬虫，需要根据官方发布的 IP json 文件加白。
 
-Google Search Central 针对 AI Overviews 等功能给出的规范则不同：Google 没有单独的 AI 爬虫或专用 schema，只要常规 Googlebot 正常抓取索引，文本符合标准 SEO 规范即可。ChatGPT 和 Perplexity 还要在服务器与防火墙层单独放行各自的搜索爬虫。站点根目录补充 llms.txt 的配置，留给后续专篇。
+Google Search Central 针对 AI Overviews 等功能给出的规范则不同：Google 没有单独的 AI 爬虫或专用 schema，只要常规 Googlebot 正常抓取索引，文本符合标准 SEO 规范即可。ChatGPT 和 Perplexity 还要在服务器与防火墙层单独放行各自的搜索爬虫。站点根目录补充 llms.txt 的写法见专篇 <NoteLink slug="llms-txt-how-to-write-useful">llms.txt 怎么写才有用</NoteLink>。
 
-llms.txt 的写法见专篇 <NoteLink slug="llms-txt-how-to-write-useful">llms.txt 怎么写才有用</NoteLink>。
+## GEO 里的提及率（Mention Rate）和引用率（Citation Rate）有什么区别？
+
+团队评估 AI 搜索表现时，经常把「品牌被提到」和「官网被挂链接」混在一起算，但两者在 GEO（生成式引擎优化）里衡量的是不同层级的结果，优化动作也完全不同。
+
+<NoteTable
+  caption="GEO 提及率（Mention Rate）与引用率（Citation Rate）对比"
+  columns={['指标', '衡量对象', '表现形式', '主要决定因素']}
+  rows={[
+    ['提及率（Mention Rate）', '品牌、产品或实体是否被点名推荐', '正文里出现你的名字，但脚注和卡片里未必有你的官网链接', '站外共识：第三方评测、社区讨论、行业报道与品牌搜索量'],
+    ['引用率（Citation Rate）', '自有网站页面是否被列为直接来源', '回答脚注、来源卡片或行内链接指向你的域名页面', '站内可抽取性：爬虫放行、SSR 纯文本、短答块、表格与一手事实密度'],
+  ]}
+/>
+
+行业里常见「高提及、低引用」的断层：AI 回答里推荐了你的产品名，脚注却链去了第三方评测站或论坛帖子。补齐这个断层，要靠官网给出比第三方更清晰、带核查日期的一手事实表和直接回答，让引擎把你的域名当成权威原始出处。
 
 ## 页面提供可直接抽取的文本
 
@@ -55,27 +79,27 @@ llms.txt 的写法见专篇 <NoteLink slug="llms-txt-how-to-write-useful">llms.t
 站长排查被引用的门槛，一周内分三步处理：
 
 **第一步：检查 robots.txt 与 WAF 规则**
-打开根目录 robots.txt，确认明确允许 `OAI-SearchBot`、`PerplexityBot` 与 `Perplexity-User`。如果需要保护原创数据不参与模型训练，单行配置 `User-agent: GPTBot` 加 `Disallow: /` 即可。检查 CDN 或防火墙拦截日志，确保没有阻断两家爬虫的公开 IP。
+打开根目录 robots.txt，确认明确允许 `OAI-SearchBot`、`PerplexityBot` 与 `Perplexity-User`。如果需要保护原创数据不参与模型训练，单行配置 `User-agent: GPTBot` 加 `Disallow: /` 即可。检查 CDN 或防火墙拦截日志，确保没有阻断两家爬虫的公开 IP。若服务器日志里已有 `GPTBot` 抓取或 Google 排在首页，却仍不被引用，按专篇 <NoteLink slug="perplexity-chatgpt-not-citing-checklist">GPTBot 爬了但 ChatGPT 和 Perplexity 不引用网站，怎么排查？</NoteLink> 的六关清单逐项排查。
 
 **第二步：改造 3 到 5 个核心页面的正文**
 挑选 3 到 5 个有明确解答场景的产品或技术说明页。检查 H1 下方是否存在直接回答。将核心参数以表格列出，步骤用编号标明，补齐更新日期。确保未登录状态下直接通过浏览器隐身模式或 curl 可以看到完整 HTML 文本。
 
 **第三步：用 10 到 20 个提问做基线测试**
-改动配置后等待 24 小时以上。整理 10 到 20 个客户的真实提问，分别输入开启搜索功能的 ChatGPT 和 Perplexity。记录系统回复中是否出现你的网页链接，计算当前被问中的引用率。等待两周后，用完全相同的问法再次测试记录，对比引用情况的变化。
+改动配置后等待 24 小时以上。整理 10 到 20 个客户的真实提问，分别输入开启搜索功能的 ChatGPT 和 Perplexity。记录系统回复中是否出现你的品牌名（提及率）与你的网页链接（引用率）。等待两周后，用完全相同的问法再次测试记录，对比引用情况的变化。
 
 ## ChatGPT 引用网站：常见问题
 
-### 怎么让 ChatGPT 引用我的网站？
+### 网页内容更新后，ChatGPT 和 Perplexity 通常要多久才会引用新版本？
 
-先在 robots.txt 中放行 `OAI-SearchBot`，并在 WAF 中放行其官方公布的 IP。其次确保页面无需登录即可抓取完整文本。最后在文章 H1 标题下方直接给出 40 到 60 字的直接结论并附带更新日期，让系统能够抽取完整事实。
+先看走的是哪条链路：调整 `robots.txt` 后，OpenAI 与 Perplexity 官方都说明约需 24 小时生效；用户直接触发实时取页（`ChatGPT-User` / `Perplexity-User`）最快几分钟到几小时即可读到新版 HTML，而进入常规搜索索引被稳定引用通常需要连续几天用固定提问集复测验证。
 
-### 拦了 GPTBot，ChatGPT 还会引用吗？
+### 服务器日志里看到 GPTBot 爬了，为什么 ChatGPT 还不引用我的网站？
 
-会。根据 OpenAI 官方文档，GPTBot 仅用于抓取网页训练模型，OAI-SearchBot 才是用于 ChatGPT 搜索引用的爬虫。拦截 GPTBot 不影响网站进入 ChatGPT 搜索来源，只有屏蔽 OAI-SearchBot 才会退出 ChatGPT 的搜索回答。
+因为抓取训练和搜索引用是两套独立爬虫。根据 OpenAI 官方文档，GPTBot 只负责训练语料抓取，真正决定 ChatGPT 搜索来源的是 `OAI-SearchBot`。看到 GPTBot 来访不代表允许了 `OAI-SearchBot`，也不代表页面已通过 WAF、无登录墙且具备可直接抽取的纯文本短答块。
 
-### 引用率怎么测？
+### GEO 里的提及率（Mention Rate）和引用率（Citation Rate）怎么分别测？
 
-整理 10 到 20 个与业务相关的客户提问，输入开启搜索的 ChatGPT 与 Perplexity。统计生成回答中附带你网站链接的问题数量，除以总提问数，得出当前提问集下的基线引用率。改动 robots.txt 与答案文本两周后，用相同的问题集再次运行测试，对比引用率。
+用 10 到 20 个固定客户提问测试开启搜索的 ChatGPT 与 Perplexity，分开记两列：回答正文里提到你品牌或产品名的问题占比是提及率；回答脚注或来源卡片里附带你自有域名链接的问题占比是引用率。改动两周后用同一组问题复测对比。
 
 ## 来源
 
