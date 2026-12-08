@@ -9,6 +9,8 @@ relatedService: consulting
 ctaVariant: consulting
 author: 白泽明理
 draft: false
+cover: ./media/cross-border-open-source-mcp-browser-agent-cover.webp
+coverAlt: 浅薄荷底上正上方俯视一条从左向右分叉的白色分流滑道，上方主路排列三只空白白色包裹方块，岔口处深绿导向线将一只翡翠绿包裹方块拨入下方白色空白窗口托槽
 howto:
   name: 外贸独立站分阶段用开源工具、MCP 与浏览器 Agent 替代跨境 SaaS
   steps:
@@ -24,7 +26,10 @@ howto:
 
 外贸团队和独立站卖家要降低跨境 SaaS 订阅成本，可以先保留稳定跑单的核心系统，再按三层结构逐步替换外围工具。第一层用开源软件替代按坐席或按联系人涨价的邮件、客服、社媒和打单模块。第二层用 MCP（模型上下文协议）把选品数据库、库存表和标准化 SOP 接进 AI 工作流。第三层只在对方没有开放 API 时，启用浏览器 Agent 接管后台工单和人工客服沟通。2026 年 12 月初多位跨境实操者在 X 平台公开了开源流水线与物流催单案例，这种分层做法已经能在中小团队跑通，但落地成败取决于权限边界和账号风控，全自动托管并不现实。
 
+import noteFig from './media/cross-border-open-source-mcp-browser-agent-fig.webp'
 import NoteTable from '../../components/notes/NoteTable.astro'
+
+<Figure src={noteFig} alt="从左到右四站：带翡翠绿隔板的两张白色卡片、中间带翡翠绿连接块的三段白色插接模块、带翡翠绿铃铛的白色包裹与空白窗口框、带翡翠绿拨杆的白色印章与开关，各配中文标注板" caption="图：「外贸独立站开源与 MCP 自动化」｜「浏览器 Agent 异常催单」" width="wide" border />
 
 ## 为什么传统跨境 SaaS 的月费越滚越高？
 
