@@ -1,0 +1,179 @@
+---
+title: Mac 连不上 Ubuntu 的 UU 远程，怎么从日志排查？
+seoTitle: 'Mac 连不上 Ubuntu UU 远程排查：Wayland Portal 报错与 VAAPI 零拷贝优化'
+description: 'Mac 端 UU 远程看到 Ubuntu 26.04 在线却等不到桌面，若日志在 connected 后紧跟 Portal request failed (code 3)，故障在桌面门户权限。本文复盘移除 systemd 组切换恢复画面，并开启 inproc-av 进程内 VAAPI 零拷贝将 360 帧 2K 编码 CPU 时间从 14.636 秒降至 0.263 秒。'
+seoDescription: 'Ubuntu 26.04 GNOME Wayland 运行 uu-remote-linux 连不上桌面怎么办？详解 Portal code 3 与 sg 组切换权限冲突、Clash TUN 分流核对、2K 20Mbps 档位及 DMA-BUF + VAAPI 零拷贝重编实测。'
+pubDate: 2026-12-24
+category: 案例复盘
+relatedService: tools
+ctaVariant: consulting
+author: 白泽明理
+draft: false
+cover: ./media/uu-remote-linux-wayland-portal-vaapi-cover.webp
+coverAlt: 浅薄荷底上高角度展示左侧立起的敞开白色门框与柱旁解开的白色挂锁，一道笔直深绿导轨穿过门框把一块翡翠绿扁平方片直推入右侧带散热鳍片的白色编码器块，导轨下方地面闲置一段两道弯折的白色旧管道
+howto:
+  name: 排查 Ubuntu GNOME Wayland 下 uu-remote-linux 无画面报错并启用 VAAPI 零拷贝编码
+  steps:
+    - name: 先看主机日志区分连接失败与首帧采集失败
+      text: '检查用户级服务日志，若已出现 peer connection state changed: connected 却反复报 Portal request failed (code 3)，把排查重心从代理网络转回本机 Wayland 桌面门户权限。'
+    - name: 移除 systemd 服务里的 sg 组切换包装并核对单屏授权
+      text: 对比普通桌面用户与 sg 包装下的门户 CreateSession 返回结果，去掉会触发 Access denied 的 sg 组切换层，确保当前显示器（如 DP-2）授权记录位于单屏读取位置。
+    - name: 核对 UDP 直连状态与客户端 2K 原画码率上限
+      text: 在会话日志确认 route=direct 且视频主流量未受 Clash TUN 阻塞，2560×1440 60Hz 显示器在客户端选择 H.265、60 帧与原画档（上限 20 Mbps）。
+    - name: 开启 inproc-av 重编启用 DMA-BUF 与 VAAPI 进程内编码
+      text: 在 v0.2.87 源码启用 wayland,portal,inproc-av 特性重新编译，验证回退路径后切换服务，确认日志出现 pipeline=in-process 与 zero_cpu_copy=true。
+---
+
+Mac 上的 UU 远程能看到 Ubuntu 主机在线，点击连接却一直出不来桌面时，第一步先翻主机日志确认停在哪一层。2026 年 12 月 24 日在一台运行 Ubuntu 26.04（GNOME Wayland 桌面）与开源被控端 `uu-remote-linux` 的主机上开展 Ubuntu UU 远程排障时，日志里相隔不到 1 秒先后打印了 `peer connection state changed: connected` 和 `Portal desktop recovery deferred: Portal request failed (code 3)`。这说明双端已经建立远控连接，无画面的原因是用户级 systemd 服务外层套了 `sg` 组切换命令，导致桌面门户拒绝了屏幕共享请求。移除该包装恢复连接后，进一步针对 AMD 核显开启源码里的 `inproc-av` 进程内 `DMA-BUF + VAAPI` 编码，在同样编码 360 帧 2K 动态桌面的基准测试中，采集与编码进程组的累计 CPU 时间从 14.636 秒降到了 0.263 秒。
+
+import noteFig from './media/uu-remote-linux-wayland-portal-vaapi-fig.webp'
+import NoteTable from '../../components/notes/NoteTable.astro'
+
+<Figure src={noteFig} alt="从左到右四站以深绿箭头相连：带翡翠绿放大镜的白色日志折卡座、门板推开一半且白色插销解开的门框、带翡翠绿旋钮的白色码率刻度座、沿双导轨接收翡翠绿帧框的白色鳍片编码器块，下方各配中文标注板" caption="图：「Ubuntu UU 远程排障」｜「VAAPI 零拷贝硬件编码」" width="wide" border />
+
+## 连接已建立却无画面：为什么 `sg` 组切换会拦住桌面门户？
+
+本次排障的主机配备 Ryzen 9 5900HX 处理器与 AMD 核显，通过 `DP-2` 接口外接一台 2560 × 1440、约 60 Hz 的显示器。控制端是 Mac 上的官方 UU 远程客户端，Ubuntu 主机运行开源非官方被控端 `uu-remote-linux`。由于主机长期开启 Clash TUN 并专门给 UU 配了直连规则，遇到点击连接迟迟不出画面时，最容易先怀疑代理分流失效或被控端版本过旧。
+
+翻看主机服务日志后，连续出现的两条记录直接排除了「连不上对端」的猜测：
+
+```text
+peer connection state changed: connected
+Portal desktop recovery deferred: Portal request failed (code 3)
+```
+
+在随后的几十秒里，Ubuntu 主机每隔 5 秒重新申请一次屏幕共享，每次都在同一位置失败。Mac 客户端一直在等待首帧视频流，而主机连第一帧桌面画面都没有拿到。
+
+在 GNOME Wayland 桌面环境下，被控端不能直接读取显存画面，必须向系统桌面门户（XDG Desktop Portal 的 `ScreenCast` 接口）申请共享会话。单独看错误码 `3`，只能知道门户请求失败。紧挨着的下一条日志给出了更具体的线索：请求失败时，被控端甚至还没有提交上次保存的屏幕授权凭据。问题出在会话创建的第一步。
+
+检查用户级 systemd 服务配置后，发现启动命令外层多套了一道 `/usr/bin/sg` 包装，等价的 shell 写法如下：
+
+```sh
+/usr/bin/sg uuremote-direct -c 'exec ~/.local/bin/uuremote-server'
+```
+
+这层包装原本是为了绕开 Clash TUN：通过把进程切换到 `uuremote-direct` 用户组，让系统路由规则按组识别 UU 流量并直接放行。为了确认切换进程组是否影响了 Wayland 桌面门户鉴权，排障时分别用两种身份向同一个桌面门户发送了完全一致的 `CreateSession` 请求：
+
+<NoteTable
+  caption="GNOME Wayland 桌面门户 CreateSession 请求对照实验（2026-12-24 实测）"
+  columns={['进程启动身份', '发送的门户请求', '系统桌面门户返回结果']}
+  rows={[
+    ['普通桌面用户直接启动', 'ScreenCast CreateSession', '成功返回请求路径'],
+    ['通过 sg uuremote-direct 切组启动', 'ScreenCast CreateSession', 'Access denied（拒绝访问）'],
+  ]}
+/>
+
+这组对照直接把根因锁定在本机的服务启动配置上。面对被上层错误码折叠的故障，靠猜代理或反复重装最容易兜圈子，逐层做单变量对照取证的思路可参考 <NoteLink slug="deploy-last-mile">本地跑通、线上报错：部署的最后一公里难在哪？</NoteLink>。
+
+定位清楚后，主机侧依次做了三项调整：
+
+1. 移除用户级 systemd 服务里的 `sg uuremote-direct` 包装，改为普通桌面用户直接拉起 `uuremote-server`，同时保留原有的 Clash TUN 与系统路由规则。
+2. 这台主机此前刚从双屏改成单屏，顺手把同一块 `DP-2` 显示器已有的门户授权记录迁移到程序在单屏模式下读取的位置。
+3. 被控端版本从 `v0.2.85` 升级至 2026 年 12 月 23 日发布的 `v0.2.87`。核对两个发行包里的 Portal 插件文件，校验值完全相同。结合上面的 `CreateSession` 对照实验，决定成败的是去掉 `sg` 启动包装，单纯升级版本未必能解决这类门户权限报错。
+
+重启服务并用 Mac 重新发起连接后，主机日志随即打印出屏幕尺寸、鼠标输入事件以及 Mac 端发回的视频接收反馈，远控桌面恢复显示。
+
+## 恢复画面后怎么核对 Clash TUN 分流与 2K 码率档位？
+
+桌面恢复后，先回头确认去掉 `sg` 包装有没有把代理问题重新引出来。UU 会话日志显示本次连接走的是 UDP 直连（`route=direct`）。这里需要区分两层含义：UU 日志里的 `route=direct` 只表示双端媒体流没有经过 UU 官方中继服务器转发，它本身并不能证明主机发出的所有数据包都绕开了本机的 Clash TUN 虚拟网卡。
+
+打开 Clash 的实时连接记录核对，确实还能看到 UU 的少量控制通信进入 TUN，随后命中 `DIRECT` 规则直连发出，而高带宽的视频主流量并没有出现在 Clash 连接列表里。只要局域网媒体流连接稳定，就没有必要为了让每一个控制包都彻底避开 TUN 网卡，再去套一层会破坏桌面门户权限的组切换命令。
+
+网络稳定后，画质上限可以直接从主机日志与源码对照核实。当 Mac 客户端画质选为「原画」时，Ubuntu 主机日志收到的编码码率上限是 `20 Mbps`。把客户端切回「自动」后，日志里的上限立刻回落到 `8 Mbps`。这与 `uu-remote-linux` `v0.2.87` 源码 `src/capture_setting.rs`（第 88 至 113 行）的档位定义完全一致：
+
+<NoteTable
+  caption="uu-remote-linux v0.2.87 客户端画质档位与编码器码率上限（源码 src/capture_setting.rs）"
+  columns={['客户端画质档位', '源码常量名', '请求码率上限', '备注']}
+  rows={[
+    ['流畅', 'QUALITY_FAST', '1,000 kbps（1 Mbps）', '低带宽网络保底档位'],
+    ['高清', 'QUALITY_GENERAL', '2,000 kbps（2 Mbps）', '常规轻量桌面操作'],
+    ['超清', 'QUALITY_HD', '8,000 kbps（8 Mbps）', '中等码率高画质档'],
+    ['自动清晰度', 'AUTO_CEILING_KBPS（回退值）', '8,000 kbps（8 Mbps）', '未显式指定上限时回退到 8 Mbps 并受拥塞控制调节'],
+    ['原画', 'QUALITY_BLURAY', '20,000 kbps（20 Mbps）', '2K 60Hz 桌面推荐档位，静止画面实际流量远低于上限'],
+  ]}
+/>
+
+对这台 2560 × 1440（60 Hz）的 Ubuntu 主机，客户端建议选原生分辨率与 60 帧，编码用 H.265，画质开「原画」20 Mbps 档。`20 Mbps` 只是编码器允许的最高码率上限，桌面静止阅读代码或文档时实际网络流量低得多。反过来，即使在客户端把帧率强行设成 120 帧，一块 60 Hz 的物理显示器每秒也无法产生 120 幅不同的桌面画面。
+
+## 开了 `hevc_vaapi` 仍占近两核：2K 原始像素卡在哪一步？
+
+连接与画质都调通后，主机监控暴露出第二个问题。查看进程参数，被控端拉起的 FFmpeg 子进程已经挂上了 `hevc_vaapi`，说明 AMD 核显确实在负责 H.265 硬件编码。但在持续远控期间，这个 FFmpeg 进程平均仍占用了约 `1.79` 个逻辑 CPU 核。
+
+真正消耗 CPU 的环节藏在 `-c:v hevc_vaapi` 前面的输入与滤镜参数里：
+
+```text
+-pixel_format bgra -video_size 2560x1440 -framerate 60
+-vf format=nv12,hwupload -c:v hevc_vaapi
+```
+
+这条旧版流水线的工作顺序分三步：主进程先把采集到的桌面画面按 `BGRA` 像素格式通过跨进程管道写给 FFmpeg 子进程，FFmpeg 在 CPU 上把整帧像素从 `BGRA` 转换成 `NV12`，最后通过 `hwupload` 上传到 GPU 显存交给 `hevc_vaapi` 压缩。按 `BGRA` 每个像素占 4 字节计算，2K 60 帧每秒写入管道的原始未压缩画面数据量为：
+
+```text
+2560 × 1440 × 4 × 60 = 884,736,000 B/s ≈ 844 MiB/s
+```
+
+这个数字解释了为什么「网络流量很小，主机 CPU 却很忙」。哪怕编码后的视频流每秒只在网络上发送几兆比特，主机内部每秒仍然要跨进程搬运并转换约 `844 MiB` 的原始像素。用户在客户端调低网络码率上限，只能改变最后一步硬件编码器的输出比特率，前面的管道写入与 CPU 色彩格式转换一字节都不会少。
+
+翻查 `uu-remote-linux` `v0.2.87` 上游源码可以发现，仓库已经实现了进程内编码能力，只是已安装的预编译包没有开启这项构建功能。先按项目清单备齐 GTK 与 Wayland 开发库，再补上 Portal、VAAPI 和音频开发依赖，保留原版程序不动，在同一份 `v0.2.87` 源码上启用 `inproc-av` 重新编译：
+
+```sh
+cargo build --release --locked --bin uuremote-server \
+  --features wayland,portal,inproc-av
+```
+
+编译产出的新程序与原版预编译包运行后版本号都显示 `v0.2.87`，唯一区别在于编译期启用的特性集合。开启进程内路径后，桌面门户输出的图像缓冲区直接通过 `DMA-BUF` 共享给 `VAAPI`，由 AMD 核显在 GPU 内部一次性完成色彩格式转换与 H.265 编码，彻底省去了把整帧像素塞进管道送往外部 FFmpeg 进程、再由 CPU 做 `NV12` 转换的步骤。当桌面画面没有变化时，进程内编码器还会主动减少重复帧输出。
+
+需要把术语边界说准：日志里标记的「零拷贝」（`zero_cpu_copy=true`）指的是从采集到送入编码器这段主机路径省去了 CPU 整帧内存拷贝，GPU 显存内部仍然需要照常处理与压缩图像。
+
+## 360 帧基准测试与 Mac 实连验证：CPU 时间降了多少？
+
+为了让原版与重编版在相同动态负载下对比，测试时在 Ubuntu 桌面上放了一个持续滚动的进度条窗口，保证两轮运行期间每一帧都有新画面产生，随后依次执行两版程序自带的 `desktop-video-probe`。测试分辨率固定为 `2560 × 1440`，帧率目标设为 `60` 帧，采用 H.265 编码与 `20 Mbps` 码率上限。同时通过 `systemd` 统计整个测试进程组的资源消耗，把原版启动的 FFmpeg 子进程也一并算在内：
+
+<NoteTable
+  caption="desktop-video-probe 编码 360 帧 2560×1440 动态桌面实测对比（Ryzen 9 5900HX + AMD 核显）"
+  columns={['测试指标', 'v0.2.87 原版（FFmpeg 管道 + hwupload）', 'v0.2.87 重编版（进程内 VAAPI + DMA-BUF）']}
+  rows={[
+    ['完成编码帧数', '360 帧', '360 帧'],
+    ['实际经过时间（Wall Time）', '6.329 秒', '6.173 秒'],
+    ['进程组累计 CPU 时间', '14.636 秒', '0.263 秒'],
+    ['平均占用逻辑核数', '2.31 核', '0.043 核'],
+  ]}
+/>
+
+为什么实际只过了 `6.329` 秒，原版累计 CPU 时间却高达 `14.636` 秒？因为多线程可以同时跑在多个逻辑核上，`systemd` 统计的是所有核心消耗时间的总和（`14.636 ÷ 6.329 ≈ 2.31` 个逻辑核）。两版在接近的 6 秒多实际耗时内交付了相同的 360 帧画面，重编版让采集和编码进程组的累计 CPU 时间减少了约 `98.2%`。
+
+引用这组百分比时要守住三条测量边界：第一，两轮测试依次在桌面执行，后台其他内容可能存在细微差异。第二，进程组统计不含 GNOME 桌面合成器，也不含远程网络传输和 Mac 端解码开销。第三，测试负载是带滚动进度条的桌面窗口，没有比较高速游戏或全屏视频，不能把 `98.2%` 当作整机 CPU 或整机功耗降幅。
+
+跑通探针基准测试只证明二进制具备该能力，正式替换服务前还要验证线上回退与真实客户端握手。把改造拆成能当场核对指标与回退动作的环节，思路可对照 <NoteLink slug="ai-verifiable-work-first">AI 落地场景先挑哪类？先看结果能不能当场验证</NoteLink>。主机侧先保留原版可执行文件备份，逐一验证 H.264、H.265 以及回退到普通内存上传和外部 FFmpeg 管道的兜底路径均正常后，才正式切换用户级 systemd 服务。
+
+用 Mac 客户端重新连上 Ubuntu 后，实际远控会话日志打出了两条确认记录：
+
+```text
+encoder=hevc_vaapi ... pipeline=in-process
+Portal VAAPI capture pipeline=dma-buf zero_cpu_copy=true source=2560x1440
+```
+
+第一行确认 H.265 已切入进程内编码，第二行确认当前门户采集真正走通了 `DMA-BUF` 且 `zero_cpu_copy=true`。在这段真实远控连接中连续采样 15 秒，UU 服务及其子进程平均只占 `0.040` 个逻辑核，Ubuntu 整机 CPU 平均使用率为 `3.8%`。同期记录的 6 次客户端视频接收反馈往返延迟（RTT）中位数为 `7.1 毫秒`，全程 0 丢包。同样要注意，15 秒短采样反映的是当时的桌面静态与常规操作负载，`7.1 毫秒` 往返延迟也只衡量网络反馈耗时，不能当作从手指按下鼠标到 Mac 屏幕像素变化的端到端总延迟。
+
+日常维护 Linux Wayland 远控主机时，可以把这两条日志当作排障分水岭：看到 `peer connection state changed: connected` 却没有画面，立刻停掉网络猜测，回头查桌面门户权限与首帧采集。看到硬件编码器已挂载但 CPU 依然吃紧，顺着画面进入显卡之前的路径往前查，核对每一帧像素是否还在跨进程管道里做整帧搬运，直到确认 `zero_cpu_copy=true` 真正生效。
+
+## Ubuntu UU 远程排障：常见问题
+
+### Mac 能看到 Ubuntu 在线，点连接却一直等不到桌面，先查哪条日志？
+
+先看 Ubuntu 主机上的用户级服务日志（如 `journalctl --user` 对应服务输出）。只要日志里已经出现 `peer connection state changed: connected`，说明双端网络连接已通。若紧接着每隔 5 秒报错 `Portal request failed (code 3)`，重点检查 systemd 服务是否套了 `sg` 等切换用户组的启动命令导致 GNOME Wayland 桌面门户返回 `Access denied`，以及双屏切单屏后显示器（如 `DP-2`）的保存授权是否落在单屏读取路径上。
+
+### Ubuntu 开着 Clash TUN 跑 UU 远程，需要用 `sg` 切进程组绕过代理吗？
+
+在 GNOME Wayland 桌面上不建议这样做。通过 `/usr/bin/sg` 切换进程组会让桌面门户拒绝 `CreateSession` 屏幕共享请求。实测保留普通桌面用户直接启动、配合 Clash 里的 `DIRECT` 规则，虽然少量控制通信仍会经过 TUN 按直连发出，但 UDP 媒体主流量已能稳定走 `route=direct` 局域网直连，不会触发门户权限故障。
+
+### `uu-remote-linux` 已经开了 `hevc_vaapi`，怎么启用 VAAPI 零拷贝硬件编码降低 CPU 占用？
+
+默认预编译包走外部 FFmpeg 子进程管道，2560 × 1440 60 帧下每秒仍有约 `844 MiB` 的 `BGRA` 原始像素在 CPU 上转成 `NV12` 再 `hwupload` 给显卡。要在 AMD 核显上启用 VAAPI 零拷贝硬件编码，先准备好项目列出的 GTK 与 Wayland 开发依赖，以及 Portal、VAAPI 和音频开发库，再在 `v0.2.87` 源码运行 `cargo build --release --locked --bin uuremote-server --features wayland,portal,inproc-av` 重新编译，最后在远控日志中确认出现 `pipeline=in-process` 与 `Portal VAAPI capture pipeline=dma-buf zero_cpu_copy=true`。
+
+## 来源
+
+- [GitHub：`VallierDev/uu-remote-linux` 开源 Linux 被控端与控制端仓库](https://github.com/VallierDev/uu-remote-linux)
+- [`uu-remote-linux` `v0.2.87` 发布说明与构建产物（2026-12-23）](https://github.com/VallierDev/uu-remote-linux/releases/tag/v0.2.87)
+- [`uu-remote-linux` `v0.2.87` 画质档位与码率上限实现（`src/capture_setting.rs#L88-L113`）](https://github.com/VallierDev/uu-remote-linux/blob/v0.2.87/src/capture_setting.rs#L88-L113)
+- [XDG Desktop Portal `org.freedesktop.portal.ScreenCast` 接口文档](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html)
