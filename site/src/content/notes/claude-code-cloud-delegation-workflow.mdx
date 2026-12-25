@@ -1,0 +1,119 @@
+---
+title: Claude Code 工作流怎么从本地看护转向云端委派？
+seoTitle: 'Claude Code 工作流实战：Boris Cherny 云端委派 12 条经验解析'
+description: 'Claude Code 创始人 Boris Cherny 在 2026 年 12 月复盘了 12 条工作流变化。日常 95% 任务迁入云端 Projects 并默认开启 Auto Mode 双模型审批，配合 .claude/skills/verify 端到端自检与 Routines 每周巡检，再用 MCP 和仓库原则文档补齐上下文，将代码审查与 PR 托管接入自动化交付。'
+seoDescription: 'Claude Code 怎么从本地盯终端升级为云端自治研发？拆解创始人 Boris Cherny 公开的 12 条实战用法，涵盖云端 Projects 与 Auto Mode 权限校准，以及 verify 端到端自测、Routines 定时维护和 PR 自动托管。'
+pubDate: 2026-12-25
+category: AI编程
+relatedService: dev-workflow
+ctaVariant: consulting
+author: 白泽明理
+draft: false
+cover: ./media/claude-code-cloud-delegation-workflow-cover.webp
+coverAlt: 浅薄荷底上高角度展示左下角拔掉插头并盘起线缆的白色单键按钮盒，一道深绿弧形导轨向上升至架高的白色云朵平台，平台中央的翡翠绿六边形主控块向四周连接三只白色子任务方块，右侧深绿出站轨道穿过双层白色审验圆环
+howto:
+  name: 将研发团队的 Claude Code 工作流从本地盯盘升级为云端高自治委派
+  steps:
+    - name: 把大任务迁入云端 Projects 并开启 Auto Mode 双模型审批
+      text: '在 Claude 桌面端 Code 页建立云端 Projects 承接 95% 的研发任务，配合默认开启的 Auto Mode 由分类器模型评估工具调用，遇到误拦时用 /permissions 放行单次或长期规则。'
+    - name: 在代码库配置 .claude/skills/verify 端到端自检技能
+      text: '接入桌面端内置 iOS 模拟器或 Chrome 扩展，也可拉起 Docker 容器服务，在对应目录编写可嵌套的 .claude/skills/verify 自测指令完成真实运行验证。'
+    - name: 接入日常办公 MCP 并在仓库写入三份原则与威胁模型文档
+      text: '为会话打通 GitHub 与 Datadog 等日常办公 MCP，同时在仓库维护 docs/PRODUCT.md、docs/DESIGN.md 与 docs/SECURITY.md 明确业务规则和安全边界。'
+    - name: 用高层量化目标配置每周 Routines 与 CI 自动 PR 托管
+      text: '用交代结果与量化指标的高层提示词配置每周 Routines 清理死代码并修 Flaky 测试，在 CI 运行 /code-review 与 PR 托管自动修构建和解评论。'
+---
+
+把 Claude Code 工作流从本地盯盘升级为云端高自治委派，核心动作分四步：将 95% 的研发任务迁入云端 Projects 并开启 Auto Mode 双模型安全审批，在代码库内置 `.claude/skills/verify` 端到端自检环境，用 MCP 工具与仓库原则文档补齐上下文，最后靠 Routines 定时任务与 CI 自动代码审查接管日常维护和 PR 合入。2026 年 12 月 23 日（UTC），于 2024 年创建 Claude Code 的创始人 Boris Cherny（`@bcherny`）发布 13 条年度复盘帖，系统对比了他一年前与当前的 12 项工程习惯变化。整套实践脱离了人工守在本地终端逐条点确认的旧模式，唯一跨年未变的前提依然是给模型提供可执行的端到端自检手段。
+
+import noteFig from './media/claude-code-cloud-delegation-workflow-fig.webp'
+import NoteTable from '../../components/notes/NoteTable.astro'
+
+<Figure src={noteFig} alt="从左到右四站以深绿箭头相连：承载翡翠绿主块与两只白色子块的白色云朵托盘、内嵌翡翠绿拨杆开关的双层白色审验圆环、带放大镜与翡翠绿量块的白色测试框、以及白色时钟配翡翠绿手柄合入印章，下方各配中文标注板" caption="图：「Claude Code 工作流」｜「Auto Mode 与 Routines」" width="wide" border />
+
+## 运行环境与权限怎么配：为什么把 95% 任务迁入云端 Projects 并常开 Auto Mode？
+
+高自治研发的第一步是把执行环境从个人笔记本迁往云端会话，用 Projects 聚合子智能体编排，并依靠 Auto Mode 的第二个分类器模型接管常规命令审批。工程师只处理模型主动冒泡上报的关键决策卡点。
+
+Boris Cherny 在复盘帖第 1 至第 3 条披露，他早期为了防止单个会话阻塞，习惯在本地打开大量终端标签页，把同一代码仓检出多份副本轮流切换。这种本地看护方式存在三项硬伤：
+
+1. **注意力碎片化**：大量时间耗在切标签页和回忆上下文上，挤占了架构设计精力。
+2. **本机资源负担重**：笔记本必须一直开盖防休眠，还要手动清理旧 `git worktree`。多个会话同时跑并行的 `tsc` 类型检查时，笔记本极易直接卡死崩溃。
+3. **审批打断长任务**：频繁弹出的命令确认框迫使人守在屏幕前连点 `yes`，人一离开任务就停在半路。
+
+大约从 2026 年年中起，他把除纯本机事务（如排查本机慢 Wi-Fi 或清理本地硬盘）外的研发工作全部迁入云端。日常 95% 的任务在 Claude 桌面端 `Code` 页创建的 **Projects** 中完成，其余 5% 轻量协作在 Slack 里用 **Tag** 触发，几乎不再直接敲本地 CLI（他也说明不少同事仍偏爱 CLI，团队无需强求统一入口）。在每个 Project 内，他直接下发完整的大任务（如原帖截图中的构建本地出口代理 `build a local egress proxy`），由 Claude 自主编排多个 subagents 分工推进。云端会话可以无人值守连续运行数小时乃至数周。
+
+接管命令确认的是 **Auto Mode**。据 Anthropic 官方公告与权限模式文档，Auto Mode 已成为 Pro 和 Max 计划、以及 Ultra 与 Team 计划在终端和 VS Code 中的默认模式（可按 `Shift + Tab` 切换），不额外收费。它在后台引入第二个 Claude 安全分类器模型，在工具调用前评估动作是否不可逆或越出受信任边界。Auto Mode 下系统会暂时搁置 `Bash(*)` 这类宽泛通配符以防绕过分类器，而 `Bash(npm test)` 等窄白名单照常生效。遇到误拦时，执行 `/permissions` 即可设置本次或长期放行，也可跑 `/auto-mode-setup` 在用户级 `~/.claude/settings.json` 写入受信任环境（仓库级配置禁止写 `autoMode` 块，防止外部代码静默注入放行规则）。
+
+<NoteTable
+  caption="Boris Cherny 公开的 Claude Code 工作流演进对照（一年前本地看护 vs 2026 年末云端委派）"
+  columns={['工程维度', '一年前旧习惯（本地贴身看护）', '2026 年末当前范式（云端高自治委派）']}
+  rows={[
+    ['工作台与算力', '本地多终端标签页加多份 git worktree，开盖防休眠且易被并行 tsc 拖垮', '云端无人值守会话为主，95% 任务进 Projects 编排子智能体，5% 走 Slack Tag'],
+    ['命令权限审批', '人工盯屏幕频繁点 Yes 确认，或粗暴放开全局权限埋下风险', '默认开启 Auto Mode 由第二个 Claude 分类器评估风险，用 /permissions 校准误拦'],
+    ['指令与上下文', '手把手喂步骤级微操指令，缺外部数据时靠人工复制粘贴补救', '直接给同事式高层目标提示词，接入日常办公 MCP 与仓库内三份原则文档'],
+    ['维护与 PR 交付', '人工单点触发修补，逐个文件啃陌生代码并人工盯守 PR', '每周 Routines 定时跑 7 类维护活，CI 自动审查与 PR 托管，配交互式制品导览'],
+  ]}
+/>
+
+## 无人值守靠什么兜底：`.claude/skills/verify` 端到端自检与 Routines 怎么配合？
+
+云端长周期运行的前提，是在代码库配置 `.claude/skills/verify` 技能赋予模型端到端真实环境自测能力，再把重复性的工程维护打包进 Routines 按周定时执行。缺少客观验证信号时，自动执行只会加速放大缺陷。
+
+Boris 在第 4 条指出，给 Claude 提供自检方法是跨越一年依然最核心的一条经验。单看静态编译远远不够，他在原帖列出了三类端到端测试载体：客户端直接调 Claude Desktop 内置的 iOS 模拟器，Web 端挂载 Claude Chrome 扩展点击验证页面交互与视觉表现，后端服务则拉起 Docker 容器用真实请求和异常开关组合做边界测试。落到仓库结构上，在对应目录的 `.claude/skills/` 下创建 `verify` 技能即可。大型代码仓可按子目录嵌套多个 `verify` 技能，Claude 会自动调用匹配的那一份。把计划与执行接上外部观测和纠正停止条件的设计方法，见 <NoteLink slug="what-is-loop-engineering">什么是 Loop Engineering：让 AI 先自查再交付</NoteLink>。
+
+有了自检兜底，日常工程卫生就能交给第 5 条的 **Routines**（官方文档亦称 Scheduled Tasks）。据官方定时任务文档，Routines 将提示词与目标仓库托管在云端或自托管环境，支持定时周期、API Webhook 或 GitHub 事件触发，可通过 `claude.ai/code/routines`、CLI 命令 `/schedule`（别名 `/routines`）或直接对话创建。Boris 每周用 Routines 自动跑 7 类维护任务：删除死代码（Deleting dead code），模糊测试排查应用崩溃（Fuzzing），内联已全量上线的实验开关（Inlining shipped experiments），修复偶发失败测试（Fixing flaky tests），调优 CI 速度，缩减打包体积，以及同步更新文档。
+
+## 提示词与上下文怎么给：高层目标、MCP 工具链与仓库原则文档写什么？
+
+面向新一代模型的提示词应直接交代最终意图与量化达标线，把路径拆解留给模型，同时用 MCP 接通办公工具并在仓库 `docs/` 目录写入产品、设计与安全威胁模型文档。模型决策失准，根源多在缺少与工程师对等的现场上下文。
+
+在第 6 条与第 10 条中，Boris 用真实案例对比了旧版步骤微操与当前高层量化提示词的写法差异：
+
+<NoteTable
+  caption="Boris Cherny 原帖对比的步骤级微操指令与高层目标量化指令"
+  columns={['任务场景', '过时的步骤级微操写法', '当前推荐的高层目标与量化写法']}
+  rows={[
+    ['治理偶发失败测试（Flaky Tests）', '逐个检查 tests/unit/ 单测并各跑 5 遍，写入 results.txt，再开新 Agent 核对后发给人确认修哪些', '结合 CI 数据找出所有偶发失败测试并修复根因，做到无遗漏，每周定时执行（fix the root causes for all our flakies... do it weekly）'],
+    ['压缩 CI 流水线耗时（Opus 4.8+）', '人工指定缓存某几个目录或手工拆分某两个测试脚本', '把 CI 耗时 P90 分位优化到 5 分钟以内并每周持续调优（optimize 90th percentile ci time to be <5 mins, and keep tuning it weekly）'],
+    ['前端交互加载调优（Opus 4.8+）', '指定给某个组件加懒加载或删某段依赖', '点击蓝色按钮后页面加载控制在 500 毫秒内，持续剖析测试直到达标（keep iterating and testing till you hit that）'],
+  ]}
+/>
+
+为了让模型自己查到 CI 历史数据与线上指标，他在第 7 条分享了一个习惯：每次 Claude 缺乏全局观，就反问「当时多给它哪份上下文就能做对？」。目前他在每个会话默认接通了日常必用的 MCP 服务：用 **GitHub** 查代码与流水线，用 **Datadog** 看监控日志，用 **Slack** 读团队讨论，并通过 **BigQuery** 和 **Google Docs** 调取数据仓库与方案文档。
+
+第 8 条则把团队隐性共识写进了代码仓里的三份文件：`docs/PRODUCT.md` 定义产品准则，`docs/DESIGN.md` 规定设计架构约定，`docs/SECURITY.md` 写清安全**威胁模型（Threat Models）**。写明威胁模型尤为实用：没有这份边界说明时，Claude 常会假设最坏情况而过度保守，拒掉合理方案。看清团队真正关心的安全风险后，技术裁量会准确得多。
+
+## 研发交付与架构理解怎么提效：PR 自动托管、全局优化与讲解视频怎么用？
+
+进入高吞吐生成阶段后，团队可把代码审查、构建修复与评审意见修订交给自动化 PR 托管（Stewarding），并用交互式制品（Artifacts）与代码导览视频加速架构理解。同时每隔一两个月重测一次高难度任务，跟上模型代际能力提升。
+
+据 Anthropic 工程博客 2026 年 10 月 15 日发布的《How the Claude Code team does code review》统计，Claude Code 自身约 90% 的代码由 Claude 编写，6 月至 9 月合并 PR 数翻了一倍以上。Boris 在第 9 条透露，Anthropic 内部绝大多数**代码审查**与 **PR 审批**都由 Claude 完成，连同**PR 托管（自动修测试和构建，并解决评审评论直至达到合入标准）**也一并交由模型接管。由于机器审查比人工扫得更细，减轻评审负担的同时反而提升了线上可靠性。开发者可在会话内用 `/code-review medium` 指定审查强度（求快省钱可用 `low`），Boris 本人则把审查全部放在 CI 自动运行。高吞吐研发如何配套确定性约束，见 <NoteLink slug="engineering-guardrails-for-ai">AI 原生时代的软件工程：从「写代码」到「约束代码」</NoteLink>。
+
+第 10 至第 12 条进一步补齐了调优与认知对齐方法：
+
+- **结合验证委派全局性能优化**：自 `Opus 4.8` 起，Claude 在缩短 CI 耗时、缩减包体积与提升运行性能上表现突出，使用时需绑定第 4 条端到端验证，让模型边跑性能剖析边实测收益。
+- **用交互式制品与视频掌握陌生架构**：接手新代码仓或评审复杂系统时，让 Claude 直接生成交互式制品与讲解视频。原帖演示视频按从 `prenormalizer` 经 `parser` 和 `optimizer` 到 `src/formatter.ts` 的路径生成可视化导览，可直接附在 PR 里供同事讨论设计取舍。
+- **按新模型上限放大任务粒度**：第 12 条提醒开发者别停留在初用大模型时的习惯。模型每隔几个月就会跨代升级，如今能交给 `Opus 5.6` 的工作与早期 `Opus 4` 的小任务已截然不同。派活时不妨放大一层：从修一个测试改为修好全部测试并保持常绿，从修单条 Bug 改为盯守反馈队列逐单修复验证，从写局部模块改为设计并构建整套系统（仅在关键架构决策时拉人确认）。眼下做不成的任务，隔一两个月再试往往就能跑通。
+
+## Claude Code 工作流：常见问题
+
+### Claude Code 的 Projects、Tag 和本地终端 CLI 该怎么分工？
+
+按任务体量与是否依赖本机硬件切分。跨多文件且需编排多个子智能体的完整研发任务（占 Boris 日常 95%），放进桌面端 `Code` 页创建的云端 Projects。聊天流里的顺手修补或拉起定时任务（约占 5%），在 Slack 里用 Tag 触发。本地会话只留给查本机慢 Wi-Fi 或清本地硬盘等纯本机事务，省去维护多份 `git worktree` 和并行 `tsc` 卡死电脑的麻烦。
+
+### 把复杂任务交给云端 Claude Code 时，怎么防止它改坏代码或越权执行？
+
+靠三层护栏协同把关。权限层启用 Auto Mode 由第二个 Claude 分类器拦截高危调用，受信任环境只写进用户级 `~/.claude/settings.json`，误拦项用 `/permissions` 显式校准。规范层在仓库放置 `docs/PRODUCT.md`、`docs/DESIGN.md` 与 `docs/SECURITY.md` 明确架构与真实威胁模型。验证层通过 `.claude/skills/verify` 调起模拟器、浏览器扩展或 Docker 容器做端到端实测，并在 CI 跑过 `/code-review` 后才准合入。
+
+### 团队第一次落地 Auto Mode 与 Routines，最先该配哪几项？
+
+建议先通验证，接着开自动审批，最后挂定时巡检。第一步先给核心服务写好 `.claude/skills/verify` 自测技能，确保模型改完能自己拉起容器或浏览器验出对错。第二步在团队 Pro 或 Max 环境，或是 Ultra 与 Team 计划中启用默认 Auto Mode，用 `/auto-mode-setup` 和 `/permissions` 把常用构建测试命令调顺。第三步通过 `claude.ai/code/routines` 或 `/schedule` 建立每周运行的 Routines，先从清理死代码、修偶发失败测试和更新文档三项低风险任务起步。
+
+## 来源
+
+- [Boris Cherny（`@bcherny`）：《This is how I use Claude Code today》13 条年度工作流复盘长帖（2026-12-23）](https://x.com/bcherny/status/2135821781680509089)
+- [Anthropic 官方公告：《Auto mode is now the default in Claude Code for Pro, Max, Ultra, and Team plans》](https://claude.com/resources/articles/auto-mode-default-in-claude-code)
+- [Claude Code 官方文档：权限模式与 Auto Mode 安全分类器配置（Permission modes）](https://code.claude.com/docs/en/permission-modes)
+- [Claude Code 官方文档：云端与定时例行任务配置（Run prompts on a schedule / Routines）](https://code.claude.com/docs/en/scheduled-tasks)
+- [Anthropic 工程博客：《How the Claude Code team does code review》（2026-10-15）](https://claude.dev/blog/solving-code-review-at-anthropic/)
