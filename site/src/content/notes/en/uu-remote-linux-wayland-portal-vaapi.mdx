@@ -1,0 +1,185 @@
+---
+title: 'Mac Cannot Connect to UU Remote on Ubuntu: How to Debug From Host Logs'
+seoTitle: 'Fix UU Remote Black Screen on Ubuntu Wayland: Portal Code 3 & Zero-Copy VAAPI'
+description: 'When the macOS UU Remote client sees an Ubuntu 26.04 host online without receiving video, check host logs first. If peer connection state changed: connected is followed by Portal request failed (code 3), a systemd sg group wrapper is blocking GNOME Wayland ScreenCast, and rebuilding v0.2.87 with inproc-av cuts 360-frame 2K capture-encode CPU time from 14.636s to 0.263s.'
+seoDescription: 'Troubleshooting uu-remote-linux on Ubuntu 26.04 GNOME Wayland: fix Portal request failed (code 3) caused by sg group switching, verify Clash TUN routing and 20 Mbps 2K caps, and enable DMA-BUF zero-copy VAAPI.'
+lang: en
+pubDate: 2026-12-25
+category: 案例复盘
+relatedService: tools
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/uu-remote-linux-wayland-portal-vaapi-cover.webp
+coverAlt: 'High three-quarter view on a pale mint backdrop of an open matte white rectangular portal doorway frame with an unlocked white padlock beside its left post, a straight deep green guide rail carrying a solid jade green rectangular frame tile directly into a finned matte white GPU encoder block on the right while a disconnected two-bend white pipe rests on the floor below'
+howto:
+  name: Fix GNOME Wayland Portal code 3 in uu-remote-linux and enable in-process DMA-BUF VAAPI encoding
+  steps:
+    - name: Inspect host logs to separate transport failures from first-frame capture failures
+      text: 'Check the user systemd journal; if peer connection state changed: connected appears right before Portal request failed (code 3), stop debugging proxy rules and inspect GNOME Wayland portal permissions.'
+    - name: Remove the sg group-switching wrapper from systemd and migrate single-display permissions
+      text: Compare ScreenCast CreateSession under your normal desktop user versus sg, remove the sg wrapper that triggers Access denied, and ensure saved DP-2 permission tokens sit in the single-monitor slot.
+    - name: Verify UDP direct routing and 2K 20 Mbps bitrate ceilings
+      text: Confirm route=direct in host session logs, verify video traffic is not bottlenecked by Clash TUN, and select native 2560x1440, 60 fps, H.265, and Original (20 Mbps ceiling) on the Mac viewer.
+    - name: Rebuild v0.2.87 with inproc-av for DMA-BUF and VAAPI in-process encoding
+      text: Compile uuremote-server with --features wayland,portal,inproc-av, verify fallback codecs before switching the service, and confirm pipeline=in-process and zero_cpu_copy=true in live session logs.
+sourceHash: '99cc32d02b99'
+---
+
+When the macOS client for NetEase UU Remote (a low-latency cross-platform remote desktop tool) shows an Ubuntu host online, yet clicking connect stalls before any desktop frame appears, start with the host journal rather than guessing at proxy rules. On 2026-12-24, while debugging an Ubuntu 26.04 GNOME Wayland workstation running the open-source unofficial Linux host `uu-remote-linux`, two log lines printed less than one second apart: `peer connection state changed: connected` followed by `Portal desktop recovery deferred: Portal request failed (code 3)`. The WebRTC peer transport had already connected; video stalled because a `/usr/bin/sg` group-switching wrapper in the user systemd unit caused the XDG Desktop Portal to reject screen-capture sessions. Removing that wrapper restored remote desktop video, and rebuilding `v0.2.87` with `inproc-av` for in-process `DMA-BUF + VAAPI` hardware encoding cut cumulative capture-and-encode CPU time for 360 dynamic 2K frames from `14.636` seconds to `0.263` seconds.
+
+import noteFig from '../media/uu-remote-linux-wayland-portal-vaapi-fig-en.webp'
+import NoteTable from '../../../components/notes/NoteTable.astro'
+
+<Figure src={noteFig} alt="Four matte white stations joined left to right by deep green arrows: a folded log card stand with a jade green magnifying lens, a portal doorway frame with an open jade green sliding leaf and unlatched floor clasp, a bitrate dial block with a jade green rotary knob, and a finned GPU encoder block receiving a jade green frame along dual rails, labeled in English" caption="Figure: Ubuntu UU Remote Troubleshooting | Zero-Copy VAAPI Hardware Encoding" width="wide" border />
+
+## Connected With No Video: Why an `sg` Group Wrapper Blocks the Wayland Portal
+
+The host machine ran Ubuntu 26.04 with GNOME Wayland on a Ryzen 9 5900HX processor and integrated AMD Radeon graphics, driving an external `2560 x 1440` (~60 Hz) monitor over `DP-2`. The viewer was the official macOS UU Remote app, while Ubuntu ran `uu-remote-linux` (an open-source Rust host for Linux desktops). Because the Ubuntu host also ran Clash TUN (a local TUN virtual-interface rule-based proxy) with custom direct-routing rules for UU traffic, the obvious initial suspects were broken proxy bypass rules or an outdated host release.
+
+Checking the host service log ruled out a network handshake failure immediately:
+
+```text
+peer connection state changed: connected
+Portal desktop recovery deferred: Portal request failed (code 3)
+```
+
+Over the next several dozen seconds, Ubuntu retried screen sharing every 5 seconds and failed at the exact same step. The Mac viewer was waiting for video packets while the Linux host had not captured even its first frame.
+
+On GNOME Wayland, an application cannot read display memory arbitrarily; it must request a capture session through the XDG Desktop Portal (`org.freedesktop.portal.ScreenCast`). Error `code 3` alone only signals that a portal request failed. The adjacent log detail narrowed the scope: at the moment of failure, `uuremote-server` had not even submitted its previously saved restore token. Session creation itself was being rejected up front.
+
+Inspecting the user-level systemd service revealed an extra `/usr/bin/sg` group-switching wrapper around the server binary, equivalent in shell syntax to:
+
+```sh
+/usr/bin/sg uuremote-direct -c 'exec ~/.local/bin/uuremote-server'
+```
+
+That wrapper had been added so Linux policy-routing rules could match the `uuremote-direct` primary group ID and route packets around the Clash TUN interface. To test whether changing the process group broke Wayland portal authorization, we sent identical `CreateSession` D-Bus calls to the desktop portal under both execution identities:
+
+<NoteTable
+  caption="GNOME Wayland ScreenCast CreateSession comparison test (measured 2026-12-24)"
+  columns={['Process launch identity', 'Portal D-Bus call', 'Desktop portal response']}
+  rows={[
+    ['Normal desktop user session', 'ScreenCast CreateSession', 'Returned request object path'],
+    ['Launched via sg uuremote-direct', 'ScreenCast CreateSession', 'Access denied'],
+  ]}
+/>
+
+That single-variable check pinned the outage on local service configuration rather than upstream protocol drift. When high-level error codes collapse root causes, isolating one layer at a time beats trial-and-error reinstalls; see <NoteLink slug="deploy-last-mile">Works Locally, Fails in Production? The Last Mile of Deployment</NoteLink>.
+
+Three host changes brought the desktop back:
+
+1. Removed the `sg uuremote-direct` wrapper from the user systemd unit so `uuremote-server` started directly under the normal desktop user, leaving Clash TUN and existing routing rules intact.
+2. Because this workstation had recently moved from a dual-monitor layout to a single external monitor, migrated the saved portal restore entry for the `DP-2` display into the single-monitor configuration slot read by the host.
+3. Upgraded `uu-remote-linux` from `v0.2.85` to `v0.2.87` (published 2026-12-23). Comparing checksums of the Portal engine plugin across both release tarballs showed identical binaries. Combined with the `CreateSession` control test, removing the `sg` wrapper was the decisive fix; upgrading the binary alone would not clear a D-Bus `Access denied` failure.
+
+Reconnecting from macOS immediately produced display geometry, pointer input events, and receiver video feedback in the host journal.
+
+## After Video Recovers: Verifying Clash TUN Routing and 2K Bitrate Ceilings
+
+Once the remote desktop rendered, the first follow-up check was confirming that removing `sg` did not break network transport. Host logs reported a direct UDP media session (`route=direct`). Two concepts are easy to conflate here: `route=direct` in UU logs only proves the media stream avoided NetEase's relay servers; by itself, it does not prove every packet bypassed the local Clash TUN virtual interface.
+
+Cross-checking Clash's live connection table showed a few low-volume UU control connections entering TUN and exiting through `DIRECT` rules, while high-volume UDP video traffic did not appear in those TUN records. With LAN streaming stable, there was no operational reason to force every control packet around TUN at the cost of breaking GNOME Wayland portal authorization.
+
+Image quality ceilings showed up directly in the host encoder logs. Selecting **Original** (`QUALITY_BLURAY`) in the macOS client raised the host bitrate ceiling to `20 Mbps`. Switching back to **Auto** dropped the ceiling immediately to `8 Mbps`. That matches the preset implementation in `uu-remote-linux` `v0.2.87` (`src/capture_setting.rs`, lines 88 to 113):
+
+<NoteTable
+  caption="uu-remote-linux v0.2.87 viewer quality presets and encoder bitrate caps (src/capture_setting.rs)"
+  columns={['Viewer preset', 'Source constant', 'Requested bitrate ceiling', 'Operational behavior']}
+  rows={[
+    ['Smooth', 'QUALITY_FAST', '1,000 kbps (1 Mbps)', 'Low-bandwidth fallback tier'],
+    ['HD', 'QUALITY_GENERAL', '2,000 kbps (2 Mbps)', 'Light desktop work'],
+    ['Ultra HD', 'QUALITY_HD', '8,000 kbps (8 Mbps)', 'Mid-tier high-clarity cap'],
+    ['Auto', 'AUTO_CEILING_KBPS (fallback)', '8,000 kbps (8 Mbps)', 'Defaults to 8 Mbps ceiling and adapts via congestion governor'],
+    ['Original', 'QUALITY_BLURAY', '20,000 kbps (20 Mbps)', 'Recommended for 2K 60 Hz desktops; idle traffic stays far below cap'],
+  ]}
+/>
+
+For a `2560 x 1440`, `60 Hz` Linux desktop, the clean baseline is native resolution, `60 fps`, H.265, and the `20 Mbps` Original tier. `20 Mbps` is an upper bound rather than a constant draw; static code editors consume a fraction of that bandwidth. Conversely, setting the client to `120 fps` cannot make a `60 Hz` physical monitor produce 120 distinct desktop frames per second.
+
+## Why `hevc_vaapi` Still Burned 1.79 Logical Cores: Tracing 844 MiB/s of Raw Pixels
+
+Even with hardware encoding active, process monitoring exposed a second bottleneck. Inspecting the spawned FFmpeg command confirmed `-c:v hevc_vaapi` was running on the AMD integrated GPU, yet the FFmpeg child process still averaged roughly `1.79` logical CPU cores during active sessions.
+
+The culprit sat ahead of `-c:v hevc_vaapi` in the input and filter flags:
+
+```text
+-pixel_format bgra -video_size 2560x1440 -framerate 60
+-vf format=nv12,hwupload -c:v hevc_vaapi
+```
+
+In the prebuilt package pipeline, `uuremote-server` wrote raw `BGRA` frames across an inter-process pipe into FFmpeg, the CPU converted every pixel from `BGRA` to `NV12`, and `hwupload` copied the converted frame into GPU memory for `hevc_vaapi`. At 4 bytes per `BGRA` pixel, a `2560 x 1440` stream at `60 fps` pushes this much uncompressed pixel data into the pipe every second:
+
+```text
+2560 x 1440 x 4 x 60 = 884,736,000 B/s (~844 MiB/s)
+```
+
+That arithmetic explains why host CPU load stayed high even when network egress was only a few megabits per second. Lowering the viewer's network bitrate cap only shrinks the compressed bitstream leaving the GPU at the end of the chain; the host still copies and color-converts ~`844 MiB/s` of raw pixels on the CPU before the encoder ever sees a frame.
+
+Upstream `uu-remote-linux` `v0.2.87` already contains an in-process capture and encoding engine, left disabled in the default prebuilt release archive. Keeping the prebuilt binary backed up, we installed the project's listed GTK, Wayland, Portal, VAAPI, and audio development headers and rebuilt from the exact same `v0.2.87` tag:
+
+```sh
+cargo build --release --locked --bin uuremote-server \
+  --features wayland,portal,inproc-av
+```
+
+Both binaries report `v0.2.87`; only their compiled Cargo features differ. With `inproc-av` enabled, the Wayland portal exports desktop buffers via `DMA-BUF`, `VAAPI` imports those buffers directly in-process, and the AMD GPU handles both color conversion and H.265 compression without piping full frames to a child FFmpeg process or converting `BGRA` to `NV12` on the CPU. When the desktop image stays unchanged, the in-process encoder also suppresses redundant frames.
+
+Keep the terminology exact: `zero_cpu_copy=true` means the capture-to-encoder host path eliminates full-frame CPU memory copies. The GPU itself still processes and compresses each frame internally.
+
+## 360-Frame Benchmark and Live Mac Verification: How Much CPU Time Dropped?
+
+To feed both binaries a consistent stream of changing frames, we kept an animated scrolling progress bar visible on the Ubuntu desktop and ran the built-in `desktop-video-probe` tool sequentially on each binary. Both runs targeted `2560 x 1440`, `60 fps`, H.265, and a `20 Mbps` cap. Resource usage was measured across the entire process cgroup via `systemd` so the stock binary's child FFmpeg process was fully counted:
+
+<NoteTable
+  caption="desktop-video-probe 360-frame 2560x1440 dynamic desktop benchmark (Ryzen 9 5900HX + AMD iGPU)"
+  columns={['Metric', 'Stock v0.2.87 (FFmpeg pipe + hwupload)', 'Rebuilt v0.2.87 (In-process VAAPI + DMA-BUF)']}
+  rows={[
+    ['Encoded frames', '360', '360'],
+    ['Elapsed wall time', '6.329 s', '6.173 s'],
+    ['Cumulative process-group CPU time', '14.636 s', '0.263 s'],
+    ['Average logical cores used', '2.31', '0.043'],
+  ]}
+/>
+
+Cumulative CPU time (`14.636 s`) exceeded elapsed wall time (`6.329 s`) in the stock run because multiple threads executed concurrently across logical cores (`14.636 / 6.329 ≈ 2.31` cores). Delivering the exact same 360 frames in roughly six seconds, the `DMA-BUF + VAAPI` build cut capture-and-encode process-group CPU time by roughly `98.2%`.
+
+Three measurement boundaries apply to that `98.2%` figure:
+
+1. The two probe runs executed back-to-back on a live desktop where minor background window activity cannot be held bit-identical.
+2. Process-group accounting excludes the GNOME Wayland compositor, kernel network transmission, and macOS viewer decoding.
+3. The workload tested an animated desktop window rather than fast-motion 3D games or fullscreen video, so `98.2%` must not be quoted as a whole-system CPU or wall-power reduction.
+
+A passing synthetic probe only proves the binary compiles and encodes; production cutover still requires verifying fallback paths and a real viewer handshake. Structuring changes around fast, objective verification gates follows the same engineering discipline covered in <NoteLink slug="ai-verifiable-work-first">Choosing Enterprise AI Use Cases: Start With Work You Can Verify on the Spot</NoteLink>. Before replacing the systemd binary, we kept the stock executable backed up and verified H.264, H.265, standard memory-upload fallback, and external FFmpeg pipe fallback.
+
+Connecting from the macOS UU Remote client produced two confirmation lines in the live session journal:
+
+```text
+encoder=hevc_vaapi ... pipeline=in-process
+Portal VAAPI capture pipeline=dma-buf zero_cpu_copy=true source=2560x1440
+```
+
+The first line confirms in-process H.265 VAAPI encoding; the second confirms active `DMA-BUF` import with `zero_cpu_copy=true` at `2560x1440`. Across a continuous 15-second sample during that live macOS session, the `uuremote-server` service group averaged `0.040` logical cores while total Ubuntu system CPU averaged `3.8%`. Six video receiver feedback reports logged a median network round-trip time (RTT) of `7.1 ms` with zero packet loss. That short sample reflects normal desktop load at the time, and `7.1 ms` measures network feedback RTT rather than end-to-end click-to-photon latency.
+
+Two log lines are worth keeping on your troubleshooting checklist for Linux Wayland remote desktop hosts: when `peer connection state changed: connected` prints without video, inspect desktop portal session permissions and first-frame capture immediately; when hardware encoding is active yet CPU stays high, trace how many times each raw frame is copied before reaching the GPU until `zero_cpu_copy=true` is confirmed.
+
+## Ubuntu UU Remote troubleshooting: FAQ
+
+### Why does macOS UU Remote show my Ubuntu host online without loading the desktop screen?
+
+Check the Ubuntu user systemd service journal first. If `peer connection state changed: connected` is followed every 5 seconds by `Portal request failed (code 3)`, the peer transport is already working and GNOME Wayland's `ScreenCast` portal is rejecting capture. Check whether the systemd unit wraps `uuremote-server` in `/usr/bin/sg` (which triggers D-Bus `Access denied` on `CreateSession`) and verify saved monitor permissions if you recently switched from dual displays to a single display.
+
+### Do I need `/usr/bin/sg` group switching to bypass Clash TUN for `uu-remote-linux` on GNOME Wayland?
+
+No, and using `sg` breaks GNOME Wayland screen sharing by causing the desktop portal to deny `CreateSession`. Running `uuremote-server` under your normal desktop user alongside `DIRECT` rules in Clash lets low-volume control traffic exit cleanly while UDP video streams connect directly over LAN (`route=direct`) without portal permission errors.
+
+### How do I enable zero-copy VAAPI hardware encoding when `hevc_vaapi` still uses high CPU?
+
+Stock prebuilt binaries pipe raw `BGRA` frames (~`844 MiB/s` at `2560 x 1440` 60 fps) to a child FFmpeg process for CPU `NV12` conversion before `hwupload`. Install the project's GTK, Wayland, Portal, VAAPI, and audio development headers, rebuild `v0.2.87` with `cargo build --release --locked --bin uuremote-server --features wayland,portal,inproc-av`, and verify `pipeline=in-process` plus `Portal VAAPI capture pipeline=dma-buf zero_cpu_copy=true` in session logs.
+
+## Sources
+
+- [GitHub: `VallierDev/uu-remote-linux` (unofficial Linux host and viewer for UU Remote)](https://github.com/VallierDev/uu-remote-linux)
+- [`uu-remote-linux` `v0.2.87` release notes and prebuilt assets (2026-12-23)](https://github.com/VallierDev/uu-remote-linux/releases/tag/v0.2.87)
+- [`uu-remote-linux` `v0.2.87` quality preset and bitrate cap implementation (`src/capture_setting.rs#L88-L113`)](https://github.com/VallierDev/uu-remote-linux/blob/v0.2.87/src/capture_setting.rs#L88-L113)
+- [XDG Desktop Portal `org.freedesktop.portal.ScreenCast` interface documentation](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html)
