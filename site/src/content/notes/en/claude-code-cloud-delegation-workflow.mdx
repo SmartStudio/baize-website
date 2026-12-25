@@ -1,0 +1,127 @@
+---
+title: 'How to Move Your Claude Code Workflow From Local Babysitting to Cloud Delegation'
+seoTitle: 'Boris Cherny Claude Code Workflow: 12 Cloud Delegation & Auto Mode Practices'
+description: 'Claude Code creator Boris Cherny shared 12 workflow changes in December 2026: 95% of coding runs in cloud Projects with Auto Mode dual-model safety checks, backed by .claude/skills/verify end-to-end tests, weekly Routines, MCP context, repo threat models, and automated CI PR stewarding.'
+seoDescription: 'How does Claude Code creator Boris Cherny run Claude Code today? A breakdown of his 12 practices covering cloud Projects, Auto Mode permissions, .claude/skills/verify, weekly Routines, and automated PR stewarding.'
+lang: en
+pubDate: 2026-12-25
+category: AI编程
+relatedService: dev-workflow
+ctaVariant: consulting
+author: Baize AI
+draft: false
+cover: ../media/claude-code-cloud-delegation-workflow-cover.webp
+coverAlt: 'High three-quarter view on a pale mint backdrop of an unplugged matte white single-key switch box with its coiled USB-C cord on the lower left, a sweeping deep green curved launch rail rising onto an elevated matte white cloud platform where a solid jade green hexagonal master block connects via short deep green rails to three matte white sub-task cubes, and an outgoing deep green track passes through a matte white twin-ring inspection arch'
+howto:
+  name: Upgrade an engineering team Claude Code workflow from local terminal babysitting to cloud delegation
+  steps:
+    - name: Move multi-step assignments into cloud Projects with Auto Mode enabled
+      text: 'Create cloud Projects from the Code tab in Claude Desktop for 95% of feature and infrastructure work, let Auto Mode evaluate tool calls with a second safety classifier model, and tune false blocks via /permissions.'
+    - name: Add nested .claude/skills/verify end-to-end verification skills
+      text: 'Give Claude the built-in iOS simulator, the Claude Chrome extension, or Docker service containers, and write .claude/skills/verify instructions so every code change is tested end to end before handoff.'
+    - name: Connect daily MCP tools and commit principle and threat-model docs
+      text: 'Connect GitHub, Datadog, Slack, BigQuery, and Google Docs via MCP, and maintain docs/PRODUCT.md, docs/DESIGN.md, and docs/SECURITY.md in each repository to share explicit rules and threat boundaries.'
+    - name: Schedule weekly Routines with measurable goals and enable CI PR stewarding
+      text: 'Use outcome-oriented prompts with concrete metrics for weekly Routines that delete dead code and fix flaky tests, and run /code-review plus automated PR stewarding in CI to fix builds and resolve review comments.'
+sourceHash: '54669ccf0e8c'
+---
+
+Upgrading a Claude Code workflow from local terminal babysitting to high-autonomy cloud delegation takes four structural shifts: move 95% of assignments into cloud Projects with Auto Mode dual-model safety checks, build `.claude/skills/verify` end-to-end verification into the repository, supply live context through MCP servers and in-repo principle docs, and hand recurring maintenance and pull request landing over to weekly Routines and CI stewarding. On 2026-12-23 (UTC), Boris Cherny (`@bcherny`), who created Claude Code in 2024, published a 13-post annual review comparing how he uses Claude Code today against his habits a year earlier. Every layer of his setup moved away from watching local shell tabs and clicking confirmation prompts, while one rule stayed identical: give the model a real way to test its own work end to end.
+
+import noteFig from '../media/claude-code-cloud-delegation-workflow-fig-en.webp'
+import NoteTable from '../../../components/notes/NoteTable.astro'
+
+<Figure src={noteFig} alt="Four matte white stations joined left to right by deep green arrows: a cloud tray dispatching a jade green master block to white sub-task cubes, twin inspection rings with an open jade green toggle switch, a test chamber frame with a jade green gauge block and magnifying lens, and a mechanical clock beside a jade-handled merge stamp, labeled in English" caption="Figure: Claude Code workflow | Auto Mode and Routines" width="wide" border />
+
+## Where sessions run and how permissions work: why move 95% of tasks into cloud Projects with Auto Mode?
+
+High-autonomy engineering starts by moving execution off personal laptops into cloud-backed Projects where Claude orchestrates subagents, while Auto Mode uses a second classifier model to approve routine tool calls. Engineers stop cycling across local terminal tabs and intervene only when a Project surfaces a blocking architectural question.
+
+In tips 1 through 3 of his thread, Boris Cherny described how he previously opened dozens of local terminal tabs across multiple checkouts of the same repository, rotating among them to keep each session unblocked. Over time, local babysitting hit three hard limits:
+
+1. **Fragmented attention.** Constant tab-switching consumed the mental bandwidth needed for system design.
+2. **Local machine bottlenecks.** His laptop had to stay open to prevent sleep, old `git worktree` directories piled up, and parallel `tsc` type-checking runs regularly crashed the machine.
+3. **Approval fatigue.** Clicking `yes` on every shell or file prompt meant long tasks stalled the moment he stepped away.
+
+Roughly six months before his December 2026 post, Boris moved everything except strictly local machine chores, such as debugging slow Wi-Fi or freeing local disk space, into cloud sessions. Today he runs `95%` of his work inside **Projects** (created from the `Code` tab in the Claude desktop app) and `5%` through **Tag** in Slack, rarely touching the local CLI directly, though many Anthropic teammates still prefer the CLI. Inside each Project he assigns large outcomes such as `"build a local egress proxy"`. Claude coordinates subagents behind the scenes and runs unattended in the cloud for hours, days, or weeks.
+
+**Auto Mode** removes manual prompt clicking without turning off safety checks. According to Anthropic's release announcement and the Claude Code permission modes documentation, Auto Mode is included at no extra cost and enabled by default for terminal and VS Code sessions on Pro, Max, Ultra, and Team plans (toggleable via `Shift + Tab`). A second Claude background safety classifier inspects each tool call before execution to block irreversible, destructive, or out-of-scope actions. While Auto Mode is active, overly broad allow-rules such as `Bash(*)` or interpreter wildcards are set aside so they cannot bypass the classifier, whereas narrow rules like `Bash(npm test)` remain active. When Auto Mode blocks a safe internal command, running `/permissions` lets the user allow it once or permanently, and `/auto-mode-setup` writes trusted environment definitions into `~/.claude/settings.json` (repo-level settings files cannot define `autoMode` trust blocks, preventing checked-in code from injecting allow-rules).
+
+<NoteTable
+  caption="Boris Cherny's Claude Code workflow shift (one year ago vs late-2026 cloud delegation)"
+  columns={['Workflow dimension', 'One year ago (local babysitting)', 'Late 2026 setup (cloud delegation)']}
+  rows={[
+    ['Workspace and compute', 'Local terminal tabs and multiple git worktrees; laptop kept open and prone to parallel tsc crashes', 'Unattended cloud sessions; 95% in Projects orchestrating subagents and 5% via Tag in Slack'],
+    ['Permissions and safety', 'Manual Yes clicking on tool calls or risky blanket local bypasses', 'Default Auto Mode second-model safety classifier tuned via /permissions and /auto-mode-setup'],
+    ['Prompts and context', 'Step-by-step procedural instructions and manual context copy-pasting', 'Coworker-level outcome prompts backed by daily MCP tools and three in-repo principle docs'],
+    ['Maintenance and PR delivery', 'Ad-hoc manual fixes, line-by-line code reading, and manual PR shepherding', 'Weekly Routines across 7 maintenance jobs, automated CI review and PR stewarding, plus interactive Artifacts'],
+  ]}
+/>
+
+## What makes unattended runs safe: how do `.claude/skills/verify` and weekly Routines work together?
+
+Unattended cloud sessions stay reliable only when the repository includes `.claude/skills/verify` skills that exercise the running application end to end, paired with scheduled Routines that handle recurring code hygiene every week. Without an executable verification loop, autonomous runs merely ship broken assumptions faster.
+
+In tip 4, Boris noted that giving Claude a way to check its own work remains just as critical today as a year ago. Compiling cleanly is not enough; Claude needs an end-to-end test harness across whichever runtime the product targets:
+
+- **Mobile and desktop UI:** the iOS simulator built directly into the Claude Desktop app.
+- **Web applications:** the Claude Chrome extension so the agent can click through live pages, test edge cases, and catch visual regressions.
+- **Backend services:** instructions to boot a Docker container running the service and probe real endpoints.
+
+His recommended pattern is placing a `verify` skill inside `.claude/skills/`. Large repositories can define multiple nested `.claude/skills/verify` folders across subsystems, and Claude automatically selects the skill matching the code under edit. Designing explicit plan, execute, observe, and correct loops around external verification signals follows the architecture covered in <NoteLink slug="what-is-loop-engineering">What Is Loop Engineering? Make AI Check Its Work Before It Delivers</NoteLink>.
+
+Once verification is automated, recurring engineering upkeep moves into **Routines** (documented under Scheduled Tasks in Claude Code docs). Routines package a prompt, repositories, and connectors to run on cloud or self-hosted runners on a cron schedule, via API webhooks, or on GitHub events, managed at `claude.ai/code/routines`, via `/schedule` (aliased as `/routines`), or by asking Claude or Tag directly. Boris runs weekly Routines across seven maintenance jobs: deleting dead code, fuzzing the application to uncover crashes, inlining shipped feature-flag experiments, fixing flaky tests, optimizing CI speed, reducing bundle size, and keeping documentation synchronized with code.
+
+## How should you write prompts and supply context: outcome prompts, MCP servers, and repo principle docs?
+
+Prompts for current frontier models should specify the desired end state and measurable acceptance targets rather than micromanaging intermediate steps, while MCP servers and in-repo `docs/PRODUCT.md`, `docs/DESIGN.md`, and `docs/SECURITY.md` files supply the surrounding organizational context. Most bad architectural calls trace back to missing context rather than weak reasoning.
+
+In tips 6 and 10, Boris contrasted legacy step-by-step procedural prompts against the high-level outcome and optimization prompts he gives Claude today:
+
+<NoteTable
+  caption="Procedural micromanagement vs outcome-driven prompts from Boris Cherny's thread"
+  columns={['Engineering task', 'Outdated step-by-step prompt', 'Current outcome and metric prompt']}
+  rows={[
+    ['Eliminating flaky tests', 'Audit every unit test in tests/unit/ and run them 5 times, save to results.txt, spawn another agent to check each result, then ask me which ones to fix', 'Fix the root causes for all our flakies. Use the data from CI to find flakes. Be exhaustive. Do it weekly.'],
+    ['Cutting CI duration (Opus 4.8+)', 'Manually tell the agent which cache folders to add or which two test scripts to split', 'Optimize 90th percentile CI time to be <5 mins, and keep tuning it weekly.'],
+    ['Frontend interaction latency (Opus 4.8+)', 'Instruct the model to lazy-load one named component or drop a specific dependency', 'Make it so when I click the blue button the page loads in <500ms. Keep iterating and testing till you hit that.'],
+  ]}
+/>
+
+High-level prompts work only if Claude can inspect CI telemetry, logs, and design docs on its own. Whenever Claude misses the big picture, Boris asks what context it lacked to make the right call. Across every session, his Claude Code environment connects to five core workplace MCP integrations: **GitHub**, **Datadog**, **Slack**, **BigQuery**, and **Google Docs**.
+
+In tip 8, he highlighted a complementary repository habit: committing explicit principle files under `docs/PRODUCT.md`, `docs/DESIGN.md`, and `docs/SECURITY.md`. Sharing product and design conventions in version control keeps both teammates and Claude aligned with house architecture rather than generic model defaults. Documenting explicit **threat models** in `docs/SECURITY.md` carries an outsized payoff: without a written threat model, Claude frequently assumes worst-case adversary conditions and becomes overly conservative, rejecting practical designs. Naming the actual security boundaries lets the model make balanced engineering decisions.
+
+## How do PR stewarding, performance tuning, and walkthrough artifacts scale team delivery?
+
+At high code-generation volume, engineering teams offload pull request review, build repair, and comment resolution to automated Claude stewarding in CI, while using generated interactive Artifacts and short architecture walkthrough videos to keep human reviewers oriented. Teams should also re-test tasks they previously judged too hard every month or two as new model generations ship.
+
+According to Anthropic's 2026-10-15 engineering blog post *How the Claude Code team does code review*, Claude writes roughly `90%` of Claude Code's own codebase, and merged pull requests more than doubled between June and September. In tip 9, Boris reported that most code reviews, **PR stewarding** (fixing broken tests and builds and addressing review comments until a PR is ready to merge), and PR approvals at Anthropic are handled by Claude. Automating review reduced human review load while improving production reliability because automated checks inspect edge cases more thoroughly than rushed human scans. Engineers can run `/code-review medium` interactively (or `low` effort for quick, inexpensive passes), while Boris runs all reviews automatically in CI. Pairing high-throughput generation with deterministic repo constraints aligns directly with <NoteLink slug="engineering-guardrails-for-ai">Engineering Guardrails for AI Coding: From Writing Code to Constraining It</NoteLink>.
+
+Tips 10 through 12 round out system optimization and human comprehension:
+
+- **Continuous optimization starting with Opus 4.8:** Since `Opus 4.8`, Claude handles deep performance optimization across CI runtimes, bundle sizes, and UI latency, provided it is paired with tip 4's end-to-end profiling and verification harness.
+- **Interactive Artifacts and walkthrough videos for code comprehension:** When entering an unfamiliar repository or reviewing a large subsystem built by Claude, Boris asks Claude to generate interactive Artifacts and explanatory videos, such as tracing data flow across `prenormalizer`, `parser`, `optimizer`, and `src/formatter.ts`. He attaches those artifacts directly to pull requests to discuss architectural trade-offs with teammates.
+- **Re-testing capability ceilings up to Opus 5.6:** Tip 12 warns against freezing prompt habits at early LLM capability levels. Work suitable for `Opus 5.6` bears little resemblance to the narrow edits assigned to early `Opus 4`. Instead of asking to fix one failing test, ask Claude to fix the entire suite and keep it green via weekly Routines. Instead of patching one bug, task it with monitoring the feedback queue, fixing each issue, and verifying the fix. Instead of coding one isolated module, have it design and build the whole system while checking in with the engineer on major architectural choices. If a task still exceeds current limits, re-run it after the next model release a month or two later.
+
+## Claude Code workflow: FAQ
+
+### How should an engineering team split work across Claude Code Projects, Slack Tag, and the local CLI?
+
+Route work by task scope and whether it touches local hardware. Multi-file features, refactors, and architecture tasks that benefit from subagent orchestration (95% of Boris Cherny's workload) belong in cloud Projects created from the `Code` tab in Claude Desktop. Quick follow-ups or kicking off scheduled tasks inside team chat (about 5%) fit Tag in Slack. Reserve local CLI sessions for machine-specific chores like diagnosing local Wi-Fi or cleaning laptop storage, avoiding local `git worktree` sprawl and parallel `tsc` crashes.
+
+### How do you prevent unattended cloud Claude Code sessions from breaking production or running unsafe commands?
+
+Combine three layers of deterministic guardrails. First, keep Auto Mode active so a second safety classifier model evaluates every tool call against user-level trust boundaries in `~/.claude/settings.json`, tuning legitimate exceptions via `/permissions`. Second, commit `docs/PRODUCT.md`, `docs/DESIGN.md`, and `docs/SECURITY.md` so architectural rules and real threat models live alongside the code. Third, require `.claude/skills/verify` end-to-end checks (simulator, Chrome extension, or Docker container) plus automated CI `/code-review` before any pull request lands.
+
+### What should a team configure first when adopting Auto Mode and Routines?
+
+Roll them out in three steps: verification first, automated permissions second, and scheduled maintenance third. Start by writing one `.claude/skills/verify` skill for a core service so Claude can boot the app and test real behavior. Next, enable default Auto Mode across Pro, Max, Ultra, or Team seats and run `/auto-mode-setup` plus `/permissions` to clear false positives on internal tooling. Finally, create weekly Routines via `claude.ai/code/routines` or `/schedule`, starting with low-risk maintenance jobs like deleting dead code, fixing flaky CI tests, and updating stale documentation.
+
+## Sources
+
+- [Boris Cherny (`@bcherny`): "This is how I use Claude Code today" 13-post workflow thread (2026-12-23)](https://x.com/bcherny/status/2135821781680509089)
+- [Anthropic announcement: *Auto mode is now the default in Claude Code for Pro, Max, Ultra, and Team plans*](https://claude.com/resources/articles/auto-mode-default-in-claude-code)
+- [Claude Code documentation: *Choose a permission mode* (Auto Mode safety classifier and `/auto-mode-setup`)](https://code.claude.com/docs/en/permission-modes)
+- [Claude Code documentation: *Run prompts on a schedule* (Cloud and scheduled Routines)](https://code.claude.com/docs/en/scheduled-tasks)
+- [Anthropic Engineering Blog: *How the Claude Code team does code review* (2026-10-15)](https://claude.dev/blog/solving-code-review-at-anthropic/)
